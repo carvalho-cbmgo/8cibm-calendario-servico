@@ -569,7 +569,7 @@ dialog.simulation-dialog{width:min(620px,calc(100% - 24px));max-height:calc(100d
 .ranking-services-row>.ranking-service-cell{padding:8px 9px 12px;background:#f7faff;text-align:left}
 .ranking-service-heading{font-size:15px;color:#294d6b;margin:0 0 5px}
 .ranking-service-note{font-size:13px;color:#62758a;margin:0 0 8px;font-weight:400}
-.ranking-service-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:6px}
+.ranking-service-list{--service-card-width:256px;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,var(--service-card-width));justify-content:safe end;gap:6px;overflow-x:auto}
 .ranking-services>.ranking-service-list{grid-auto-rows:1fr;align-items:stretch;width:100%}
 .ranking-service-item{padding:8px 10px;background:#fff;border:1px solid #dce6f1;border-radius:8px;min-width:0;font-weight:400}
 .ranking-service-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:#294d6b}
@@ -820,13 +820,13 @@ html.vacancy-dialog-open,html.vacancy-dialog-open body{overflow:hidden;overscrol
 .service-lookup-type{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;padding:1px 6px;border:1px solid #d3b9eb;border-radius:6px 6px 0 0;background:#f1e5fc;color:#641caf;font-size:12px;font-weight:800;line-height:1.2}
 .service-card .ranking-service-cost{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;margin:0;padding:1px 5px;border:1px solid #d3b9eb;border-top:0;border-radius:0 0 6px 6px;background:#fff;color:#641caf;font-size:12px;font-weight:750;line-height:1.2;white-space:nowrap}
 .service-lookup-kind.is-ordinary{grid-template-rows:1fr}.service-lookup-kind.is-ordinary .service-lookup-type{height:100%;border-color:#c5d7e7;border-radius:6px;background:#edf4fa;color:#365570;font-size:11px}
-.service-lookup-function{margin:7px 0 3px;font-weight:650;color:#52667c;text-align:right;overflow-wrap:anywhere}.service-lookup-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.service-lookup-function{display:flex;margin:7px 0 3px;font-weight:650;color:#52667c;text-align:right;white-space:nowrap;overflow-x:auto}.service-lookup-function>span{flex:0 0 auto;margin-left:auto}.service-lookup-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .service-lookup-periods{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 4px;width:max-content;max-width:100%;margin:3px 0 0 auto;min-width:0}
 .service-lookup-periods .service-lookup-period{display:grid;grid-template-columns:subgrid;grid-column:1/-1;margin:0;min-width:0;overflow-wrap:anywhere}
-.service-period-label{text-align:left;white-space:nowrap}.service-period-value{text-align:right;min-width:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.service-card>.ranking-service-note{margin:8px 0 0;overflow-wrap:anywhere}
+.service-period-label{text-align:left;white-space:nowrap}.service-period-value{text-align:right;min-width:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.service-card>.ranking-service-note{margin:8px 0 0;white-space:nowrap;overflow-x:auto}
 html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscroll-behavior:none}
-@media screen and (max-width:760px){.service-card{font-size:15px}.filters{grid-template-columns:repeat(5,minmax(0,1fr)) 44px 44px}.filters #service-lookup-button{padding:4px}.service-lookup-body{padding:12px;font-size:15px}}
+@media screen and (max-width:760px){.ranking-service-list{--service-card-width:273px}.service-card{font-size:15px}.service-lookup-dialog{width:calc(100% - 16px);max-width:calc(100% - 16px)}.filters{grid-template-columns:repeat(5,minmax(0,1fr)) 44px 44px}.filters #service-lookup-button{padding:4px}.service-lookup-body{padding:12px;font-size:15px}}
 @media screen and (max-width:400px){.service-card .ranking-service-top{gap:5px}.service-lookup-date{column-gap:5px}.service-lookup-date time{font-size:12px}.service-lookup-weekday{font-size:9px}.service-lookup-date .ala-badge{padding:4px 7px;font-size:10px}.service-lookup-kind{min-width:76px}.service-lookup-type{font-size:11px}.service-card .ranking-service-cost{font-size:11px}}
 @media screen and (max-width:350px){.filters [data-filter]{font-size:10px}}
 </style></head><body><main>
@@ -14480,7 +14480,7 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
     const source=schedules[record.sourcePeriod||record.date.slice(0,7)]?.days.find(day=>day.day===(record.sourceDay||Number(record.date.slice(8)))),members=record.area==='sat'?source?.sat?.members:source?.members,member=members?.find(member=>member.name===record.member);
     const roles=[record.event?.funcao||record.event?.function||record.event?.role||member?.funcao||member?.function,...(record.labels||[]),record.area==='sat'?`SAT${record.activity?` · ${record.activity}`:''}`:''].filter(Boolean);
     if(source&&record.type==='ordinary'&&chiefFor(source).assignments.some(assigned=>assigned.name===record.member))roles.unshift('ACA');
-    if(roles.length)item.append(element('p','service-lookup-function',[...new Set(roles)].join(' · ')));
+    if(roles.length){const role=element('p','service-lookup-function');role.append(element('span','',[...new Set(roles)].join(' · ')));item.append(role);}
     const periods=element('div','service-lookup-periods');
     for(const [key,label,date,time]of [['start','Início:',record.startDate,record.start],['end','Término:',record.endDate,record.end]]){
       const line=element('p',`ranking-service-time service-lookup-period service-lookup-${key}`);line.append(element('span','service-period-label',label),' ',element('span','service-period-value',date&&time?`${rankingDate(date)} às ${time}`:'a conferir.'));periods.append(line);
