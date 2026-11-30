@@ -166,8 +166,8 @@ function financeSnapshot() {
     for (const [start, end, message] of [
       ['2026-11-30', '2026-11-23', 'anterior ou igual'],
       ['', '2026-11-23', 'Informe a data'],
-      ['2026-10-31', '2026-11-23', 'entre 01/11/2026 e 31/01/2027'],
-      ['2026-11-23', '2027-02-01', 'entre 01/11/2026 e 31/01/2027'],
+      ['2026-10-31', '2026-11-23', 'entre 01/11/2026 e 31/12/2027'],
+      ['2026-11-23', '2028-01-01', 'entre 01/11/2026 e 31/12/2027'],
     ]) {
       await setRange(page, start, end);
       assert((await page.locator('#sei-order-period-error').textContent()).includes(message));

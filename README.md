@@ -1,6 +1,8 @@
 # Calendário de Serviço — 8ª CIBM
 
-Calendário HTML responsivo e estático para exibição da previsão de militares por ala, dos serviços SAT e do controle financeiro de AC4. Há dados de novembro/2026 a janeiro/2027; meses sem dados mostram essa condição.
+Calendário HTML responsivo e estático para exibição da previsão de militares por ala, dos serviços SAT e do controle financeiro de AC4. O calendário abrange novembro/2026 a dezembro/2027; meses sem dados mostram essa condição.
+
+Em **30/11/2026**, foi registrada a [transferência de DIEGO da Alpha para a Bravo em 01/12 e a extensão da previsão até dezembro/2027](docs/diego-bravo-previsao-2027.md). Em 01/12, DIEGO tem **um ordinário de 6h/08h–14h**; nos plantões seguintes da Bravo, segue em **24h/08h–08h**. Novembro, TS/TS CIA, afastamentos, AC4, cotas e execução permanecem preservados. A projeção completa tem **14 meses/426 dias**, segue o rodízio contínuo das alas e a alternância semanal do Oficial de Dia, sem presumir novas confirmações, AC4 ou cotas.
 
 No **Ranking AC4**, os cartões de **Serviços considerados** identificam **OPERACIONAL**, **PROEBOM** ou **SAT · atividade** na linha da função. As duas listas usam cartões centralizados horizontalmente, de largura compacta e uniforme, dimensionada para os campos cadastrados, sem esticá-los para preencher a janela nem quebrar suas linhas. A fonte mantém o tamanho de leitura; notas de rateio e descrições excepcionalmente longas podem ser percorridas horizontalmente, sem truncamento. No ranking, as alturas continuam uniformes. No ranking e em **Consultar serviços por militar**, o bloco de **Início/Término** fica alinhado à direita; rótulos e datas/horários mantêm suas respectivas colunas. Nas duas áreas, a função/especificação fica à direita e data, ala e tipo de serviço formam um grupo compacto, com espaçamento constante. Os cartões preservam horas, valores, filtros e estado de execução. `tests/ranking-services-layout.browser.cjs` confere o exemplo de LUIZ ANTONIO em 07/11, mistura de modalidades, dimensões da grade, alinhamento das duas áreas e textos longos em telas de 320 a 1280px.
 
@@ -211,6 +213,8 @@ O botão do WhatsApp, imediatamente após Delta, abre uma janela com Início e F
 4. Se o artefato for aceito e a implantação terminar com **Deployment failed, try again later**, reexecute o job de publicação em **Re-run jobs → Re-run failed jobs**. Esse erro ocorre depois da construção e precisa ser acompanhado no Pages.
 
 ## Verificação local
+
+`node --test tests/diego-bravo-2027.test.cjs` e `node tests/diego-bravo-2027.browser.cjs` conferem a transferência por data, os horários de 01/12 e plantões seguintes, composição e cobertura, ES/cópia/consulta, dicas históricas das alas e a projeção até 31/12/2027. A integridade reconstrói o calendário anterior por SHA-256, preservando os demais dados e todos os AC4; as expectativas de cobertura e as fotografias integrais dos testes anteriores incorporam a nova lotação. A geração valida seus dados antes de acrescentar meses e preserva os meses existentes ao ser reaplicada.
 
 `node --test tests/sat-01a04dez.test.cjs` e `node tests/sat-01a04dez.browser.cjs` conferem as duas imagens da SAT, os oito AC4/46h e os oito ordinários vespertinos de 01 a 04/12, as confirmações de 01–02/12, a OS por período e sua cópia, consulta/ranking, saldos e exclusão da cobertura operacional. A integridade reconstrói o calendário anterior por SHA-256, retirando somente essas inclusões e confirmações; as expectativas de totais e fotografias integrais dos testes anteriores incorporam agora os novos serviços. Cotas, tarifas, execução e jornadas operacionais permanecem preservadas. O roteiro cobre computador e celular com toque em 320/390px.
 
