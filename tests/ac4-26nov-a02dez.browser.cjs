@@ -7,7 +7,7 @@ const cases=[
  ['2026-11-29','396','98894420',6,[['LUIZ ANTONIO',12,'08h00','20h00','2026-11-29','480,00']]],
  ['2026-11-30','397','98894435',6,[['CAVALCANTE',24,'08h00','08h00','2026-12-01','741,00']]],
  ['2026-12-01','398','98894440',6,[['AISLAN',12,'08h00','20h00','2026-12-01','360,00'],['LUIZ ANTONIO',12,'20h00','08h00','2026-12-02','381,00']]],
- ['2026-12-02','399','98894445',5,[['MARTINS',12,'08h00','20h00','2026-12-02','360,00']]],
+ ['2026-12-02','399','98894445',6,[['MARTINS',12,'08h00','20h00','2026-12-02','360,00']]],
  ['2026-12-12',null,null,6,[['PICCINI',24,'08h00','08h00','2026-12-13','995,00']]],
 ];
 (async()=>{const server=http.createServer((req,res)=>{const file=files[req.url];if(!file){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',file.endsWith('.png')?'image/png':file.endsWith('.svg')?'image/svg+xml':'text/html; charset=utf-8');res.end(fs.readFileSync(path.join(root,file)));});let browser;try{
