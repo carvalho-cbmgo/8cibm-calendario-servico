@@ -23,7 +23,7 @@ test('horas individuais, cota, execução e reforços são recalculados pelas re
 
 test('somente 14 inclusões alteram o calendário, preservando todas as jornadas anteriores e os outros meses',()=>{
  const before=structuredClone(data);assert.equal(newIds.size,14);for(const day of before['2026-12'].days){for(const m of day.members)m.events=m.events.filter(e=>!newIds.has(e.serviceId));day.members=day.members.filter(m=>m.events.length||m.badges.length);}
- assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'041954412e78776c3afe17153b8103fdea9c9f24af5e46350a29aa25eb9f2111');
+ assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'0623c06228e25f898d575f6708ab4b22da3cb19934800800c8bc8b6bc27cc5cb');
  for(const period of ['2026-11','2027-01'])assert.equal(JSON.stringify(f.month(data,period)),JSON.stringify(f.month(before,period)));
  for(const day of data['2026-12'].days){const old=before['2026-12'].days.find(d=>d.day===day.day),date='2026-12-'+String(day.day).padStart(2,'0');assert.deepEqual(plain(chief.select(day)),plain(chief.select(old)));assert.equal(sim.coverage(day,date).resources,sim.coverage(old,date).resources+(day.day===8?1:0));}
 });

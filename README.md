@@ -2,6 +2,16 @@
 
 Calendário HTML responsivo e estático para exibição da previsão de militares por ala, dos serviços SAT e do controle financeiro de AC4. O calendário abrange novembro/2026 a dezembro/2027; meses sem dados mostram essa condição.
 
+Em **01/12/2026**, foram registradas três **TS CIA de 24h**, com seis movimentações e referências recíprocas:
+
+| Militar | SEI | Dispensa | Pagamento |
+|---|---|---|---|
+| SD CAVALCANTE | 99192672 | 05/12/2026 · Bravo | 26/12/2026 · Charlie |
+| SD CAVALCANTE | 99192934 | 13/12/2026 · Bravo | 27/12/2026 · Delta |
+| ST TAVARES | 99160471 | 05/12/2026 · Bravo | 11/12/2026 · Delta |
+
+As dispensas retiram o militar do efetivo e da consulta de serviços ordinários; os pagamentos são serviços ordinários de 08h às 08h do dia seguinte. A cobertura passa a quatro recursos em 05 e 13/12 e seis em 11, 26 e 27/12. Chefias, demais trocas, confirmações, cotas e todos os AC4 foram preservados. A simulação redistribui as vagas entre esses dias, mantendo 27 serviços/R$ 16.898,00 na meta de seis recursos. Os documentos internos e seus contatos permanecem fora do repositório.
+
 Em **01/12/2026**, foram incluídos dois serviços operacionais **ORDINÁRIOS de 12h**: **HAMILTON em 08/12, das 08h às 20h**, e **CÉSAR VIEIRA em 02/12 às 20h até 03/12 às 08h**. Cada jornada complementa um AC4 de 12h já cadastrado, completando seis recursos contínuos de 24h nos dias 02 e 08/12. Chefia, confirmações existentes, lotação permanente das alas e todos os AC4 foram preservados. A simulação padrão passa a 27 serviços/R$ 16.898,00, retirando somente o reforço diurno que seria acrescentado em 08/12. Os custos reais e a cota de dezembro permanecem os mesmos.
 
 Em **01/12/2026**, **Consultar serviços por militar** passou a usar as mesmas [parcelas mensais do Ranking AC4](docs/competencia-ac4.md). Horas, valores, datas e horários dos cartões correspondem à competência selecionada, incluindo parcelas de serviços iniciados no mês anterior. Na virada, ambos os módulos identificam a parcela e mantêm uma nota com a jornada e o valor integrais. CAVALCANTE soma **76h/R$ 2.552,00 em novembro** e **8h/R$ 255,00 em dezembro**; os R$ 2.807,00 pertencem ao conjunto das duas competências. Serviços ordinários, ES/OS, histórico, tarifas, cotas e registros operacionais foram preservados.
@@ -219,6 +229,8 @@ O botão do WhatsApp, imediatamente após Delta, abre uma janela com Início e F
 4. Se o artefato for aceito e a implantação terminar com **Deployment failed, try again later**, reexecute o job de publicação em **Re-run jobs → Re-run failed jobs**. Esse erro ocorre depois da construção e precisa ser acompanhado no Pages.
 
 ## Verificação local
+
+`node --test tests/ts-cia-dezembro.test.cjs` e `node tests/ts-cia-dezembro.browser.cjs` conferem as três autorizações, seis movimentações, horários, reciprocidade dos SEIs/datas, exclusão das dispensas, pagamentos na consulta, dicas e ES/cópia, cobertura, chefia e simulação. A integridade reconstrói por SHA-256 o calendário anterior, retirando somente essas trocas e restaurando suas coberturas; as expectativas e fotografias integrais dos testes anteriores incorporam os registros novos. As telas são verificadas em 320, 390 e 1280px.
 
 `node --test tests/ordinarios-dezembro.test.cjs` e `node tests/ordinarios-dezembro.browser.cjs` conferem HAMILTON e CÉSAR VIEIRA como ordinários de 12h, datas e horários, consulta, ES/cópia, chefia, cobertura complementar e exclusão do ranking AC4. A integridade por SHA-256 reconstrói os dados anteriores retirando somente os dois serviços e restaurando suas coberturas. As expectativas de simulação e as fotografias integrais dos testes anteriores incorporam as inclusões. O navegador é conferido em 320, 390 e 1280px.
 
