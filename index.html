@@ -14278,8 +14278,8 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
       }
     }
     records.push(...ordinary.values());
-    // Finance supplies canonical revisions and one record for a continuous SAT AC4.
-    for(const record of summary.serviceRecords||summary.records){
+    // Use the same monthly allocations as the ranking, including incoming services.
+    for(const record of summary.records){
       const source=schedules[record.sourcePeriod]?.days.find(day=>day.day===record.sourceDay);
       const members=record.category==='sat'?source?.sat?.members:source?.members;
       if(record.status==='cancelled'||record.event.simulation===true||key(record.member)==='PREVISTO AC4'||members?.some(m=>m.name===record.member&&virtual(m)))continue;
@@ -14577,7 +14577,7 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
   function makeServiceCard(record,sourceAla){
     const item=element('li','ranking-service-item service-card'),top=element('div','ranking-service-top'),date=element('time','',rankingDate(record.date));date.dateTime=record.date;
     item.dataset.serviceArea=record.area;
-    const stamp=element('span','service-lookup-date'),info=serviceDateInfo(record.date),ala=element('span','day-date');ala.append(alaBadge(sourceAla||info.ala));
+    const stamp=element('span','service-lookup-date'),info=serviceDateInfo(record.date),ala=element('span','day-date');ala.append(alaBadge(sourceAla||record.ala||info.ala));
     stamp.append(date,' ',element('span','service-lookup-weekday',info.weekday),' ',ala);
     const hours=record.minutes===null||record.minutes===undefined?'a conferir':rankingDuration(record.minutes),kind=element('span',`service-lookup-kind${record.type==='ordinary'?' is-ordinary':''}`),type=element('span','service-lookup-type',record.type==='ordinary'?'ORDINÁRIO':`AC4 ${hours}`);
     kind.append(type);top.append(stamp,kind);
@@ -14597,11 +14597,12 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
     }
     item.append(periods);
     if(record.type==='ac4')item.append(element('span',`ranking-state service-lookup-status${record.status==='executed'?' ranking-state-confirmed':''}`,record.status==='executed'?'Execução confirmada':'Previsto'));
+    if(record.type==='ac4'&&record.originalService){const original=record.originalService;item.dataset.allocated='true';item.append(element('p','ranking-service-note',`Parcela de ${periodLabel()}. Serviço completo: ${rankingDate(original.startDate)} ${original.start} a ${rankingDate(original.endDate)} ${original.end} · ${rankingDuration(original.minutes)} · ${money(original.costCents)}.`));}
     return item;
   }
   function renderServiceLookup(){
     const lookup=window.ServiceLookup,directory=window.ServiceDirectory,content=document.getElementById('service-lookup-results');
-    document.getElementById('service-lookup-month').textContent=`Serviços de ${periodLabel()} · Todas as alas e SAT`;
+    document.getElementById('service-lookup-month').textContent=`Serviços de ${periodLabel()} · Todas as alas e SAT · AC4 por competência mensal`;
     document.getElementById('service-lookup-register-status').textContent=directory?.count()?`${directory.count()} militares no cadastro local da sessão. A pesquisa por RG usa somente identificações validadas.`:'RGs conferidos no Plano de Chamada. Para pesquisar também pelo nome completo ou atualizar o cadastro, importe o arquivo local.';
     content.replaceChildren();
     const matches=lookup.search(lookup.people(schedules,lookupPersonnel,directory?.lookupPeople()||[]),lookupQuery.value),summary=document.getElementById('service-lookup-summary');
@@ -14655,7 +14656,6 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
       const source=schedules[record.sourcePeriod]?.days.find(day=>day.day===record.sourceDay);
       const item=makeServiceCard({...record,type:'ac4',date:record.startDate,area:record.category,activity:record.event.activity||'',labels:/PROEBOM/i.test(record.event.mode)?['PROEBOM']:record.category==='operational'?['OPERACIONAL']:[]},source?.ala);
       item.dataset.rankingDate=record.startDate;item.dataset.included='true';
-      if(record.originalService){const original=record.originalService;item.dataset.allocated='true';item.append(element('p','ranking-service-note',`Parcela de ${periodLabel()}. Serviço completo: ${rankingDate(original.startDate)} ${original.start} a ${rankingDate(original.endDate)} ${original.end} · ${rankingDuration(original.minutes)} · ${money(original.costCents)}.`));}
       list.append(item);
     }
     section.append(list);return section;

@@ -26,13 +26,13 @@ test('AC4 canônico exclui cancelamentos e simulação, deduplica continuidade S
  const original=ac4({serviceId:'sat-test'}),revised=ac4({serviceId:'sat-test',revision:2,end:'12h00',hours:4}),cancelled=ac4({serviceId:'cancel-test',cancelled:true});
  const input={'2026-11':{days:[{day:1,ala:'ALPHA',members:[member('PREVISTO AC4',[],[ac4({simulation:true,mode:'OPERACIONAL/SOP'})],{simulationId:'virtual'})],sat:{members:[member('SD TESTE',[],[original,revised,cancelled,ac4({simulation:true,serviceId:'virtual-sat'})])]}}]}};
  const rows=lookup.month(input,'2026-11');assert.equal(rows.length,1);assert.equal(rows[0].minutes,240);assert.equal(rows[0].commitmentCents,16000);
- const real=lookup.month(data,'2026-11').filter(r=>r.type==='ac4');assert.equal(real.length,108);assert.equal(real.reduce((sum,r)=>sum+r.commitmentCents,0),4608500);
+ const real=lookup.month(data,'2026-11').filter(r=>r.type==='ac4');assert.equal(real.length,108);assert.equal(real.reduce((sum,r)=>sum+r.commitmentCents,0),4583000);
  const continuous=real.filter(r=>r.date==='2026-11-16'&&r.member==='2º SGT WANDERSON'&&r.area==='sat');assert.equal(continuous.length,1);assert.equal(continuous[0].minutes,600);assert.equal(continuous[0].commitmentCents,30000);
 });
 
-test('serviço pertence ao mês inicial e não duplica na virada do mês',()=>{
+test('serviço na virada aparece uma vez por competência, com parcelas que recompõem a jornada integral',()=>{
  const night=ac4({startDate:'2026-11-30',endDate:'2026-12-01',start:'20h00',end:'08h00',hours:12,serviceId:'night'}),input={'2026-11':{days:[{day:30,ala:'DELTA',members:[member('SD TESTE',[],[night])]}]},'2026-12':{days:[{day:1,ala:'ALPHA',members:[member('SD TESTE',[],[{...night}])]}]}};
- assert.equal(lookup.month(input,'2026-11').length,1);assert.equal(lookup.month(input,'2026-12').length,0);assert.equal(lookup.month(input,'2026-11')[0].endDate,'2026-12-01');assert.deepEqual(plain(lookup.month(input,'2027-02')),[]);
+ const nov=lookup.month(input,'2026-11'),dec=lookup.month(input,'2026-12');assert.equal(nov.length,1);assert.equal(dec.length,1);assert.equal(nov[0].endDate,'2026-12-01');assert.equal(nov[0].end,'00h00');assert.equal(dec[0].start,'00h00');assert.equal(dec[0].date,'2026-12-01');assert.equal(nov[0].minutes+dec[0].minutes,720);assert.equal(nov[0].commitmentCents+dec[0].commitmentCents,finance.price(night,'2026-11-30').costCents);assert.equal(nov[0].key,dec[0].key);assert.deepEqual(plain(lookup.month(input,'2027-02')),[]);
 });
 
 test('busca usa nome sem acentos, vários termos e RG formatado do cadastro; preserva homônimos e zero serviços',()=>{

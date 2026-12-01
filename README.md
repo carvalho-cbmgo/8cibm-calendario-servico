@@ -2,6 +2,8 @@
 
 Calendário HTML responsivo e estático para exibição da previsão de militares por ala, dos serviços SAT e do controle financeiro de AC4. O calendário abrange novembro/2026 a dezembro/2027; meses sem dados mostram essa condição.
 
+Em **01/12/2026**, **Consultar serviços por militar** passou a usar as mesmas [parcelas mensais do Ranking AC4](docs/competencia-ac4.md). Horas, valores, datas e horários dos cartões correspondem à competência selecionada, incluindo parcelas de serviços iniciados no mês anterior. Na virada, ambos os módulos identificam a parcela e mantêm uma nota com a jornada e o valor integrais. CAVALCANTE soma **76h/R$ 2.552,00 em novembro** e **8h/R$ 255,00 em dezembro**; os R$ 2.807,00 pertencem ao conjunto das duas competências. Serviços ordinários, ES/OS, histórico, tarifas, cotas e registros operacionais foram preservados.
+
 Em **30/11/2026**, foi registrado o [AC4 operacional de PICCINI em 12/12 e o vínculo documental de LUIZ ANTONIO em 01/12](docs/piccini-12dez-os398.md). PICCINI tem **24h, das 08h de 12/12 às 08h de 13/12**, com previsão de **R$ 995,00** e OS a definir. O AC4 noturno de **12h/20h–08h de LUIZ ANTONIO em 01/12** foi vinculado à **OS nº 398 (SEI 98894440)**, preservando seu valor de **R$ 381,00**. Dezembro totaliza **R$ 10.156,00 previstos** e **R$ 27.844,00 disponíveis** na cota de R$ 38.000,00. O dia 12 passa a ter seis recursos de 24h; a simulação deixa de acrescentar uma vaga nesse dia. Cotas, tarifas, execução e os demais serviços foram preservados.
 
 Em **30/11/2026**, foi registrada a [transferência de DIEGO da Alpha para a Bravo em 01/12 e a extensão da previsão até dezembro/2027](docs/diego-bravo-previsao-2027.md). Em 01/12, DIEGO tem **um ordinário de 6h/08h–14h**; nos plantões seguintes da Bravo, segue em **24h/08h–08h**. Novembro, TS/TS CIA, afastamentos, AC4, cotas e execução permanecem preservados. A projeção completa tem **14 meses/426 dias**, segue o rodízio contínuo das alas e a alternância semanal do Oficial de Dia, sem presumir novas confirmações, AC4 ou cotas.
@@ -215,6 +217,8 @@ O botão do WhatsApp, imediatamente após Delta, abre uma janela com Início e F
 4. Se o artefato for aceito e a implantação terminar com **Deployment failed, try again later**, reexecute o job de publicação em **Re-run jobs → Re-run failed jobs**. Esse erro ocorre depois da construção e precisa ser acompanhado no Pages.
 
 ## Verificação local
+
+`node --test tests/competencia-ac4.test.cjs tests/consulta-servicos.test.cjs` e `node tests/competencia-ac4.browser.cjs` conferem a igualdade entre consulta e ranking mensal, os totais individuais de todos os militares, o rateio de CAVALCANTE, a referência à jornada completa, a ala original, a conservação de horas/centavos e as viradas de mês e ano. A suíte de navegador verifica novembro/dezembro, histórico sem duplicação, períodos selecionados e telas de 320, 390 e 1280px. Os dados JSON e o módulo financeiro permanecem idênticos aos anteriores à correção da consulta.
 
 `node --test tests/piccini-12dez-os398.test.cjs` confere as duas alterações, horas, custos, documentos, consulta, ranking, cobertura e simulação. A reconstrução por SHA-256 recupera integralmente os dados anteriores, retirando somente o novo serviço de PICCINI e restaurando a cobertura e a referência de LUIZ. `node tests/ac4-26nov-a02dez.browser.cjs` também valida os dois registros, cópia do SEI, períodos e valores na ES/OS e na consulta em telas de 320, 390 e 1280px. As expectativas dos testes anteriores acompanham os novos totais e documentos.
 
