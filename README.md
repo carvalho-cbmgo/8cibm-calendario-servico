@@ -2,6 +2,22 @@
 
 Calendário HTML responsivo e estático para exibição da previsão de militares por ala, dos serviços SAT e do controle financeiro de AC4. O calendário abrange novembro/2026 a dezembro/2027; meses sem dados mostram essa condição.
 
+Em **02/12/2026**, foram registrados cinco AC4 operacionais previstos, com as datas de dezembro confirmadas pelo usuário:
+
+| Militar | Início | Jornada | OS | SEI |
+|---|---|---|---|---|
+| SD HUGO | 03/12/2026 | 12h · 08h–20h | 411 | 99233754 |
+| ST PASSOS | 05/12/2026 | 24h · 08h–08h do dia seguinte | 412 | 99233735 |
+| 2º SGT GEYDSON | 05/12/2026 | 24h · 08h–08h do dia seguinte | 412 | 99233735 |
+| 1º SGT HAMILTON | 06/12/2026 | 24h · 08h–08h do dia seguinte | 413 | 99233737 |
+| SD MARTINS | 06/12/2026 | 12h · 08h–20h | 413 | 99233737 |
+
+O AC4 de 12h de AISLAN em 06/12 foi removido. Os cinco PDFs fundamentam oito substituições ordinárias de 24h: **TS 180/SEI 99230827**, AISLAN por HENRIQUE em 06/12 e HENRIQUE por AISLAN em 16/12; **TS 181/SEI 99231479**, DIEGO por HUGO em 06/12 e HUGO por DIEGO em 09/12; **TS 178/SEI 99117068**, HENRIQUE por WANDERSON em 23/12 e WANDERSON por HENRIQUE em **07/01/2027**; **TS 183/SEI 99240562**, JORGE por WANDERSON em 03/12 e WANDERSON por JORGE em 09/12. A TS CIA de WANDERSON, **SEI 99241650**, registra pagamento em 18/12 na Charlie e dispensa em 19/12 na Delta.
+
+Em 16/12, HENRIQUE já substituía AISLAN pela TS 159/SEI 97553091, com contrapartida em 31/10. Permanece **um único plantão de 24h**, agora vinculado à TS 180 como referência principal; a referência anterior foi preservada nas observações para conferência documental. Nenhuma segunda jornada foi criada para essa sobreposição.
+
+Dezembro passa a **R$ 13.651,00 previstos** e **R$ 24.349,00 disponíveis**, mantendo a cota de R$ 38.000,00 e a SAT em R$ 1.520,00. A simulação padrão passa a 23 serviços/R$ 13.583,00. Tarifas, demais AC4, confirmações e composição permanente das alas foram preservados. Os PDFs e seus dados internos permanecem fora do repositório.
+
 Em **02/12/2026**, com as datas de dezembro confirmadas pelo usuário, foram registrados **JORGE em 02/12, 6h/08h–14h, TRANSPORTE SGT LEIDE, OS nº 410 (SEI 99233617)** e **AISLAN em 06/12, 12h/08h–20h, REFORÇO OPERACIONAL, OS nº 413 (SEI 99233737)**. O AC4 diurno de LUIZ ANTONIO em 06/12 foi removido; seus oito noturnos de dezembro permanecem intactos, somando 96h/R$ 3.138,00. O ordinário de CÉSAR VIEIRA em 02/12 passa a 12h/08h–20h, com término no mesmo dia. O transporte é identificado como atividade específica na consulta e na ES, sem compor reforço operacional. Dezembro totaliza **R$ 10.336,00 previstos** e **R$ 27.664,00 disponíveis** na cota de R$ 38.000,00; a simulação padrão passa a 27 serviços/R$ 16.418,00, com apenas 12h noturnas de reforço em 06/12. Tarifas, confirmações existentes, demais serviços e TS/TS CIA foram preservados.
 
 Em **01/12/2026**, foram registradas três **TS CIA de 24h**, com seis movimentações e referências recíprocas:
@@ -231,6 +247,8 @@ O botão do WhatsApp, imediatamente após Delta, abre uma janela com Início e F
 4. Se o artefato for aceito e a implantação terminar com **Deployment failed, try again later**, reexecute o job de publicação em **Re-run jobs → Re-run failed jobs**. Esse erro ocorre depois da construção e precisa ser acompanhado no Pages.
 
 ## Verificação local
+
+`node --test tests/reforcos-trocas-dezembro.test.cjs` e `node tests/reforcos-trocas-dezembro.browser.cjs` conferem os cinco reforços, remoção do AC4 de AISLAN, oito substituições e duas movimentações da companhia, horas/valores/referências, consulta, ES/OS/cópia, ranking e cobertura/simulação. A integridade reconstrói os dados anteriores por SHA-256, ordenando somente integrantes por nome para desconsiderar a posição de inserção e preservando a ordem de eventos e notas. A TS 159 permanece documentada sem duplicar 16/12. O navegador é conferido em 320, 390 e 1280px.
 
 `node --test tests/ajustes-02e06dez.test.cjs` e `node tests/ajustes-02e06dez.browser.cjs` conferem os quatro ajustes, horas, valores, OS/SEI, transporte identificado na ES/cópia, ausência de LUIZ em 06/12, horários diurnos de CÉSAR, consulta, ranking e simulação complementar. A reconstrução por SHA-256 recupera integralmente o calendário anterior; os testes antigos incorporam as novas expectativas de dados, cobertura e finanças. O roteiro de navegador cobre computador e toque em 320/390px, preservando dados e regras financeiras.
 

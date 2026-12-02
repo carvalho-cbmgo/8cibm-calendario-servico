@@ -56,12 +56,12 @@ test('PROEBOM de HENRIQUE em 17/11 custa R$ 120, sem confirmar execução ou amp
   }
 });
 
-test('os 73 eventos AC4 anteriores permanecem integralmente preservados', () => {
+test('os 77 eventos AC4 anteriores permanecem integralmente preservados', () => {
   const rows = Object.entries(data).flatMap(([period, schedule]) => schedule.days.flatMap(d =>
     ['members', 'sat'].flatMap(area => (area === 'members' ? d.members : d.sat?.members || []).flatMap(m =>
       m.events.filter(e => !recentIds.has(e.serviceId) && e.serviceId !== newId && e.serviceId !== 'ac4-operacional-santos-2026-11-23-08h' && e.serviceId !== 'ac4-operacional-da-silva-2026-11-19-08h' && e.serviceId !== 'ac4-proebom-hellysson-2026-11-24-08h' && !e.serviceId?.startsWith('ac4-sat-23a30nov-') && !e.serviceId?.startsWith('ac4-sat-01a04dez-') && !e.serviceId?.startsWith('ac4-operacional-24h-luiz-antonio-') && !e.serviceId?.startsWith('ac4-2026-11-26-')).map(e => JSON.stringify([period, d.day, area, m.name, e])))))).sort();
-  assert.equal(rows.length, 73);
-  assert.equal(createHash('sha256').update(JSON.stringify(rows)).digest('hex'), 'bead2137f6e9f16e4173df8851b21f44570668e433432f68d7d740f20af31834');
+  assert.equal(rows.length, 77);
+  assert.equal(createHash('sha256').update(JSON.stringify(rows)).digest('hex'), 'd99a7edfa7744f7ba54a2667abdbe6f742db3aa662c7779a42d6656bd163086d');
 });
 
 test('férias inclusivas de SCHUSSLER excluem oito plantões, com TS 167 após o afastamento e ordinário em 06/01', () => {

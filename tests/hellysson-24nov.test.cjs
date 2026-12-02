@@ -65,7 +65,7 @@ test('HELLYSSON tem um único PROEBOM previsto de 12h em 24/11, 08h–20h, R$ 36
 
 test('HELLYSSON designado para cobertura complementa o noturno, preservando chefia e reforços de 4 a 8 recursos', () => {
   const before = previous(), source = JSON.stringify(data);
-  assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'), 'caf3c4bed89d44a4c0754dfde300756bfe5eccbcdf80b0f5ede0f2778456f4c0');
+  assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'), '7d49aa2853c517e225fa2624602dd4fc61ca56e5a4cd8b616a3b21cf183d982b');
   assert.equal(simulation.coverage(day(data), '2026-11-24').resources, 6);
   assert.equal(simulation.coverage(day(before), '2026-11-24').resources, 5);
   assert.equal(JSON.stringify(chief.select(day(data))), JSON.stringify(chief.select(day(before))));

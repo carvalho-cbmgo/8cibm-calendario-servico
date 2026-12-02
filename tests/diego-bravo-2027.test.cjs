@@ -24,15 +24,15 @@ test('DIEGO permanece na Alpha em novembro e integra somente a Bravo a partir de
 });
 
 test('01/12 tem um único ordinário de 6h/08h–14h e os plantões seguintes da Bravo têm 24h',()=>{
- const rows=lookup.month(data,'2026-12').filter(r=>r.member===name);assert.deepEqual(plain(rows.map(r=>Number(r.date.slice(8)))),[1,5,9,13,17,21,25,29]);assert(rows.every(r=>r.type==='ordinary'&&r.ala==='BRAVO'));
+ const rows=lookup.month(data,'2026-12').filter(r=>r.member===name);assert.deepEqual(plain(rows.map(r=>Number(r.date.slice(8)))),[1,5,6,13,17,21,25,29]);assert(rows.every(r=>r.type==='ordinary'&&r.ala===(r.date==='2026-12-06'?'CHARLIE':'BRAVO')));
  assert.equal(rows[0].minutes,360);assert.equal(rows[0].start,'08h00');assert.equal(rows[0].end,'14h00');assert.equal(rows[0].endDate,'2026-12-01');assert(rows.slice(1).every(r=>r.minutes===1440&&r.start==='08h00'&&r.end==='08h00'));
- for(const period of ['2026-12','2027-01'])for(const day of data[period].days){const found=day.members.filter(m=>m.name===name);assert.equal(found.length,day.ala==='BRAVO'?1:0);if(found.length){assert.equal(found[0].ord,13);assert.equal(found[0].events.length,0);}}
+ for(const period of ['2026-12','2027-01'])for(const day of data[period].days){const found=day.members.filter(m=>m.name===name);assert.equal(found.length,period==='2026-12'&&day.day===6?1:period==='2026-12'&&day.day===9?0:day.ala==='BRAVO'?1:0);if(found.length){assert.equal(found[0].ord,13);assert.equal(found[0].events.length,0);}}
 });
 
 test('restaurar somente a transferência, o ordinário parcial e a cobertura recupera integralmente o calendário anterior',()=>{
- const before=restore();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'823c888f33d12476fafacd3c3d46a0daf3384c7bc240fad4f892b820ffd98d7b');
+ const before=restore();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'af0594f75c928c2e1a9ac7f2c6df30650bb9e07d191abf95e6e2e8da68ecf32c');
  for(const period of Object.keys(data)){const actual=finance.month(data,period,quotas[period]),old=finance.month(before,period,quotas[period]);assert.deepEqual(plain(actual.records),plain(old.records));assert.equal(actual.committedCents,old.committedCents);assert.equal(actual.executedCents,old.executedCents);assert.equal(actual.remainingCents,old.remainingCents);}
- assert.equal(finance.month(data,'2026-11',quotas['2026-11']).committedCents,4583000);assert.equal(finance.month(data,'2026-12',quotas['2026-12']).committedCents,1033600);assert.deepEqual(quotas,{'2026-11':4584000,'2026-12':3800000});
+ assert.equal(finance.month(data,'2026-11',quotas['2026-11']).committedCents,4583000);assert.equal(finance.month(data,'2026-12',quotas['2026-12']).committedCents,1365100);assert.deepEqual(quotas,{'2026-11':4584000,'2026-12':3800000});
 });
 
 test('previsão completa tem 14 meses/426 dias até 31/12/2027 e mantém o rodízio contínuo e o Oficial de Dia',()=>{
@@ -54,7 +54,7 @@ test('geração preserva objetos já cadastrados, não duplica ao reaplicar e re
 
 test('cobertura de 01/12 inclui DIEGO somente até 14h; chefia, confirmações e finanças são preservadas',()=>{
  const day=data['2026-12'].days[0],coverage=sim.coverage(day,'2026-12-01');assert.equal(coverage.resources,6);assert.equal(coverage.segments.find(s=>s.start===0).resources,7);assert(coverage.segments.filter(s=>s.start>=360).every(s=>s.resources===6));assert.equal(chief.select(day).assignments[0].name,'ST TAVARES');assert.equal(day.confirmation.status,'confirmed');assert.equal(sim.plan(data,'2026-12',quotas['2026-12']).days.get(1).addedServices,0);
- const december=sim.plan(data,'2026-12',quotas['2026-12']);assert.equal(december.addedServices,27);assert.equal(december.summary.committedCents,1641800);assert.equal(sim.plan(data,'2027-01').summary.committedCents,2048700);
+ const december=sim.plan(data,'2026-12',quotas['2026-12']);assert.equal(december.addedServices,23);assert.equal(december.summary.committedCents,1358300);assert.equal(sim.plan(data,'2027-01').summary.committedCents,2048700);
 });
 
 test('datas e transferências inválidas são rejeitadas antes de alterar as previsões existentes',()=>{

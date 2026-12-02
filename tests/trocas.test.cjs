@@ -13,7 +13,7 @@ const documents=[
  ['155','97542993',24,[['2026-11-05','SD PICCINI','SD SANTOS','2026-10-31']]],
  ['156','97543668',24,[['2026-11-08','SD SANTOS','SD PICCINI','2026-11-17'],['2026-11-17','SD PICCINI','SD SANTOS','2026-11-08']]],
  ['158','97544104',24,[['2026-11-28','SD SANTOS','SD PICCINI','2026-12-03'],['2026-12-03','SD PICCINI','SD SANTOS','2026-11-28']]],
- ['159','97553091',24,[['2026-12-16','3º SGT HENRIQUE','ST AISLAN','2026-10-31']]],
+ ['180','99230827',24,[['2026-12-16','3º SGT HENRIQUE','ST AISLAN','2026-12-06']]],
  ['160','97660634',24,[['2026-11-06','ST TAVARES','ST AISLAN','2026-10-30']]],
  ['161','97703197',24,[['2026-11-05','ST OSVALDIR','ST PASSOS','2026-11-08'],['2026-11-08','ST PASSOS','ST OSVALDIR','2026-11-05']]],
  ['162','97704006',24,[['2026-11-13','ST OSVALDIR','ST PASSOS','2026-11-16'],['2026-11-16','ST PASSOS','ST OSVALDIR','2026-11-13']]],
@@ -71,11 +71,11 @@ test('TS 166 é compensada em 30/11, com antiguidade correta e sem duplicar a TS
  }
 });
 
-test('TS 159 passa para 16/12; AISLAN retorna em 26/11 e reforço não vira troca',()=>{
+test('TS 180 rege 16/12 com referência anterior preservada; reforço não vira troca',()=>{
  const seventeenth=day('2026-11-17'),november=day('2026-11-26'),december=day('2026-12-16');
  assert(!seventeenth.members.some(m=>m.badges.some(b=>b.troca?.numero==='159')));assert.equal(seventeenth.confirmation.status,'confirmed');
  assert(november.members.some(m=>m.name==='ST AISLAN'));assert(!november.members.some(m=>m.badges.some(b=>b.troca?.numero==='159')));assert(november.members.find(m=>m.name==='3º SGT HENRIQUE').events.every(e=>e.mode==='OPERACIONAL/SOP'));
- assert(matches(december.members.find(m=>m.name==='3º SGT HENRIQUE').badges[0],'159','97553091'));assert(!december.members.some(m=>m.name==='ST AISLAN'));
+ assert(matches(december.members.find(m=>m.name==='3º SGT HENRIQUE').badges[0],'180','99230827'));assert(!december.members.some(m=>m.name==='ST AISLAN'));
  assert.equal(context.window.ServiceSimulation.coverage(seventeenth,'2026-11-17').resources,6);assert.equal(context.window.ServiceSimulation.coverage(november,'2026-11-26').resources,6);assert.equal(context.window.ServiceSimulation.coverage(december,'2026-12-16').resources,5);
 });
 

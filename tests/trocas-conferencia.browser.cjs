@@ -19,7 +19,7 @@ const {chromium}=require('playwright'),root=path.join(__dirname,'..');
   await page.locator('#mes-seguinte').click();
   card=await expand(16);assert.equal(await card.locator('.operational-roster .entry').filter({hasText:'HENRIQUE'}).count(),1);assert.equal(await card.locator('.operational-roster .name').filter({hasText:'AISLAN'}).count(),0);
   await card.locator('.operational-section [data-sei-day]').click();assert((await page.locator('#sei-scale-table').textContent()).includes('TS nº 159 (SEI 97553091)'));await page.locator('#sei-close').click();
-  card=await expand(5);assert.equal(await card.locator('.resource-total').textContent(),'4 recursos de 24h');assert((await card.locator('.operational-roster').textContent()).includes('FÉRIAS'));
+  card=await expand(5);assert.equal(await card.locator('.resource-total').textContent(),'6 recursos de 24h');assert((await card.locator('.operational-roster').textContent()).includes('FÉRIAS'));
   await page.locator('#mes-seguinte').click();
   card=await expand(5);assert.equal(await card.locator('.entry.review').count(),0);assert.equal(await card.locator('.operational-roster .name').filter({hasText:'AISLAN'}).count(),0);assert.equal(await card.locator('.operational-roster .name').filter({hasText:'SCHUSSLER'}).count(),1);assert.equal(await card.locator('.resource-ordinary').textContent(),'5 ORD');
   for(const width of [1280,390]){
