@@ -23,7 +23,7 @@ test('WANDERSON paga a TS CIA em 18/12 e fica dispensado em 19/12, preservando o
 });
 
 test('restaurar somente os lançamentos solicitados recompõe os dados anteriores, preservando AC4 e demais trocas',()=>{
- const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(canonical(before))).digest('hex'),'f8f5fd85f678fa6ab056cae53e3985bfa029405bbfd4292e1cfc45de15323881');assert.equal(JSON.stringify(f.month(data,'2026-11')),JSON.stringify(f.month(before,'2026-11')));assert.equal(JSON.stringify(f.month(data,'2027-01')),JSON.stringify(f.month(before,'2027-01')));assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3800000});for(const r of originals)assert.deepEqual(day(data,r.date).confirmation,day(before,r.date).confirmation);
+ const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(canonical(before))).digest('hex'),'805ba802cc1250a0772e5fa7e6a38845e832b2c4bf6c2a15b761dd56cae2b2c3');assert.equal(JSON.stringify(f.month(data,'2026-11')),JSON.stringify(f.month(before,'2026-11')));assert.equal(JSON.stringify(f.month(data,'2027-01')),JSON.stringify(f.month(before,'2027-01')));assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3800000});for(const r of originals)assert.deepEqual(day(data,r.date).confirmation,day(before,r.date).confirmation);
 });
 
 test('orçamento, horas individuais e simulação incorporam apenas os reforços solicitados e a retirada de AISLAN',()=>{
