@@ -7461,20 +7461,43 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
                 "kind": "ord",
                 "text": "ORDINÁRIO · 12h",
                 "hours": 12,
-                "start": "20h00",
-                "end": "08h00"
+                "start": "08h00",
+                "end": "20h00"
               }
             ],
             "notes": [
-              "Ordinário de 12h (20h às 08h)."
+              "Ordinário de 12h (08h às 20h)."
             ],
             "events": [],
             "ord": 18,
             "serviceHours": 12,
-            "serviceStart": "20h00",
-            "serviceEnd": "08h00",
+            "serviceStart": "08h00",
+            "serviceEnd": "20h00",
             "serviceStartDate": "2026-12-02",
-            "serviceEndDate": "2026-12-03"
+            "serviceEndDate": "2026-12-02"
+          },
+          {
+            "name": "3º SGT JORGE",
+            "ord": 19,
+            "badges": [],
+            "notes": [],
+            "events": [
+              {
+                "serviceId": "ac4-transporte-jorge-2026-12-02-08h",
+                "mode": "TRANSPORTE SGT LEIDE",
+                "start": "08h00",
+                "end": "14h00",
+                "nextDay": false,
+                "hours": 6,
+                "observation": "TRANSPORTE SGT LEIDE",
+                "document": "OS nº 410 (SEI 99233617)",
+                "status": "planned",
+                "startDate": "2026-12-02",
+                "endDate": "2026-12-02",
+                "funcao": "TRANSPORTE SGT LEIDE",
+                "integrante_operacional": false
+              }
+            ]
           },
           {
             "name": "3º SGT HENRIQUE",
@@ -7541,8 +7564,8 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
           }
         ],
         "coverage": [
-          "6 recursos de 24h",
-          "Meta de 6 recursos"
+          "5 recursos de 24h",
+          "Faltam 1 recurso"
         ],
         "alerts": [],
         "sat": {
@@ -8139,6 +8162,27 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
             "ord": 4
           },
           {
+            "name": "ST AISLAN",
+            "ord": 8,
+            "badges": [],
+            "notes": [],
+            "events": [
+              {
+                "serviceId": "ac4-operacional-aislan-2026-12-06-08h",
+                "mode": "OPERACIONAL/SOP",
+                "start": "08h00",
+                "end": "20h00",
+                "nextDay": false,
+                "hours": 12,
+                "observation": "REFORÇO OPERACIONAL",
+                "document": "OS nº 413 (SEI 99233737)",
+                "status": "planned",
+                "startDate": "2026-12-06",
+                "endDate": "2026-12-06"
+              }
+            ]
+          },
+          {
             "name": "1º SGT NIKHOLAS",
             "badges": [
               {
@@ -8151,28 +8195,6 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
             ],
             "events": [],
             "ord": 10
-          },
-          {
-            "name": "2º SGT LUIZ ANTONIO",
-            "ord": 16,
-            "badges": [],
-            "notes": [],
-            "events": [
-              {
-                "serviceId": "ac4-operacional-24h-luiz-antonio-2026-12-06-08h",
-                "mode": "OPERACIONAL/SOP",
-                "start": "08h00",
-                "end": "20h00",
-                "nextDay": false,
-                "hours": 12,
-                "observation": "REFORÇO OPERACIONAL",
-                "document": "OS a definir (não informada)",
-                "status": "planned",
-                "startDate": "2026-12-06",
-                "endDate": "2026-12-06",
-                "excludeFromSimulation": true
-              }
-            ]
           },
           {
             "name": "3º SGT HENRIQUE",
@@ -15774,13 +15796,13 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
     return date.getUTCFullYear()===year&&date.getUTCMonth()===month-1&&date.getUTCDate()===day?formatDate(date):null;
   }
   function eventLines(event) {
-    const proebom=/PROEBOM/i.test(event.mode),time=interval(event);
-    const lines=[{kind:'strong',text:proebom?'PROEBOM 2026':'REFORÇO OPERACIONAL'},`${time.start} às ${time.end}`];
+    const proebom=/PROEBOM/i.test(event.mode),time=interval(event),label=proebom?'PROEBOM 2026':/^TRANSPORTE\b/i.test(event.mode)?event.mode:'REFORÇO OPERACIONAL';
+    const lines=[{kind:'strong',text:label},`${time.start} às ${time.end}`];
     const {number,sei}=window.AC4Finance.documentInfo(event);
     const documentLabel=/\bErrata\b/i.test(event.document||'')?'Errata à OS':'OS';
     lines.push(number?`${documentLabel} nº ${number} (SEI ${sei || 'não informado'})`:window.AC4Finance.status(event)==='executed'?'OS a definir — execução confirmada':'OS a definir — PREVISTO');
     const redundant=/^AC4\s+\d+h\s+(?:noturno|diurno)\s*[—-]\s*OS a definir\.?$/i.test(event.observation||'');
-    if(event.observation&&!['REFORÇO OPERACIONAL','PROEBOM 2026'].includes(event.observation)&&!redundant)lines.push(event.observation);
+    if(event.observation&&![label,'REFORÇO OPERACIONAL','PROEBOM 2026'].includes(event.observation)&&!redundant)lines.push(event.observation);
     if(/Processo SEI/i.test(event.document))lines.push(event.document.replace(/^OS a definir;\s*/,''));
     return lines;
   }

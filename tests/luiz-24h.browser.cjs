@@ -31,7 +31,7 @@ const files = { '/': 'index.html', '/assets/cbmgo-emblema.png': 'assets/cbmgo-em
     const source = await page.evaluate(() => JSON.stringify(window.ServiceCalendar.schedules));
     for (const width of [1280, 390, 320]) {
       await page.setViewportSize({ width, height: 1000 });
-      for (const [period, number, end, resources, hours, cost] of [['2026-11', 22, '23/11/2026', 7, 24, '965,00'], ['2026-11', 29, '29/11/2026', 6, 12, '480,00'], ['2026-12', 6, '06/12/2026', 5, 12, '480,00']]) {
+      for (const [period, number, end, resources, hours, cost] of [['2026-11', 22, '23/11/2026', 7, 24, '965,00'], ['2026-11', 29, '29/11/2026', 6, 12, '480,00']]) {
         let current = await page.evaluate(() => window.ServiceCalendar.period);
         while (current !== period) {
           await page.locator(current < period ? '#mes-seguinte' : '#mes-anterior').click();
@@ -88,7 +88,7 @@ const files = { '/': 'index.html', '/assets/cbmgo-emblema.png': 'assets/cbmgo-em
     }
     assert.equal(await page.evaluate(() => JSON.stringify(window.ServiceCalendar.schedules)), source);
     assert.deepEqual(errors, []);
-    console.log('PASS: LUIZ ANTONIO 24h em 22/11 e 12h em 29/11 e 06/12, períodos/valores/ES/OS e exclusões preservadas; calendário/WhatsApp e desativação sem alterar serviços; 1280/390/320px.');
+    console.log('PASS: LUIZ ANTONIO 24h em 22/11 e 12h em 29/11, períodos/valores/ES/OS e exclusões preservadas; calendário/WhatsApp e desativação sem alterar serviços; 1280/390/320px.');
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));

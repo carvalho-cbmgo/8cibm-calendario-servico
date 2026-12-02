@@ -4,7 +4,7 @@ Regra confirmada pelo usuário em 24/11/2026: cota, saldo, ranking, histórico e
 
 ## Valores do cadastro atual
 
-Valores conferidos em 01/12/2026. **Consultar serviços por militar** e **Ranking AC4** usam as mesmas parcelas mensais, com horas, valores e horários limitados à competência. Os cartões identificam a parcela e informam a jornada e o valor completos em uma nota, preservando a ala do serviço original. A área **Virada de mês** também apresenta as parcelas por militar, com o período e valor completos, a competência atual destacada e o total da virada nessa cota.
+Valores conferidos em 02/12/2026. **Consultar serviços por militar** e **Ranking AC4** usam as mesmas parcelas mensais, com horas, valores e horários limitados à competência. Os cartões identificam a parcela e informam a jornada e o valor completos em uma nota, preservando a ala do serviço original. A área **Virada de mês** também apresenta as parcelas por militar, com o período e valor completos, a competência atual destacada e o total da virada nessa cota.
 
 O AC4 de SD CAVALCANTE, OS nº 397/SEI 98894435, inicia em 30/11/2026 às 08h00 e termina em 01/12/2026 às 08h00. Seu preço integral continua sendo R$ 741,00 e a jornada continua com 24h.
 
@@ -21,9 +21,9 @@ A noite mantém a tarifa correspondente ao dia em que começou, inclusive após 
 | Competência | Cota | Comprometido no planejamento | Saldo planejado |
 |---|---:|---:|---:|
 | Novembro/2026 | R$ 45.840,00 | R$ 45.830,00 | R$ 10,00 |
-| Dezembro/2026 | R$ 38.000,00 | R$ 10.156,00 | R$ 27.844,00 |
+| Dezembro/2026 | R$ 38.000,00 | R$ 10.336,00 | R$ 27.664,00 |
 
-Esses saldos incluem todos os AC4 cadastrados atribuídos às competências, previstos ou com execução confirmada. Não representam pagamento nem apenas serviços já encerrados. O valor conjunto de novembro e dezembro é R$ 55.986,00. A execução confirmada permanece em R$ 10.966,00 em novembro e zero em dezembro. A divergência de ST DA SILVA em 19/11 não foi alterada: o usuário confirmou manter o cadastro de 12h/08h–20h/R$ 360,00.
+Esses saldos incluem todos os AC4 cadastrados atribuídos às competências, previstos ou com execução confirmada. Não representam pagamento nem apenas serviços já encerrados. O valor conjunto de novembro e dezembro é R$ 56.166,00. A execução confirmada permanece em R$ 10.966,00 em novembro e zero em dezembro. A divergência de ST DA SILVA em 19/11 não foi alterada: o usuário confirmou manter o cadastro de 12h/08h–20h/R$ 360,00.
 
 ## Implementação e apresentação
 

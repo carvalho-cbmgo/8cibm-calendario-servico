@@ -14,11 +14,11 @@ for (const name of ['AC4Finance', 'ServiceChief', 'ServiceSimulation', 'ServiceL
 const { AC4Finance: finance, ServiceChief: chief, ServiceSimulation: simulation, ServiceLookup: lookup } = context.window;
 const prefix = 'ac4-operacional-24h-luiz-antonio-';
 // Preserve service IDs when revising the original 24h services to 12h.
-const entries = [['2026-11-22', '2026-11-23', 7, 'ST DA SILVA', 24, 96500], ['2026-11-29', '2026-11-29', 6, 'ST DA SILVA', 12, 48000], ['2026-12-06', '2026-12-06', 5, 'ST OSVALDIR', 12, 48000]];
+const entries = [['2026-11-22', '2026-11-23', 7, 'ST DA SILVA', 24, 96500], ['2026-11-29', '2026-11-29', 6, 'ST DA SILVA', 12, 48000]];
 const quotas = JSON.parse(scripts.find(s => s[1].includes('id="ac4-financial-config"'))[2]).monthlyQuotaCents;
 const summary = period => finance.month(data, period, quotas[period]);
 
-test('LUIZ tem um AC4 previsto de 24h em 22/11 e mantém 12h em 29/11 e 06/12, sem duplicação', () => {
+test('LUIZ tem um AC4 previsto de 24h em 22/11 e mantém 12h em 29/11, com 06/12 removido, sem duplicação', () => {
   for (const [date, end, resources, leader, hours, cost] of entries) {
     const period = date.slice(0, 7), day = data[period].days.find(d => d.day === Number(date.slice(8)));
     const members = day.members.filter(m => m.name === '2º SGT LUIZ ANTONIO');
@@ -63,10 +63,10 @@ test('novembro e dezembro recebem apenas os novos custos, com a cota configurada
   assert.equal(november.satCents, 883000);
   assert.equal(november.remainingCents, 1000);
   assert.equal(november.executedCents, 1096600);
-  assert.equal(december.records.length, 29);
-  assert.equal(december.committedCents, 1015600);
+  assert.equal(december.records.length, 30);
+  assert.equal(december.committedCents, 1033600);
   assert.equal(december.quotaCents, 3800000);
-  assert.equal(december.remainingCents, 2784400);
+  assert.equal(december.remainingCents, 2766400);
   assert.equal(december.executedCents, 0);
   const plan = simulation.plan(data, '2026-11', 4584000);
   assert.equal(plan.days.get(22).addedResources, 0);
@@ -91,13 +91,13 @@ test('a inclusão preserva todos os dados e AC4 anteriores nas três competênci
     const originalResources = resources - (date === '2026-11-22' ? 1 : 0), missing = 6 - originalResources;
     day.coverage = [`${originalResources} recursos de 24h`, missing > 0 ? `Faltam ${missing} recurso${missing === 1 ? '' : 's'}` : 'Meta de 6 recursos'];
   }
-  assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'), '29474afd6e154ba848240dc53ff0cd330397a76f6d32ce49eaadcf9796752c09');
+  assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'), '0639c26ed5bebf51e18d19598bc187074ed197d8ea81dd28ed663091196750e3');
   const original = finance.month(before, '2026-11', 4584000);
   assert.equal(summary('2026-11').committedCents - original.committedCents, 144500);
   assert.equal(summary('2026-11').satCents, original.satCents);
 });
 
-test('a retificação altera só duração, término e cobertura dos três serviços originais', () => {
+test('a retificação altera só duração, término e cobertura dos dois serviços remanescentes de novembro', () => {
   const previous = structuredClone(data);
   for (const [date, , resources] of entries) {
     const day = previous[date.slice(0, 7)].days.find(d => d.day === Number(date.slice(8)));
@@ -108,12 +108,12 @@ test('a retificação altera só duração, término e cobertura dos três servi
     const full = resources + (date === '2026-11-22' ? 0 : 1), missing = 6 - full;
     day.coverage = [`${full} recursos de 24h`, missing > 0 ? `Faltam ${missing} recurso` : 'Meta de 6 recursos'];
   }
-  assert.equal(createHash('sha256').update(JSON.stringify(previous)).digest('hex'), '29491134eb9c6a0d910248e15b5a472ceddf1aa2cb92eea9952592d73653273b');
+  assert.equal(createHash('sha256').update(JSON.stringify(previous)).digest('hex'), '0d9d255c60e674f999c8c1be18b3a917c2fbdf7fd836b872684c2d4d43617dc4');
   assert.equal(finance.month(previous, '2026-11', 4584000).committedCents - summary('2026-11').committedCents, 48500);
-  assert.equal(finance.month(previous, '2026-12').committedCents - summary('2026-12').committedCents, 48500);
+  assert.equal(finance.month(previous, '2026-12').committedCents - summary('2026-12').committedCents, 0);
 });
 
-test('exclusão da simulação limita-se aos três AC4 e preserva a cobertura real e as finanças', () => {
+test('exclusão da simulação limita-se aos dois AC4 remanescentes e preserva a cobertura real e as finanças', () => {
   const flagged = Object.entries(data).flatMap(([period, month]) => month.days.flatMap(day =>
     day.members.flatMap(m => m.events.filter(e => e.excludeFromSimulation).map(() => `${period}-${String(day.day).padStart(2, '0')}`))));
   assert.deepEqual(flagged, entries.map(([date]) => date));
@@ -142,7 +142,7 @@ test('exclusão da simulação limita-se aos três AC4 e preserva a cobertura re
   }
   assert.equal(JSON.stringify(data), source);
   assert.equal(summary('2026-11').committedCents, 4583000);
-  assert.equal(summary('2026-12').committedCents, 1015600);
+  assert.equal(summary('2026-12').committedCents, 1033600);
 });
 
 test('a exclusão por evento não remove ordinários ou outros AC4 do mesmo militar', () => {

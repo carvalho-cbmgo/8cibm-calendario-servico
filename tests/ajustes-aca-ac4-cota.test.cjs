@@ -31,7 +31,7 @@ test('TAVARES é o ACA expressamente designado para as 24h de 19/11, sem atribui
   assert.equal(JSON.stringify(result.assignments), JSON.stringify([{name:'ST TAVARES', start:0, end:1440}]));
   assert.equal(day(data, 19).chief, 'ST TAVARES');
   assert.equal(simulation.coverage(day(data, 19), '2026-11-19').resources, 6);
-  assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'), '18ce054591539aba3fff4ab3fcece46906822e488f4ca1b4a7f7294e92354567');
+  assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'), '6edbdc939292484c14224be178e56464d2b3adb7bf7edf56cf6624596f72bea1');
 });
 
 test('HELLYSSON, LUIZ e NIKHOLAS têm os períodos retificados, com identidades e exclusões preservadas', () => {
@@ -62,7 +62,7 @@ test('HELLYSSON, LUIZ e NIKHOLAS têm os períodos retificados, com identidades 
   assert.equal(luiz.serviceId, 'ac4-operacional-24h-luiz-antonio-2026-11-22-08h');
   assert.equal(luiz.excludeFromSimulation, true);
   assert.equal(day(data,24).members.find(m => m.name === '1º SGT HELLYSSON').events[0].serviceId, 'ac4-proebom-hellysson-2026-11-24-08h');
-  for (const [period,number] of [['2026-11',29],['2026-12',6]]) {
+  for (const [period,number] of [['2026-11',29]]) {
     const e = data[period].days.find(d => d.day === number).members.find(m => m.name === '2º SGT LUIZ ANTONIO').events[0];
     assert.equal(e.hours,12); assert.equal(e.start,'08h00'); assert.equal(e.end,'20h00'); assert.equal(e.excludeFromSimulation,true);
   }

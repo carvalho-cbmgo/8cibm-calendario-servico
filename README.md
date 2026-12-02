@@ -2,6 +2,8 @@
 
 Calendário HTML responsivo e estático para exibição da previsão de militares por ala, dos serviços SAT e do controle financeiro de AC4. O calendário abrange novembro/2026 a dezembro/2027; meses sem dados mostram essa condição.
 
+Em **02/12/2026**, com as datas de dezembro confirmadas pelo usuário, foram registrados **JORGE em 02/12, 6h/08h–14h, TRANSPORTE SGT LEIDE, OS nº 410 (SEI 99233617)** e **AISLAN em 06/12, 12h/08h–20h, REFORÇO OPERACIONAL, OS nº 413 (SEI 99233737)**. O AC4 diurno de LUIZ ANTONIO em 06/12 foi removido; seus oito noturnos de dezembro permanecem intactos, somando 96h/R$ 3.138,00. O ordinário de CÉSAR VIEIRA em 02/12 passa a 12h/08h–20h, com término no mesmo dia. O transporte é identificado como atividade específica na consulta e na ES, sem compor reforço operacional. Dezembro totaliza **R$ 10.336,00 previstos** e **R$ 27.664,00 disponíveis** na cota de R$ 38.000,00; a simulação padrão passa a 27 serviços/R$ 16.418,00, com apenas 12h noturnas de reforço em 06/12. Tarifas, confirmações existentes, demais serviços e TS/TS CIA foram preservados.
+
 Em **01/12/2026**, foram registradas três **TS CIA de 24h**, com seis movimentações e referências recíprocas:
 
 | Militar | SEI | Dispensa | Pagamento |
@@ -229,6 +231,8 @@ O botão do WhatsApp, imediatamente após Delta, abre uma janela com Início e F
 4. Se o artefato for aceito e a implantação terminar com **Deployment failed, try again later**, reexecute o job de publicação em **Re-run jobs → Re-run failed jobs**. Esse erro ocorre depois da construção e precisa ser acompanhado no Pages.
 
 ## Verificação local
+
+`node --test tests/ajustes-02e06dez.test.cjs` e `node tests/ajustes-02e06dez.browser.cjs` conferem os quatro ajustes, horas, valores, OS/SEI, transporte identificado na ES/cópia, ausência de LUIZ em 06/12, horários diurnos de CÉSAR, consulta, ranking e simulação complementar. A reconstrução por SHA-256 recupera integralmente o calendário anterior; os testes antigos incorporam as novas expectativas de dados, cobertura e finanças. O roteiro de navegador cobre computador e toque em 320/390px, preservando dados e regras financeiras.
 
 `node --test tests/ts-cia-dezembro.test.cjs` e `node tests/ts-cia-dezembro.browser.cjs` conferem as três autorizações, seis movimentações, horários, reciprocidade dos SEIs/datas, exclusão das dispensas, pagamentos na consulta, dicas e ES/cópia, cobertura, chefia e simulação. A integridade reconstrói por SHA-256 o calendário anterior, retirando somente essas trocas e restaurando suas coberturas; as expectativas e fotografias integrais dos testes anteriores incorporam os registros novos. As telas são verificadas em 320, 390 e 1280px.
 
