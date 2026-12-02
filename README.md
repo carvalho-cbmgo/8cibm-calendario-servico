@@ -2,6 +2,8 @@
 
 Calendário HTML responsivo e estático para exibição da previsão de militares por ala, dos serviços SAT e do controle financeiro de AC4. O calendário abrange novembro/2026 a dezembro/2027; meses sem dados mostram essa condição.
 
+Em **02/12/2026**, foi registrada a **TS 184 (SEI 99291375)**: **OSVALDIR substitui PASSOS em 15/12/2026**, na Delta, e **PASSOS substitui OSVALDIR em 18/12/2026**, na Charlie. As duas jornadas são ordinárias de **24h, das 08h às 08h do dia seguinte**. A chefia passa a OSVALDIR no dia 15 e a PASSOS no dia 18; a cobertura permanece em cinco e seis recursos de 24h, respectivamente. Os AC4, valores, cotas, confirmações, demais trocas e a TS CIA de WANDERSON em 18/12 foram preservados.
+
 Em **02/12/2026**, foram registrados cinco AC4 operacionais previstos, com as datas de dezembro confirmadas pelo usuário:
 
 | Militar | Início | Jornada | OS | SEI |
@@ -247,6 +249,8 @@ O botão do WhatsApp, imediatamente após Delta, abre uma janela com Início e F
 4. Se o artefato for aceito e a implantação terminar com **Deployment failed, try again later**, reexecute o job de publicação em **Re-run jobs → Re-run failed jobs**. Esse erro ocorre depois da construção e precisa ser acompanhado no Pages.
 
 ## Verificação local
+
+`node --test tests/ts184-passos.test.cjs` confere as duas substituições, reciprocidade, períodos, consulta, chefia, cobertura e preservação das finanças/simulação. A reconstrução por SHA-256 recupera integralmente o calendário anterior substituindo apenas os dois integrantes. `node tests/reforcos-trocas-dezembro.browser.cjs` também confere a TS 184 no calendário, dicas, consulta, chefia e ES/cópia em 320, 390 e 1280px. As fotografias integrais dos testes anteriores incorporam a nova troca.
 
 `node --test tests/reforcos-trocas-dezembro.test.cjs` e `node tests/reforcos-trocas-dezembro.browser.cjs` conferem os cinco reforços, remoção do AC4 de AISLAN, oito substituições e duas movimentações da companhia, horas/valores/referências, consulta, ES/OS/cópia, ranking e cobertura/simulação. A integridade reconstrói os dados anteriores por SHA-256, ordenando somente integrantes por nome para desconsiderar a posição de inserção e preservando a ordem de eventos e notas. A TS 159 permanece documentada sem duplicar 16/12. O navegador é conferido em 320, 390 e 1280px.
 
