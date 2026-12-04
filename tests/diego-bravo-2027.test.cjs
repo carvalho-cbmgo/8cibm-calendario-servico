@@ -30,9 +30,9 @@ test('01/12 tem um único ordinário de 6h/08h–14h e os plantões seguintes da
 });
 
 test('restaurar somente a transferência, o ordinário parcial e a cobertura recupera integralmente o calendário anterior',()=>{
- const before=restore();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'ce45d7bafe8757abe7cfc48fd172bec96910f5f58f01919025f38afb8ab22368');
+ const before=restore();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'cd9b5f4a71553714a29b89cc07ac1b629843b5c195e66a14825fae93b0f2ce90');
  for(const period of Object.keys(data)){const actual=finance.month(data,period,quotas[period]),old=finance.month(before,period,quotas[period]);assert.deepEqual(plain(actual.records),plain(old.records));assert.equal(actual.committedCents,old.committedCents);assert.equal(actual.executedCents,old.executedCents);assert.equal(actual.remainingCents,old.remainingCents);}
- assert.equal(finance.month(data,'2026-11',quotas['2026-11']).committedCents,4583000);assert.equal(finance.month(data,'2026-12',quotas['2026-12']).committedCents,2075100);assert.deepEqual(quotas,{'2026-11':4584000,'2026-12':3800000});
+ assert.equal(finance.month(data,'2026-11',quotas['2026-11']).committedCents,4583000);assert.equal(finance.month(data,'2026-12',quotas['2026-12']).committedCents,2055100);assert.deepEqual(quotas,{'2026-11':4584000,'2026-12':3800000});
 });
 
 test('previsão completa tem 14 meses/426 dias até 31/12/2027 e mantém o rodízio contínuo e o Oficial de Dia',()=>{
