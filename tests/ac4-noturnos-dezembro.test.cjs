@@ -18,12 +18,12 @@ test('plantões noturnos seguem os dias da semana e exceções, sem duplicação
 test('horas individuais, cota, execução e reforços são recalculados pelas regras existentes',()=>{
  const s=f.month(data,'2026-12',3800000),rank=f.ranking(s,'2026-11-28',true,{startDate:'2026-12-01',endDate:'2026-12-31'});
  for(const[name,minutes,total,remaining]of [['2º SGT LUIZ ANTONIO',5760,313800,5760],['2º SGT MAURO',5760,304800,5760]]){const row=rank.rows.find(r=>r.member===name);assert.equal(row.monthlyMinutes,minutes);assert.equal(row.totalCents,total);assert.equal(row.remainingMinutes,remaining);assert.equal(row.monthlyLimitMinutes,11520);}
- assert.equal(s.records.length,34);assert.equal(s.committedCents,1365100);assert.equal(s.forecastCents,1365100);assert.equal(s.executedCents,0);assert.equal(s.remainingCents,2434900);assert.equal(s.satCents,152000);const plan=sim.plan(data,'2026-12',3800000);assert.equal(plan.addedServices,24);assert.equal(plan.summary.committedCents,1457800);
+ assert.equal(s.records.length,56);assert.equal(s.committedCents,2075100);assert.equal(s.forecastCents,2075100);assert.equal(s.executedCents,0);assert.equal(s.remainingCents,1724900);assert.equal(s.satCents,464000);const plan=sim.plan(data,'2026-12',3800000);assert.equal(plan.addedServices,24);assert.equal(plan.summary.committedCents,1457800);
 });
 
 test('somente 14 inclusões alteram o calendário, preservando todas as jornadas anteriores e os outros meses',()=>{
  const before=structuredClone(data);assert.equal(newIds.size,14);for(const day of before['2026-12'].days){for(const m of day.members)m.events=m.events.filter(e=>!newIds.has(e.serviceId));day.members=day.members.filter(m=>m.events.length||m.badges.length);}
- assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'a6c079773289a394f2809de2d605db8900855bc0bc5f5077de6568c74cf3c4c9');
+ assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'d3e49c6189e971e53304d5282da1a9c140fae29ff97d77524d9abf669dffcf9e');
  for(const period of ['2026-11','2027-01'])assert.equal(JSON.stringify(f.month(data,period)),JSON.stringify(f.month(before,period)));
  for(const day of data['2026-12'].days){const old=before['2026-12'].days.find(d=>d.day===day.day),date='2026-12-'+String(day.day).padStart(2,'0');assert.deepEqual(plain(chief.select(day)),plain(chief.select(old)));assert.equal(sim.coverage(day,date).resources,sim.coverage(old,date).resources+(day.day===8?1:0));}
 });

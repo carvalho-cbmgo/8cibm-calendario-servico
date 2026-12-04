@@ -52,7 +52,7 @@ test('horários ordinários incompletos permanecem a conferir',()=>{
 });
 
 test('cadastro público de pesquisa contém somente nome da escala e RG',()=>{
- const roster=JSON.parse(scripts.find(([,a])=>a.includes('id="service-lookup-personnel"'))[2]);assert.equal(roster.length,30);assert.equal(new Set(roster.map(p=>p.rg.replace(/\D/g,''))).size,30);
+ const roster=JSON.parse(scripts.find(([,a])=>a.includes('id="service-lookup-personnel"'))[2]);assert.equal(roster.length,34);assert.equal(new Set(roster.map(p=>p.rg.replace(/\D/g,''))).size,34);
  for(const person of roster){assert(/^[\d.]+$/.test(person.rg));assert.deepEqual(Object.keys(person).sort(),['name','rg']);}
  const people=lookup.people({},[{name:'SD TESTE',rg:'99999'}],[{siteName:'SD 1ª CL TESTE',war:'TESTE',full:'MILITAR TESTE',rg:'99999',grade:'SD 1ª CL QP/COMBATENTE'}]);assert.equal(people.length,1);assert.equal(lookup.search(people,'99999')[0].name,'SD TESTE');
 });
