@@ -15,7 +15,7 @@ const expected=[
 const previous=()=>{const copy=structuredClone(data);for(const d of copy['2026-12'].days){if(d.day<=4)delete d.sat;if(d.day<=2)delete d.confirmation;}return copy;};
 
 test('OS 403/SEI 99047195 altera somente as oito referências documentais da SAT de 01 a 04/12',()=>{
- const before=structuredClone(data);let count=0;for(const d of before['2026-12'].days.filter(d=>d.day>=1&&d.day<=4))for(const m of d.sat.members)for(const e of m.events){assert.equal(e.document,'OS nº 403 (SEI 99047195)');e.document='OS a definir (não informada)';count++;}assert.equal(count,8);assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'0d2e640052bf44ac3d6d060b39951aaa33ce0983663556edd988321931b36814');
+ const before=structuredClone(data);let count=0;for(const d of before['2026-12'].days.filter(d=>d.day>=1&&d.day<=4))for(const m of d.sat.members)for(const e of m.events){assert.equal(e.document,'OS nº 403 (SEI 99047195)');e.document='OS a definir (não informada)';count++;}assert.equal(count,8);assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'b089a0134c8718846aa5a255ee26b53eebc5a046605eebc7f4f321d4308e76d6');
  for(const period of Object.keys(data)){const a=f.month(data,period),b=f.month(before,period);for(const field of ['committedCents','operationalCents','satCents','forecastCents','executedCents','remainingCents'])assert.equal(a[field],b[field]);assert.deepEqual(plain(a.records.map(r=>[r.key,r.minutes,r.costCents,r.status])),plain(b.records.map(r=>[r.key,r.minutes,r.costCents,r.status])));}
 });
 
@@ -32,8 +32,8 @@ test('oito ordinários vespertinos ficam separados do AC4: ROBERTO na Vistoria e
 });
 
 test('confirmações de 01 e 02/12 têm escopo de calendário; os demais registros, tarifas e cotas são preservados',()=>{
- for(const d of days){if(d.day<=2)assert.deepEqual(d.confirmation,{status:'confirmed',date:'2026-11-28',source:'user',scope:'calendar',previousAlerts:[]});else assert.equal(d.confirmation,undefined);}
- const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'3485f6561f1cc73938cbead3cdc416bc8c1a57f75a7666544c1b08b23970961b');assert.deepEqual(config.monthlyQuotaCents,{'2026-11':4584000,'2026-12':3800000});
+ for(const d of days){if(d.day<=2)assert.deepEqual(d.confirmation,{status:'confirmed',date:'2026-11-28',source:'user',scope:'calendar',previousAlerts:[]});else if(d.day<=9)assert.deepEqual(d.confirmation,{status:'confirmed',date:'2026-12-04',source:'user',scope:'calendar',previousAlerts:[]});else assert.equal(d.confirmation,undefined);}
+ const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'e2ce39877338fbdb63afc4c2ce66fe05dafcdcfc040e49fd163fca163363bc81');assert.deepEqual(config.monthlyQuotaCents,{'2026-11':4584000,'2026-12':3800000});
  for(const period of ['2026-11','2027-01'])assert.equal(JSON.stringify(f.month(data,period)),JSON.stringify(f.month(before,period)));
  for(const d of days){const b=before['2026-12'].days.find(x=>x.day===d.day),date=`2026-12-${String(d.day).padStart(2,'0')}`;assert.deepEqual(plain(chief.select(d)),plain(chief.select(b)));assert.deepEqual(plain(sim.coverage(d,date)),plain(sim.coverage(b,date)));}
 });
@@ -47,5 +47,5 @@ test('SAT acrescenta R$ 1.320, mantém execução e Operacional e aparece uma ve
 test('dias confirmados ficam sem reforço simulado; SAT não fornece cobertura operacional em nenhuma meta',()=>{
  const noSAT=structuredClone(data);for(const d of noSAT['2026-12'].days)if(d.day<=4)delete d.sat;const source=JSON.stringify(data);
  for(let target=4;target<=8;target++){const actual=sim.plan(data,'2026-12',3800000,undefined,target),other=sim.plan(noSAT,'2026-12',3800000,undefined,target);assert.equal(actual.addedServices,other.addedServices);assert.equal(actual.summary.committedCents,other.summary.committedCents);for(const number of [1,2])assert.equal(actual.days.get(number).addedServices,0);}
- const plan=sim.plan(data,'2026-12',3800000),old=sim.plan(previous(),'2026-12',3800000);assert.equal(plan.addedServices,24);assert.equal(plan.summary.committedCents,1457800);assert.equal(old.addedServices-plan.addedServices,1);assert.equal(old.summary.committedCents-plan.summary.committedCents,38100);assert.equal(JSON.stringify(data),source);
+ const plan=sim.plan(data,'2026-12',3800000),old=sim.plan(previous(),'2026-12',3800000);assert.equal(plan.addedServices,20);assert.equal(plan.summary.committedCents,1209200);assert.equal(old.addedServices-plan.addedServices,1);assert.equal(old.summary.committedCents-plan.summary.committedCents,38100);assert.equal(JSON.stringify(data),source);
 });
