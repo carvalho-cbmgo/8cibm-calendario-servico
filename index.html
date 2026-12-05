@@ -14938,7 +14938,10 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
   "officers": [
     {"name": "ASP OF CARVALHO", "ord": 3},
     {"name": "ASP OF BESSA", "ord": 2}
-  ]
+  ],
+  "weekOverrides": {
+    "2026-12-07": "ASP OF CARVALHO"
+  }
 }
 </script>
 <script>
@@ -14955,7 +14958,15 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
     const day=stamp(date),anchor=stamp(config.anchorMonday),officers=config.officers;
     if(new Date(anchor).getUTCDay()!==1||!Array.isArray(officers)||officers.length!==2||officers.some(p=>!p.name||!Number.isInteger(p.ord)||p.ord<1)||normalize(officers[0].name)===normalize(officers[1].name))throw new RangeError('A alternância exige uma segunda-feira de referência e dois oficiais distintos.');
     if(!Array.isArray(absences))throw new RangeError('Os afastamentos devem ser uma lista.');
-    const week=Math.floor((day-anchor)/(7*DAY)),index=((week%2)+2)%2,nominal=officers[index],other=officers[1-index];
+    const week=Math.floor((day-anchor)/(7*DAY)),weekStart=iso(anchor+week*7*DAY),overrides=config.weekOverrides===undefined?{}:config.weekOverrides;
+    if(!overrides||typeof overrides!=='object'||Array.isArray(overrides))throw new RangeError('As designações semanais de ODD devem ser um objeto.');
+    let index=((week%2)+2)%2;
+    for(const [monday,name]of Object.entries(overrides)){
+      const assignedIndex=officers.findIndex(p=>normalize(p.name)===normalize(name));
+      if(new Date(stamp(monday)).getUTCDay()!==1||assignedIndex<0)throw new RangeError('Cada designação semanal exige uma segunda-feira e um oficial cadastrado.');
+      if(monday===weekStart)index=assignedIndex;
+    }
+    const nominal=officers[index],other=officers[1-index];
     const away=new Map(officers.map(p=>[normalize(p.name),[]]));
     for(const item of absences){
       const entries=away.get(normalize(item.name));if(!entries||item.active===false||item.cancelled===true)continue;
@@ -14963,7 +14974,7 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
       if(start<=day&&day<=end)entries.push(item);
     }
     const nominalAway=away.get(normalize(nominal.name)),otherAway=away.get(normalize(other.name)),assigned=!nominalAway.length?nominal:!otherAway.length?other:null;
-    return {date,weekStart:iso(anchor+week*7*DAY),weekEnd:iso(anchor+(week*7+6)*DAY),nominal:nominal.name,assigned:assigned?.name||null,status:!assigned?'pending':assigned===nominal?'assigned':'substitute',absences:nominalAway};
+    return {date,weekStart,weekEnd:iso(anchor+(week*7+6)*DAY),nominal:nominal.name,assigned:assigned?.name||null,status:!assigned?'pending':assigned===nominal?'assigned':'substitute',absences:nominalAway};
   }
   function apply(schedules,config,absences=[]){
     const names=new Set(config.officers.map(p=>normalize(p.name))),resolutions=[];

@@ -2,6 +2,8 @@
 
 Calendário HTML responsivo e estático para exibição da previsão de militares por ala, dos serviços SAT e do controle financeiro de AC4. O calendário abrange novembro/2026 a dezembro/2027; meses sem dados mostram essa condição.
 
+Em **05/12/2026**, **ASP OF CARVALHO** foi designado como **Oficial de Dia Alcançável de 07 a 13/12/2026**, inclusive. A exceção semanal fica em `odd-alcancavel-config.weekOverrides`; as demais semanas seguem o rodízio existente. A designação é aplicada no calendário, detalhes, consulta por militar e ES, respeitando afastamentos e retorno do titular. Os serviços cadastrados, confirmações, chefias das alas, cobertura e valores de AC4 permanecem preservados. Os testes de ODD conferem os sete dias, limites do intervalo, demais semanas, substituições e dados inválidos, além dos fluxos em 320, 390 e 1280px.
+
 Em **05/12/2026**, ST DA SILVA foi retirado somente do serviço de **24/12/2026**, cuja chefia passa a ST AISLAN. Foram registrados três AC4 operacionais previstos de **SD SANTOS**, todos de **24h, das 08h às 08h do dia seguinte**, com **OS a definir**:
 
 | Início | Término | Valor |
@@ -201,7 +203,7 @@ O 3º SGT HENRIQUE cumpre estágio supervisionado do EAS em **18 e 23/11/2026**,
 
 A [conferência de 16/11/2026](docs/conferencia-trocas-2026-11-16.md) atualiza a TS 159 para 16/12, a TS 167 para 01/01/2027 (pendente por coincidir com férias de SCHUSSLER, conforme orientação do usuário) e a TS 169 para 05/01/2027. As férias de SCHUSSLER, de 05/12/2026 a 03/01/2027, retiram oito plantões da disponibilidade. Foi acrescentado um AC4 previsto PROEBOM de HENRIQUE em 17/11, 08h–12h, OS nº 374 (SEI 98399055), R$ 120,00, sem ampliar cobertura operacional. Novembro tem agora 71 AC4, R$ 28.202,00 comprometidos (Operacional R$ 21.782,00; SAT R$ 6.420,00), saldo de R$ 17.398,00 e R$ 10.966,00 com execução confirmada. Os registros abaixo documentam o histórico anterior.
 
-O **ODD Alcançável alterna semanalmente entre ASP OF CARVALHO e ASP OF BESSA**, de segunda a domingo, com referência em **CARVALHO de 16 a 22/11/2026** e **BESSA de 23 a 29/11/2026**. A regra aplica-se automaticamente aos dias com escala cadastrada, atravessando meses e anos: CARVALHO volta em 30/11–06/12; BESSA em 07–13/12. A configuração está em `odd-alcancavel-config`.
+O **ODD Alcançável alterna semanalmente entre ASP OF CARVALHO e ASP OF BESSA**, de segunda a domingo, com referência em **CARVALHO de 16 a 22/11/2026** e **BESSA de 23 a 29/11/2026**. A regra aplica-se automaticamente aos dias com escala cadastrada, atravessando meses e anos. **CARVALHO foi designado excepcionalmente em 07–13/12/2026**, pela entrada `weekOverrides` da configuração `odd-alcancavel-config`. A exceção cobre a semana inclusiva de segunda a domingo e preserva o rodízio das outras semanas; cada data de referência deve ser uma segunda-feira e indicar um dos dois oficiais cadastrados.
 
 Férias e outros afastamentos registrados em `ala-rosters.absences`, com `name`, `type`, `start` e `end` em formato `YYYY-MM-DD`, fazem o outro aspirante assumir somente nos dias abrangidos, incluindo início e término. O retorno restaura o responsável da semana, sem deslocar o rodízio original. Se ambos estiverem afastados, a designação fica pendente no calendário, detalhes e ES. A regra é recalculada no carregamento e em `ServiceCalendar.refresh()`, usando o mesmo cadastro de afastamentos das alas; não presume férias sem datas informadas.
 

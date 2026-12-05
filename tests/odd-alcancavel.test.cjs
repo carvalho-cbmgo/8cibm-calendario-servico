@@ -1,4 +1,4 @@
-const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{createHash}=require('node:crypto');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8'),scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)],data=JSON.parse(scripts.find(([,a])=>a.includes('id="calendar-data"'))[2]),context=vm.createContext({window:{}});
 for(const name of ['ReachableOfficer','AC4Finance','ServiceChief','ServiceSimulation'])vm.runInContext(scripts.find(([,a,s])=>!a.includes('application/json')&&s.includes(`window.${name}=`))[2],context);
 const {AC4Finance:finance,ServiceChief:chief,ServiceSimulation:simulation}=context.window,plain=value=>JSON.parse(JSON.stringify(value));
@@ -11,8 +11,8 @@ test('ODD alcançável cobre os 14 dias inclusivos: Carvalho 16–22 e Bessa 23�
  assert.equal(data['2026-11'].days.find(day=>day.day===15).members.find(isOfficer).name,'ASP OF BESSA');assert.equal(data['2026-11'].days.find(day=>day.day===30).members.find(isOfficer).name,'ASP OF CARVALHO');
 });
 
-test('alternância segue segunda a domingo, cruza meses/ano e alcança novas competências',()=>{
- for(const [date,name]of [['2026-11-01','ASP OF BESSA'],['2026-11-02','ASP OF CARVALHO'],['2026-11-09','ASP OF BESSA'],['2026-11-30','ASP OF CARVALHO'],['2026-12-06','ASP OF CARVALHO'],['2026-12-07','ASP OF BESSA'],['2026-12-14','ASP OF CARVALHO'],['2026-12-21','ASP OF BESSA'],['2026-12-28','ASP OF CARVALHO'],['2027-01-03','ASP OF CARVALHO'],['2027-01-04','ASP OF BESSA'],['2027-01-11','ASP OF CARVALHO'],['2027-01-18','ASP OF BESSA'],['2027-01-25','ASP OF CARVALHO']]){
+test('alternância segue segunda a domingo, respeita designação de 07/12, cruza meses/ano e alcança novas competências',()=>{
+ for(const [date,name]of [['2026-11-01','ASP OF BESSA'],['2026-11-02','ASP OF CARVALHO'],['2026-11-09','ASP OF BESSA'],['2026-11-30','ASP OF CARVALHO'],['2026-12-06','ASP OF CARVALHO'],['2026-12-07','ASP OF CARVALHO'],['2026-12-14','ASP OF CARVALHO'],['2026-12-21','ASP OF BESSA'],['2026-12-28','ASP OF CARVALHO'],['2027-01-03','ASP OF CARVALHO'],['2027-01-04','ASP OF BESSA'],['2027-01-11','ASP OF CARVALHO'],['2027-01-18','ASP OF BESSA'],['2027-01-25','ASP OF CARVALHO']]){
   const duty=rotation.resolve(date,config);assert.equal(duty.assigned,name,date);assert.equal(new Date(duty.weekStart+'T00:00:00Z').getUTCDay(),1);assert.equal(new Date(duty.weekEnd+'T00:00:00Z').getUTCDay(),0);const day=data[date.slice(0,7)].days.find(d=>d.day===Number(date.slice(8)));assert.equal(day.members.find(isOfficer).name,name);
  }
  const future={'2027-02':{days:[{day:1,members:[],alerts:[]}]}};rotation.apply(future,config);assert.equal(future['2027-02'].days[0].members[0].name,'ASP OF BESSA');assert(!future['2027-03']);
@@ -21,7 +21,7 @@ test('alternância segue segunda a domingo, cruza meses/ano e alcança novas com
 test('afastamento parcial usa limites inclusivos e retorno imediato sem deslocar a sequência',()=>{
  const absences=[{name:'ASP OF CARVALHO',type:'Férias',start:'2026-11-18',end:'2026-11-20'}];
  for(const [date,name,status]of [['2026-11-17','ASP OF CARVALHO','assigned'],['2026-11-18','ASP OF BESSA','substitute'],['2026-11-20','ASP OF BESSA','substitute'],['2026-11-21','ASP OF CARVALHO','assigned'],['2026-11-23','ASP OF BESSA','assigned']]){const duty=rotation.resolve(date,config,absences);assert.equal(duty.assigned,name);assert.equal(duty.status,status);}
- const full=[{name:'ASP OF BESSA',type:'Licença',start:'2026-12-07',end:'2026-12-13'}];assert.equal(rotation.resolve('2026-12-07',config,full).assigned,'ASP OF CARVALHO');assert.equal(rotation.resolve('2026-12-13',config,full).assigned,'ASP OF CARVALHO');assert.equal(rotation.resolve('2026-12-14',config,full).nominal,'ASP OF CARVALHO');
+ const full=[{name:'ASP OF BESSA',type:'Licença',start:'2026-12-21',end:'2026-12-27'}];assert.equal(rotation.resolve('2026-12-21',config,full).assigned,'ASP OF CARVALHO');assert.equal(rotation.resolve('2026-12-27',config,full).assigned,'ASP OF CARVALHO');assert.equal(rotation.resolve('2026-12-28',config,full).nominal,'ASP OF CARVALHO');
  const crossYear=[{name:'ASP OF CARVALHO',type:'Férias',start:'2026-12-30',end:'2027-01-02'}];for(const date of ['2026-12-30','2027-01-02'])assert.equal(rotation.resolve(date,config,crossYear).assigned,'ASP OF BESSA');assert.equal(rotation.resolve('2027-01-03',config,crossYear).assigned,'ASP OF CARVALHO');
 });
 
@@ -56,4 +56,22 @@ test('ODD e AC4 de análise permanecem separados por área, inclusive quando sã
  for(const [number,odd,analysis]of [[20,'ASP OF CARVALHO','ASP OF CARVALHO'],[28,'ASP OF BESSA','ASP OF CARVALHO'],[29,'ASP OF BESSA','ASP OF BESSA']]){
   const day=data['2026-11'].days.find(d=>d.day===number),officer=day.members.find(isOfficer),sat=day.sat.members.filter(m=>m.name===analysis);assert.equal(officer.name,odd);assert.equal(officer.events.length,0);assert.equal(sat.length,1);assert.equal(sat[0].badges.length,0);assert.equal(sat[0].events.length,1);assert.equal(sat[0].events[0].activity,'Análise de Projetos');assert.equal(sat[0].events[0].hours,12);assert.equal(sat[0].events[0].integrante_operacional,false);
  }
+});
+
+test('designação de Carvalho abrange somente 07–13/12; dados cadastrados, demais semanas e cálculos ficam preservados',()=>{
+ const raw=JSON.parse(scripts.find(([,a])=>a.includes('id="calendar-data"'))[2]);assert.equal(createHash('sha256').update(JSON.stringify(raw)).digest('hex'),'d11b8d02ab6b8e49b3d5c39748718fb0b955a855db0136e932fda22e9c9d75c0');assert.deepEqual(config.weekOverrides,{'2026-12-07':'ASP OF CARVALHO'});
+ const baselineConfig=structuredClone(config);delete baselineConfig.weekOverrides;const before=structuredClone(data);rotation.apply(before,baselineConfig,rosters.absences);
+ for(const [period,schedule]of Object.entries(data))for(const day of schedule.days){const date=`${period}-${String(day.day).padStart(2,'0')}`,old=before[period].days.find(d=>d.day===day.day);if(date<'2026-12-07'||date>'2026-12-13'){assert.deepEqual(plain(day),plain(old),date);continue;}const officers=day.members.filter(isOfficer);assert.equal(officers.length,1);assert.equal(officers[0].name,'ASP OF CARVALHO');assert.equal(officers[0].events.length,0);assert.equal(officers[0].ord,3);assert.equal(rotation.resolve(date,config).nominal,'ASP OF CARVALHO');assert.equal(old.members.find(isOfficer).name,'ASP OF BESSA');assert.deepEqual(day.confirmation,old.confirmation);assert.deepEqual(plain(chief.select(day)),plain(chief.select(old)));assert.deepEqual(plain(simulation.coverage(day,date)),plain(simulation.coverage(old,date)));}
+ for(const period of ['2026-11','2026-12','2027-01'])assert.deepEqual(plain(finance.month(data,period)),plain(finance.month(before,period)));
+ for(const target of [4,6,8]){const a=simulation.plan(data,'2026-12',3800000,undefined,target),b=simulation.plan(before,'2026-12',3800000,undefined,target);assert.equal(a.addedServices,b.addedServices);assert.equal(a.summary.committedCents,b.summary.committedCents);}
+ const once=JSON.stringify(data);rotation.apply(data,config,rosters.absences);assert.equal(JSON.stringify(data),once);
+});
+
+test('designação semanal continua respeitando férias, sobreposição de afastamentos e retorno',()=>{
+ const absences=[{name:'ASP OF CARVALHO',type:'Férias',start:'2026-12-09',end:'2026-12-11'},{name:'ASP OF BESSA',type:'Licença',start:'2026-12-10',end:'2026-12-10'}];
+ for(const [date,name,status]of [['2026-12-08','ASP OF CARVALHO','assigned'],['2026-12-09','ASP OF BESSA','substitute'],['2026-12-10',null,'pending'],['2026-12-11','ASP OF BESSA','substitute'],['2026-12-12','ASP OF CARVALHO','assigned']]){const duty=rotation.resolve(date,config,absences);assert.equal(duty.nominal,'ASP OF CARVALHO');assert.equal(duty.assigned,name);assert.equal(duty.status,status);}
+});
+
+test('designações inválidas são rejeitadas antes de alterar qualquer dia',()=>{
+ for(const weekOverrides of [null,[],{'2026-12-08':'ASP OF CARVALHO'},{'2026-12-07':'ASP OF DESCONHECIDO'},{'2026-11-31':'ASP OF CARVALHO'}]){const copy=structuredClone(data),before=JSON.stringify(copy);assert.throws(()=>rotation.apply(copy,{...config,weekOverrides},rosters.absences),/designaç|Data inválida/);assert.equal(JSON.stringify(copy),before);}
 });
