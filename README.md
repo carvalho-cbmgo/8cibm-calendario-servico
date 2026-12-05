@@ -2,6 +2,16 @@
 
 Calendário HTML responsivo e estático para exibição da previsão de militares por ala, dos serviços SAT e do controle financeiro de AC4. O calendário abrange novembro/2026 a dezembro/2027; meses sem dados mostram essa condição.
 
+Em **05/12/2026**, ST DA SILVA foi retirado somente do serviço de **24/12/2026**, cuja chefia passa a ST AISLAN. Foram registrados três AC4 operacionais previstos de **SD SANTOS**, todos de **24h, das 08h às 08h do dia seguinte**, com **OS a definir**:
+
+| Início | Término | Valor |
+|---|---|---|
+| 24/12/2026 às 08h | 25/12/2026 às 08h | R$ 771,00 |
+| 25/12/2026 às 08h | 26/12/2026 às 08h | R$ 995,00 |
+| 01/01/2027 às 08h | 02/01/2027 às 08h | R$ 995,00 |
+
+Dezembro totaliza **R$ 22.317,00 previstos**, sendo **R$ 17.877,00 operacionais** e **R$ 4.440,00 da SAT**, com **R$ 15.683,00 disponíveis** na cota de R$ 38.000,00. Janeiro tem **R$ 995,00 previstos**, com cota e saldo não informados. A cobertura fica em cinco recursos de 24h em 24/12 e seis em 25/12 e 01/01; a simulação de dezembro na meta de seis passa a **19 reforços/R$ 11.097,00**. Tarifas, confirmações, lotação permanente e demais registros foram preservados. `tests/santos-natal-ano-novo.test.cjs` verifica os registros, valores, intervalo, término dos serviços, histórico e preservação integral dos dados anteriores. `node tests/santos-natal-ano-novo.browser.cjs` confere calendário, chefia, cobertura, ES/OS e cópia, consulta, ranking e simulação em 320, 390 e 1280px.
+
 Em **04/12/2026**, foram confirmadas as escalas até **09/12/2026**, inclusive. As confirmações de novembro e de 01–02/12 foram preservadas; os dias **03–09/12** receberam sete confirmações novas com escopo de calendário. Os serviços ordinários, TS/TS CIA, SAT, horas, documentos e valores de AC4 permanecem iguais, assim como o estado de execução/pagamento. Dezembro mantém **R$ 20.551,00 previstos** e **R$ 17.449,00 disponíveis** na cota de R$ 38.000,00. Os dias 01–09/12 ficam fora da simulação nas metas de quatro a oito; na meta de seis, dezembro passa a **20 reforços simulados/R$ 12.092,00**. As datas posteriores continuam previstas, com os mesmos serviços e possibilidades de simulação.
 
 Em **04/12/2026**, a **errata SEI 99322110 à OS 403 (SEI 99047195)** foi aplicada somente ao AC4 de **WANDERSON em 04/12**: de 10h/08h–18h para **5h/08h–13h**, mantendo Vistoria, identificador, documento original e estado previsto. O valor passa de **R$ 400,00 para R$ 200,00**. WANDERSON acumula **45h/R$ 1.400,00 em dezembro**; o mês passa a **R$ 20.551,00 previstos**, com SAT de **R$ 4.440,00** e **R$ 17.449,00 disponíveis** na cota de R$ 38.000,00. A SAT de 01–04/12 soma oito AC4/41h/R$ 1.320,00. Os demais serviços, confirmações, tarifas, cobertura, chefias e simulação foram preservados; o PDF permanece fora do repositório.

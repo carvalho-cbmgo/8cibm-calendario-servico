@@ -51,8 +51,8 @@ test('trocas e férias canceladas preservam os AC4 reais e atualizam a necessida
  const {AC4Finance:finance,ServiceSimulation:simulation}=context.window,real=finance.month(data,'2026-11',4584000),november=simulation.plan(data,'2026-11',4584000),december=simulation.plan(data,'2026-12'),january=simulation.plan(data,'2027-01');
  assert.equal(real.records.length,108);assert.equal(real.committedCents,4583000);assert.equal(real.executedCents,1096600);assert.equal(real.remainingCents,1000);
  assert.equal(november.addedResources,0);assert.equal(november.summary.committedCents,0);assert.equal(november.days.get(28).addedResources,0);assert.equal(real.committedCents+november.summary.committedCents,4583000);
- assert.equal(december.addedResources,20);assert.equal(december.summary.committedCents,1209200);assert.equal(december.days.get(5).addedResources,0);assert.equal(december.summary.quotaCents,null);
- assert.equal(january.addedResources,24);assert.equal(january.summary.committedCents,2048700);assert.equal(data['2026-11'].days.filter(day=>day.confirmation?.status==='confirmed').length,30);
+ assert.equal(december.addedResources,19);assert.equal(december.summary.committedCents,1109700);assert.equal(december.days.get(5).addedResources,0);assert.equal(december.summary.quotaCents,null);
+ assert.equal(january.addedResources,23);assert.equal(january.summary.committedCents,1949200);assert.equal(data['2026-11'].days.filter(day=>day.confirmation?.status==='confirmed').length,30);
 });
 
 test('as datas históricas não migram para outro ano e o pagamento de DIEGO não aparece em 19/11',()=>{

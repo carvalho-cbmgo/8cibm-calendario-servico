@@ -63,10 +63,10 @@ test('novembro e dezembro recebem apenas os novos custos, com a cota configurada
   assert.equal(november.satCents, 883000);
   assert.equal(november.remainingCents, 1000);
   assert.equal(november.executedCents, 1096600);
-  assert.equal(december.records.length, 56);
-  assert.equal(december.committedCents, 2055100);
+  assert.equal(december.records.length, 58);
+  assert.equal(december.committedCents, 2231700);
   assert.equal(december.quotaCents, 3800000);
-  assert.equal(december.remainingCents, 1744900);
+  assert.equal(december.remainingCents, 1568300);
   assert.equal(december.executedCents, 0);
   const plan = simulation.plan(data, '2026-11', 4584000);
   assert.equal(plan.days.get(22).addedResources, 0);
@@ -91,7 +91,7 @@ test('a inclusão preserva todos os dados e AC4 anteriores nas três competênci
     const originalResources = resources - (date === '2026-11-22' ? 1 : 0), missing = 6 - originalResources;
     day.coverage = [`${originalResources} recursos de 24h`, missing > 0 ? `Faltam ${missing} recurso${missing === 1 ? '' : 's'}` : 'Meta de 6 recursos'];
   }
-  assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'), 'ac7205ce89027f51f9eb9698eccbba52c43f173934a645a5605b9a77135e405e');
+  assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'), 'b2313dc3c2c0bcfca94a96755cdb5df5f18a9649e5e2593b7c04d3881207a86a');
   const original = finance.month(before, '2026-11', 4584000);
   assert.equal(summary('2026-11').committedCents - original.committedCents, 144500);
   assert.equal(summary('2026-11').satCents, original.satCents);
@@ -108,7 +108,7 @@ test('a retificação altera só duração, término e cobertura dos dois servi�
     const full = resources + (date === '2026-11-22' ? 0 : 1), missing = 6 - full;
     day.coverage = [`${full} recursos de 24h`, missing > 0 ? `Faltam ${missing} recurso` : 'Meta de 6 recursos'];
   }
-  assert.equal(createHash('sha256').update(JSON.stringify(previous)).digest('hex'), '8b221cb9eb4a72bd6cac8fc361b5ffd6b4f5e2c53aa096f7b29c84507d0ada08');
+  assert.equal(createHash('sha256').update(JSON.stringify(previous)).digest('hex'), 'a95d068b8aefca229655e6db6fefa16a08b338015680b7a387e10c09dc1976a8');
   assert.equal(finance.month(previous, '2026-11', 4584000).committedCents - summary('2026-11').committedCents, 48500);
   assert.equal(finance.month(previous, '2026-12').committedCents - summary('2026-12').committedCents, 0);
 });
@@ -142,7 +142,7 @@ test('exclusão da simulação limita-se aos dois AC4 remanescentes e preserva a
   }
   assert.equal(JSON.stringify(data), source);
   assert.equal(summary('2026-11').committedCents, 4583000);
-  assert.equal(summary('2026-12').committedCents, 2055100);
+  assert.equal(summary('2026-12').committedCents, 2231700);
 });
 
 test('a exclusão por evento não remove ordinários ou outros AC4 do mesmo militar', () => {
