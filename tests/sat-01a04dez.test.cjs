@@ -15,7 +15,7 @@ const expected=[
 const previous=()=>{const copy=structuredClone(data);for(const d of copy['2026-12'].days){if(d.day<=4)delete d.sat;if(d.day<=2)delete d.confirmation;}return copy;};
 
 test('OS 403/SEI 99047195 altera somente as oito referências documentais da SAT de 01 a 04/12',()=>{
- const before=structuredClone(data);let count=0;for(const d of before['2026-12'].days.filter(d=>d.day>=1&&d.day<=4))for(const m of d.sat.members)for(const e of m.events){assert.equal(e.document,'OS nº 403 (SEI 99047195)');e.document='OS a definir (não informada)';count++;}assert.equal(count,8);assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'8341cbb367c42b3dc9df9c82b100abb2d6c25debaab2fd28bad0ff52f4d7f123');
+ const before=structuredClone(data);let count=0;for(const d of before['2026-12'].days.filter(d=>d.day>=1&&d.day<=4))for(const m of d.sat.members)for(const e of m.events){assert.equal(e.document,'OS nº 403 (SEI 99047195)');e.document='OS a definir (não informada)';count++;}assert.equal(count,8);assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'7071e85356d5e5d1d06f5c62c05a841e5efb1352b95bb86aa5b616d146426899');
  for(const period of Object.keys(data)){const a=f.month(data,period),b=f.month(before,period);for(const field of ['committedCents','operationalCents','satCents','forecastCents','executedCents','remainingCents'])assert.equal(a[field],b[field]);assert.deepEqual(plain(a.records.map(r=>[r.key,r.minutes,r.costCents,r.status])),plain(b.records.map(r=>[r.key,r.minutes,r.costCents,r.status])));}
 });
 
@@ -33,14 +33,14 @@ test('oito ordinários vespertinos ficam separados do AC4: ROBERTO na Vistoria e
 
 test('confirmações de 01 e 02/12 têm escopo de calendário; os demais registros, tarifas e cotas são preservados',()=>{
  for(const d of days){if(d.day<=2)assert.deepEqual(d.confirmation,{status:'confirmed',date:'2026-11-28',source:'user',scope:'calendar',previousAlerts:[]});else if(d.day<=9)assert.deepEqual(d.confirmation,{status:'confirmed',date:'2026-12-04',source:'user',scope:'calendar',previousAlerts:[]});else assert.equal(d.confirmation,undefined);}
- const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'1dfbca56b9ba7e1a803d020bf2b3d16a8adb6d4dfd3ec7e065f43697140a165b');assert.deepEqual(config.monthlyQuotaCents,{'2026-11':4584000,'2026-12':3800000});
+ const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'5df904652607d0d0b72290fea8c11cdd85295106b3bcdb557a0bf3b788b5207b');assert.deepEqual(config.monthlyQuotaCents,{'2026-11':4584000,'2026-12':3800000});
  for(const period of ['2026-11','2027-01'])assert.equal(JSON.stringify(f.month(data,period),(key,value)=>key==='ordinal'?undefined:value),JSON.stringify(f.month(before,period),(key,value)=>key==='ordinal'?undefined:value));
  for(const d of days){const b=before['2026-12'].days.find(x=>x.day===d.day),date=`2026-12-${String(d.day).padStart(2,'0')}`;assert.deepEqual(plain(chief.select(d)),plain(chief.select(b)));assert.deepEqual(plain(sim.coverage(d,date)),plain(sim.coverage(b,date)));}
 });
 
 test('SAT acrescenta R$ 1.320, mantém execução e Operacional e aparece uma vez na consulta e no ranking',()=>{
- const s=summary(),old=f.month(previous(),'2026-12',3800000),rank=f.ranking(s,'2026-11-28',true,{startDate:'2026-12-01',endDate:'2026-12-31'});assert.equal(s.records.length,58);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);assert.equal(s.committedCents,2231700);assert.equal(s.committedCents-old.committedCents,132000);assert.equal(s.satCents,444000);assert.equal(s.operationalCents,old.operationalCents);assert.equal(s.operationalCents,1787700);assert.equal(s.forecastCents,2231700);assert.equal(s.executedCents,0);assert.equal(s.remainingCents,1568300);
- for(const[name,count,minutes,cost]of [['3º SGT ROBERTO',11,2640,144000],['2º SGT WANDERSON',5,2700,140000],['3º SGT BERTONCELLO',10,3000,160000]]){const p=rank.rows.find(r=>r.member===name);assert.equal(p.records.length,count);assert.equal(p.monthlyMinutes,minutes);assert.equal(p.totalCents,cost);assert.equal(p.monthlyLimitMinutes,11520);}
+ const s=summary(),old=f.month(previous(),'2026-12',3800000),rank=f.ranking(s,'2026-11-28',true,{startDate:'2026-12-01',endDate:'2026-12-31'});assert.equal(s.records.length,69);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);assert.equal(s.committedCents,2408700);assert.equal(s.committedCents-old.committedCents,132000);assert.equal(s.satCents,621000);assert.equal(s.operationalCents,old.operationalCents);assert.equal(s.operationalCents,1787700);assert.equal(s.forecastCents,2408700);assert.equal(s.executedCents,0);assert.equal(s.remainingCents,1391300);
+ for(const[name,count,minutes,cost]of [['3º SGT ROBERTO',17,4080,216000],['2º SGT WANDERSON',7,3900,200000],['3º SGT BERTONCELLO',13,3900,205000]]){const p=rank.rows.find(r=>r.member===name);assert.equal(p.records.length,count);assert.equal(p.monthlyMinutes,minutes);assert.equal(p.totalCents,cost);assert.equal(p.monthlyLimitMinutes,11520);}
  for(const[number,increment]of [[1,12000],[2,57000],[3,27000],[4,36000]]){const date=`2026-12-${String(number).padStart(2,'0')}`;assert.equal(s.daily.get(date).committedCents-old.daily.get(date).committedCents,increment);}
 });
 

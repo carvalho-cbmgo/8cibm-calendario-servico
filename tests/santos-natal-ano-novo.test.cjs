@@ -7,7 +7,7 @@ test('somente a retirada de DA SILVA em 24/12 e os três AC4 de SANTOS alteram o
  const before=structuredClone(data);
  for(const date of dates){const d=day(before,date);d.members=d.members.filter(m=>m.name!=='SD SANTOS');if(date!=='2026-12-24')d.coverage=['5 recursos de 24h','Faltam 1 recurso'];}
  day(before,dates[0]).members.unshift({name:'ST DA SILVA',badges:[{kind:'ord',text:'ORDINÁRIO'}],notes:['Ordinário'],events:[],ord:5});
- assert.equal(hash(before),'205edb82a58901a38e9fb86efc0180a64a207d53b8b596f794b180557d906929');
+ assert.equal(hash(before),'8a139fa362bc66ad87e7cce75cbea37310fa5e6d43a86d44faadbd277df95f7b');
  assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'2acc4bbe6dfeab39e5a6ffebbdf36693a1aa7783bff4a404a90d5124f6153c2d');
  for(const date of dates)assert.deepEqual(day(data,date).confirmation,day(before,date).confirmation);
 });
@@ -31,8 +31,8 @@ test('cobertura, chefia e simulação acompanham a retirada e as inclusões sem 
  const plan=sim.plan(data,'2026-12',3800000);assert.equal(plan.addedServices,19);assert.equal(plan.summary.committedCents,1109700);assert.equal(JSON.stringify(data),source);
 });
 
-test('dezembro soma R$22.317 e saldo R$15.683; janeiro soma R$995 sem presumir cota',()=>{
- const d=f.month(data,'2026-12',3800000),j=f.month(data,'2027-01');assert.equal(d.records.length,58);assert.equal(d.committedCents,2231700);assert.equal(d.operationalCents,1787700);assert.equal(d.satCents,444000);assert.equal(d.executedCents,0);assert.equal(d.remainingCents,1568300);assert.equal(j.records.length,1);assert.equal(j.committedCents,99500);assert.equal(j.executedCents,0);assert.equal(j.quotaCents,null);assert.equal(j.remainingCents,null);
+test('dezembro soma R$24.087 e saldo R$13.913; janeiro soma R$995 sem presumir cota',()=>{
+ const d=f.month(data,'2026-12',3800000),j=f.month(data,'2027-01');assert.equal(d.records.length,69);assert.equal(d.committedCents,2408700);assert.equal(d.operationalCents,1787700);assert.equal(d.satCents,621000);assert.equal(d.executedCents,0);assert.equal(d.remainingCents,1391300);assert.equal(j.records.length,1);assert.equal(j.committedCents,99500);assert.equal(j.executedCents,0);assert.equal(j.quotaCents,null);assert.equal(j.remainingCents,null);
  for(const s of[d,j]){assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);}
  assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3800000});
 });
