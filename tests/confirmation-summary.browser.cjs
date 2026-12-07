@@ -91,7 +91,7 @@ const contrast = (text, background) => {
     assert.equal(await page.locator('.day.is-today').getAttribute('data-day'), '20');
     await page.locator('#mes-seguinte').click();
     assert.deepEqual(await page.locator('.day.is-scale-confirmed').evaluateAll(cards=>cards.map(c=>Number(c.dataset.day))),[1,2,3,4,5,6,7,8,9]);
-    assert((await page.locator('.current-finance-available').textContent()).includes('38.000,00'));
+    assert((await page.locator('.current-finance-available').textContent()).includes('38.420,00'));
     for(const width of[1280,390,320]){
       await page.setViewportSize({width,height:1100});
       for(const day of[1,3,9]){
@@ -110,12 +110,12 @@ const contrast = (text, background) => {
         await page.locator('#ac4-simulation-confirm').click();
         assert.equal(await page.locator('.is-scale-confirmed .simulation-entry').count(),0);
         if(target>=6)assert(await page.locator('.day[data-day="10"] .simulation-entry').count()>0);
-        if(target===6){assert((await page.locator('#ac4-month-summary').textContent()).includes('35.184,00'));assert((await page.locator('#ac4-month-summary').textContent()).includes('2.816,00'));}
+        if(target===6){assert((await page.locator('#ac4-month-summary').textContent()).includes('35.904,00'));assert((await page.locator('#ac4-month-summary').textContent()).includes('2.516,00'));}
         await page.locator('[data-ac4-simulation]').click();
         await page.locator('#ac4-simulation-disregard').click();
       }
-      assert((await page.locator('#ac4-month-summary').textContent()).includes('24.087,00'));
-      assert((await page.locator('#ac4-month-summary').textContent()).includes('13.913,00'));
+      assert((await page.locator('#ac4-month-summary').textContent()).includes('24.807,00'));
+      assert((await page.locator('#ac4-month-summary').textContent()).includes('13.613,00'));
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     }
     await page.locator('#mes-anterior').click();

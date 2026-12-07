@@ -7,8 +7,8 @@ test('somente a retirada de DA SILVA em 24/12 e os três AC4 de SANTOS alteram o
  const before=structuredClone(data);
  for(const date of dates){const d=day(before,date);d.members=d.members.filter(m=>m.name!=='SD SANTOS');if(date!=='2026-12-24')d.coverage=['5 recursos de 24h','Faltam 1 recurso'];}
  day(before,dates[0]).members.unshift({name:'ST DA SILVA',badges:[{kind:'ord',text:'ORDINÁRIO'}],notes:['Ordinário'],events:[],ord:5});
- assert.equal(hash(before),'8a139fa362bc66ad87e7cce75cbea37310fa5e6d43a86d44faadbd277df95f7b');
- assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'2acc4bbe6dfeab39e5a6ffebbdf36693a1aa7783bff4a404a90d5124f6153c2d');
+ assert.equal(hash(before),'7faf7a163f0cfa6f780d0c0216d475e157f4279f14e5cdac13c8b1b8fca5aebf');
+ assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'af5cff2a275f27fd08bc76ad9db94a6f6f7703d31b0b123cffec211145d5c39c');
  for(const date of dates)assert.deepEqual(day(data,date).confirmation,day(before,date).confirmation);
 });
 
@@ -28,13 +28,13 @@ test('cobertura, chefia e simulação acompanham a retirada e as inclusões sem 
   const d=day(data,date),coverage=sim.coverage(d,date),resources=i===0?5:6;assert.equal(coverage.resources,resources);assert(coverage.segments.every(s=>s.resources===resources));assert.equal(parseInt(d.coverage[0]),resources);
   assert.equal(chief.select(d).assignments[0].name,['ST AISLAN','ST TAVARES','ST DA SILVA'][i]);assert.equal(sim.plan(data,date.slice(0,7),undefined,undefined,6).days.get(d.day).addedServices,i===0?1:0);
  }
- const plan=sim.plan(data,'2026-12',3800000);assert.equal(plan.addedServices,19);assert.equal(plan.summary.committedCents,1109700);assert.equal(JSON.stringify(data),source);
+ const plan=sim.plan(data,'2026-12',3842000);assert.equal(plan.addedServices,19);assert.equal(plan.summary.committedCents,1109700);assert.equal(JSON.stringify(data),source);
 });
 
-test('dezembro soma R$24.087 e saldo R$13.913; janeiro soma R$995 sem presumir cota',()=>{
- const d=f.month(data,'2026-12',3800000),j=f.month(data,'2027-01');assert.equal(d.records.length,69);assert.equal(d.committedCents,2408700);assert.equal(d.operationalCents,1787700);assert.equal(d.satCents,621000);assert.equal(d.executedCents,0);assert.equal(d.remainingCents,1391300);assert.equal(j.records.length,1);assert.equal(j.committedCents,99500);assert.equal(j.executedCents,0);assert.equal(j.quotaCents,null);assert.equal(j.remainingCents,null);
+test('dezembro soma R$24.807 e saldo R$13.613; janeiro soma R$995 sem presumir cota',()=>{
+ const d=f.month(data,'2026-12',3842000),j=f.month(data,'2027-01');assert.equal(d.records.length,71);assert.equal(d.committedCents,2480700);assert.equal(d.operationalCents,1859700);assert.equal(d.satCents,621000);assert.equal(d.executedCents,0);assert.equal(d.remainingCents,1361300);assert.equal(j.records.length,1);assert.equal(j.committedCents,99500);assert.equal(j.executedCents,0);assert.equal(j.quotaCents,null);assert.equal(j.remainingCents,null);
  for(const s of[d,j]){assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);}
- assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3800000});
+ assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
 });
 
 test('consulta e ranking incluem cada AC4 uma vez, respeitam o intervalo e preservam histórico',()=>{

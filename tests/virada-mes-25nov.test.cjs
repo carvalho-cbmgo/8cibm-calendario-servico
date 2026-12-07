@@ -18,17 +18,17 @@ test('apenas períodos/documentos solicitados e coberturas derivadas mudam; toda
  Object.assign(find(before,25,changes[0][0]),{end:'20h00',nextDay:false,hours:12,endDate:'2026-11-25',document:'OS a definir (não informada)'});
  for(const e of day(before,25).sat.members.flatMap(m=>m.events))e.document='OS nº 379 (SEI 98570810)';
  Object.assign(find(before,26,changes[1][0]),{end:'16h00',hours:8});Object.assign(find(before,27,changes[2][0]),{end:'08h00',hours:24,nextDay:true,endDate:'2026-11-28'});day(before,25).coverage=['5 recursos de 24h','Faltam 1 recurso'];day(before,27).coverage=['7 recursos de 24h','Meta de 6 recursos'];
- assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'f3a418552014d1826a45b9595cc463602ceaff7e18100fa1fa57276d285553be');
+ assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'96540d1dfa450938d52d94623911af7dc83d0deb2845e3d259204a3bac997d77');
  const after=nov(),old=f.month(before,'2026-11',4584000);assert.equal(after.committedCents-old.committedCents,25600);assert.equal(after.executedCents,old.executedCents);assert.equal(after.satCents,old.satCents);for(const n of [25,26,27]){assert.deepEqual(day(data,n).confirmation,day(before,n).confirmation);assert.equal(sim.coverage(day(data,n),`2026-11-${n}`).resources,6);}assert.equal(sim.plan(data,'2026-11',4584000).addedServices,0);
 });
 
-test('saldos são recalculados: novembro R$45.830 e saldo R$10; dezembro R$24.087 e saldo R$13.913',()=>{
- const n=nov(),d=f.month(data,'2026-12',3800000);assert.equal(n.records.length,108);assert.equal(n.invalidCount,0);assert.equal(n.duplicateCount,0);assert.equal(n.committedCents,4583000);assert.equal(n.operationalCents,3700000);assert.equal(n.satCents,883000);assert.equal(n.forecastCents,3486400);assert.equal(n.executedCents,1096600);assert.equal(n.remainingCents,1000);assert.equal(d.committedCents,2408700);assert.equal(d.remainingCents,1391300);
+test('saldos são recalculados: novembro R$45.830 e saldo R$10; dezembro R$24.807 e saldo R$13.613',()=>{
+ const n=nov(),d=f.month(data,'2026-12',3842000);assert.equal(n.records.length,108);assert.equal(n.invalidCount,0);assert.equal(n.duplicateCount,0);assert.equal(n.committedCents,4583000);assert.equal(n.operationalCents,3700000);assert.equal(n.satCents,883000);assert.equal(n.forecastCents,3486400);assert.equal(n.executedCents,1096600);assert.equal(n.remainingCents,1000);assert.equal(d.committedCents,2480700);assert.equal(d.remainingCents,1361300);
  const rank=asOf=>f.ranking(n,'2026-11-25',true,{startDate:'2026-11-25',endDate:'2026-11-26',asOf}).rows.find(r=>r.member==='SD HUGO');assert.equal(rank('2026-11-26T07:59:59-03:00'),undefined);assert.equal(rank('2026-11-26T08:00:00-03:00').totalCents,74100);
 });
 
 test('Virada de mês mostra o mesmo AC4 e as duas parcelas em 30/11 e 01/12, sem alterar preços',()=>{
- const before=JSON.stringify(data),n=nov(),d=f.month(data,'2026-12',3800000),a=f.monthTurn(n,'2026-11-30'),b=f.monthTurn(d,'2026-12-01');assert.equal(a.length,1);assert.equal(b.length,1);assert.deepEqual(plain(a),plain(b));assert.equal(a[0].member,'SD CAVALCANTE');assert.equal(a[0].minutes,1440);assert.equal(a[0].costCents,74100);assert.deepEqual(plain(a[0].parts.map(p=>[p.period,p.minutes,p.costCents])),[['2026-11',960,48600],['2026-12',480,25500]]);assert.equal(f.monthTurn(n,'2026-11-01').length,0);assert.equal(f.monthTurn(n,'2026-11-29').length,0);assert.equal(f.monthTurn(n,'2026-12-01').length,0);assert.equal(JSON.stringify(data),before);
+ const before=JSON.stringify(data),n=nov(),d=f.month(data,'2026-12',3842000),a=f.monthTurn(n,'2026-11-30'),b=f.monthTurn(d,'2026-12-01');assert.equal(a.length,1);assert.equal(b.length,1);assert.deepEqual(plain(a),plain(b));assert.equal(a[0].member,'SD CAVALCANTE');assert.equal(a[0].minutes,1440);assert.equal(a[0].costCents,74100);assert.deepEqual(plain(a[0].parts.map(p=>[p.period,p.minutes,p.costCents])),[['2026-11',960,48600],['2026-12',480,25500]]);assert.equal(f.monthTurn(n,'2026-11-01').length,0);assert.equal(f.monthTurn(n,'2026-11-29').length,0);assert.equal(f.monthTurn(n,'2026-12-01').length,0);assert.equal(JSON.stringify(data),before);
 });
 
 test('Virada de mês individualiza vários serviços, resolve revisões e exclui cancelados, inválidos e simulados',()=>{

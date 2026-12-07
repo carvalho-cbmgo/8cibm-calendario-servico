@@ -7,7 +7,7 @@ const existing=new Set(['ac4-operacional-luiz-antonio-2026-12-01-20h','ac4-opera
 const newIds=new Set(expected.flatMap(([,key,,days])=>days.map(day=>`ac4-operacional-${key}-2026-12-${String(day).padStart(2,'0')}-20h`)).filter(id=>!existing.has(id)));
 
 test('plantões noturnos seguem os dias da semana e exceções, sem duplicação de 01 e 03/12',()=>{
- const summary=f.month(data,'2026-12',3800000);
+ const summary=f.month(data,'2026-12',3842000);
  for(const[name,key,ord,days,weekdays,exceptions]of expected){
   const records=summary.serviceRecords.filter(r=>r.member===name&&r.start==='20h00');assert.equal(records.length,8);assert.deepEqual(plain(records.map(r=>+r.startDate.slice(8)).sort((a,b)=>a-b)),days);
   for(const r of records){const day=+r.startDate.slice(8),source=data['2026-12'].days.find(d=>d.day===day),member=source.members.filter(m=>m.name===name);assert.equal(member.length,1);assert.equal(member[0].ord,ord);assert(weekdays.includes(new Date(r.startDate+'T00:00:00Z').getUTCDay()));assert(!exceptions.includes(day));assert.equal(r.event.serviceId,`ac4-operacional-${key}-${r.startDate}-20h`);assert.equal(r.start,'20h00');assert.equal(r.end,'08h00');assert.equal(r.endDate,new Date(Date.UTC(2026,11,day+1)).toISOString().slice(0,10));assert.equal(r.minutes,720);assert.equal(r.event.hours,12);assert.equal(r.event.nextDay,true);assert.equal(r.status,'forecast');assert.equal(r.event.executionConfirmed,undefined);assert.equal(r.event.excludeFromSimulation,undefined);assert.equal(r.category,'operational');assert.deepEqual(plain(f.documentInfo(r.event)),({'luiz-antonio-1':{number:'398',sei:'98894440'},'mauro-7':{number:'416',sei:'99300737'},'luiz-antonio-8':{number:'417',sei:'99300762'},'mauro-9':{number:'418',sei:'99300792'}}[key+'-'+day]||{number:'',sei:''}));}
@@ -16,14 +16,14 @@ test('plantões noturnos seguem os dias da semana e exceções, sem duplicação
 });
 
 test('horas individuais, cota, execução e reforços são recalculados pelas regras existentes',()=>{
- const s=f.month(data,'2026-12',3800000),rank=f.ranking(s,'2026-11-28',true,{startDate:'2026-12-01',endDate:'2026-12-31'});
+ const s=f.month(data,'2026-12',3842000),rank=f.ranking(s,'2026-11-28',true,{startDate:'2026-12-01',endDate:'2026-12-31'});
  for(const[name,minutes,total,remaining]of [['2º SGT LUIZ ANTONIO',5760,313800,5760],['2º SGT MAURO',5760,304800,5760]]){const row=rank.rows.find(r=>r.member===name);assert.equal(row.monthlyMinutes,minutes);assert.equal(row.totalCents,total);assert.equal(row.remainingMinutes,remaining);assert.equal(row.monthlyLimitMinutes,11520);}
- assert.equal(s.records.length,69);assert.equal(s.committedCents,2408700);assert.equal(s.forecastCents,2408700);assert.equal(s.executedCents,0);assert.equal(s.remainingCents,1391300);assert.equal(s.satCents,621000);const plan=sim.plan(data,'2026-12',3800000);assert.equal(plan.addedServices,19);assert.equal(plan.summary.committedCents,1109700);
+ assert.equal(s.records.length,71);assert.equal(s.committedCents,2480700);assert.equal(s.forecastCents,2480700);assert.equal(s.executedCents,0);assert.equal(s.remainingCents,1361300);assert.equal(s.satCents,621000);const plan=sim.plan(data,'2026-12',3842000);assert.equal(plan.addedServices,19);assert.equal(plan.summary.committedCents,1109700);
 });
 
 test('somente 14 inclusões alteram o calendário, preservando todas as jornadas anteriores e os outros meses',()=>{
  const before=structuredClone(data);assert.equal(newIds.size,14);for(const day of before['2026-12'].days){for(const m of day.members)m.events=m.events.filter(e=>!newIds.has(e.serviceId));day.members=day.members.filter(m=>m.events.length||m.badges.length);}
- assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'bf82b4bb9ee77cb9a5ac0ca6a15a74d89fc5ec77b44b3a743c93b0590cff27c3');
+ assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'451643f6770cbbf0dc08a3bee55a6391628f6f4dd936dd9b49b780abb3b95919');
  for(const period of ['2026-11','2027-01'])assert.equal(JSON.stringify(f.month(data,period),(key,value)=>key==='ordinal'?undefined:value),JSON.stringify(f.month(before,period),(key,value)=>key==='ordinal'?undefined:value));
- for(const day of data['2026-12'].days){const old=before['2026-12'].days.find(d=>d.day===day.day),date='2026-12-'+String(day.day).padStart(2,'0');assert.deepEqual(plain(chief.select(day)),plain(chief.select(old)));assert.equal(sim.coverage(day,date).resources,sim.coverage(old,date).resources+(day.day===8?1:0));}
+ for(const day of data['2026-12'].days){const old=before['2026-12'].days.find(d=>d.day===day.day),date='2026-12-'+String(day.day).padStart(2,'0');assert.deepEqual(plain(chief.select(day)),plain(chief.select(old)));assert.equal(sim.coverage(day,date).resources,sim.coverage(old,date).resources+([8,9].includes(day.day)?1:0));}
 });
