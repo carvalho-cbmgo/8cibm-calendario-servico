@@ -495,7 +495,7 @@ dialog.simulation-dialog{width:min(620px,calc(100% - 24px));max-height:calc(100d
 .ranking-controls{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:9px 12px;background:#f4f8fd;border:1px solid #dce6f1;border-radius:9px}
 .ranking-range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex-basis:100%;width:100%;max-width:460px}
 .ranking-dialog .ranking-range{max-width:620px}
-@media screen and (max-width:600px){.ranking-dialog .ranking-range{grid-template-columns:minmax(0,1fr)}}
+@media screen and (max-width:600px){.ranking-dialog .ranking-range,.vacancy-dialog .ranking-range{grid-template-columns:minmax(0,1fr)}}
 .ranking-range label{display:grid;gap:4px;min-width:0;font-weight:650}
 .ranking-range select{width:100%;min-width:0;min-height:44px;padding:7px 9px;border:1px solid #c8d7e7;border-radius:7px;background:#fff;color:#294d6b;font:inherit;font-weight:500}
 .ranking-range select:focus-visible{outline:3px solid #94baff;outline-offset:2px}
@@ -784,6 +784,7 @@ dialog.simulation-dialog{width:min(620px,calc(100% - 24px));max-height:calc(100d
 .filters #whatsapp-vacancies-button{display:inline-flex;align-items:center;justify-content:center;padding:4px 7px;min-width:38px;background:#fff;border-color:#bddcc8}
 .whatsapp-button img{display:block;width:24px;height:24px}
 .vacancy-dialog{width:min(540px,calc(100% - 24px));max-height:90dvh}
+.vacancy-dialog .ranking-range{max-width:none}
 .vacancy-body{padding:14px 16px 18px;font-size:14px;color:#38516b}
 .vacancy-summary,.vacancy-help{margin:10px 0;font-size:13px;line-height:1.45;color:#62758a}
 .vacancy-message-label{display:block;margin-bottom:5px;font-weight:650}
@@ -16875,7 +16876,7 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
     const [year,month]=period.split('-').map(Number),lastDay=new Date(Date.UTC(year,month,0)).getUTCDate(),first=`${period}-01`,last=`${period}-${String(lastDay).padStart(2,'0')}`,today=accessDate(),date=`${today.year}-${String(today.month).padStart(2,'0')}-${String(today.day).padStart(2,'0')}`;
     if(vacancyPeriod!==period){
       vacancyPeriod=period;
-      for(const select of [vacancyStart,vacancyEnd]){select.replaceChildren();for(let day=1;day<=lastDay;day++){const value=`${period}-${String(day).padStart(2,'0')}`,option=element('option','',value.split('-').reverse().join('/'));option.value=value;select.append(option);}}
+      for(const select of [vacancyStart,vacancyEnd]){select.replaceChildren();for(let day=1;day<=lastDay;day++){const value=`${period}-${String(day).padStart(2,'0')}`,option=element('option','',serviceDateInfo(value).label);option.value=value;select.append(option);}}
     }
     const range=vacancyRanges.get(period)||{start:date<first?first:date>last?last:date,end:last};vacancyStart.value=range.start;vacancyEnd.value=range.end;
     const status=document.getElementById('vacancy-summary'),copy=document.getElementById('vacancy-copy');document.getElementById('vacancy-copy-status').textContent='';
