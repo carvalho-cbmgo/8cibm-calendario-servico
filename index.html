@@ -10730,6 +10730,31 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
             ],
             "events": [],
             "ord": 27
+          },
+          {
+            "name": "ASP OF CARVALHO",
+            "ord": 3,
+            "funcao": "Oficial de Dia",
+            "integrante_operacional": false,
+            "badges": [],
+            "notes": [],
+            "events": [
+              {
+                "serviceId": "ac4-oficial-dia-carvalho-2026-12-19-08h",
+                "mode": "OPERACIONAL/SOP",
+                "funcao": "Oficial de Dia",
+                "start": "08h00",
+                "end": "08h00",
+                "nextDay": true,
+                "hours": 24,
+                "observation": "Oficial de Dia",
+                "integrante_operacional": false,
+                "document": "OS a definir (não informada)",
+                "status": "planned",
+                "startDate": "2026-12-19",
+                "endDate": "2026-12-20"
+              }
+            ]
           }
         ],
         "coverage": [
@@ -16037,6 +16062,12 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
         const duration=start===null||explicitEnd===null?null:(explicitEnd-start+1440)%1440||(hours===24?1440:0);
         const valid=start!==null&&Number.isFinite(hours)&&hours>0&&hours<=24&&(duration===null||duration===hours*60);
         const startStamp=valid?dateMinute(date,start):null,endStamp=valid?dateMinute(date,start+hours*60):null;
+        // A paid Officer of the Day shift replaces the matching ordinary duty occurrence.
+        if(badge.kind==='officer'&&valid&&startStamp&&endStamp&&(member.events||[]).some(event=>{
+          if(!window.AC4Finance.active(event)||normalize(event.funcao||event.function||event.role)!=='OFICIAL DE DIA')return false;
+          const paid=window.AC4Finance.price(event,date);
+          return paid.valid&&paid.startDate===date&&paid.start===timeText(startStamp)&&paid.endDate===endStamp.toISOString().slice(0,10)&&paid.end===timeText(endStamp);
+        }))continue;
         const label=badge.kind==='ts'?'TS':badge.kind==='pay'?'TS CIA · Pagamento':badge.kind==='officer'?'Oficial de Dia':badge.kind==='compensation'?'Pagamento de horas':'';
         const record={member:member.name,personKey:key(member.name),type:'ordinary',date,area,ala:day.ala,activity:badge.activity||'',minutes:valid?hours*60:null,startDate:date,endDate:endStamp?.toISOString().slice(0,10)||null,start:startStamp?timeText(startStamp):null,end:endStamp?timeText(endStamp):null,labels:label?[label]:[]};
         const id=[record.personKey,area,date,record.start,record.endDate,record.end,record.activity].join('|'),prior=ordinary.get(id);

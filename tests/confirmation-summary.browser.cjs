@@ -110,12 +110,12 @@ const contrast = (text, background) => {
         await page.locator('#ac4-simulation-confirm').click();
         assert.equal(await page.locator('.is-scale-confirmed .simulation-entry').count(),0);
         if(target>=6)assert(await page.locator('.day[data-day="10"] .simulation-entry').count()>0);
-        if(target===6){assert((await page.locator('#ac4-month-summary').textContent()).includes('35.904,00'));assert((await page.locator('#ac4-month-summary').textContent()).includes('2.516,00'));}
+        if(target===6){assert((await page.locator('#ac4-month-summary').textContent()).includes('36.899,00'));assert((await page.locator('#ac4-month-summary').textContent()).includes('1.521,00'));}
         await page.locator('[data-ac4-simulation]').click();
         await page.locator('#ac4-simulation-disregard').click();
       }
-      assert((await page.locator('#ac4-month-summary').textContent()).includes('24.807,00'));
-      assert((await page.locator('#ac4-month-summary').textContent()).includes('13.613,00'));
+      assert((await page.locator('#ac4-month-summary').textContent()).includes('25.802,00'));
+      assert((await page.locator('#ac4-month-summary').textContent()).includes('12.618,00'));
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     }
     await page.locator('#mes-anterior').click();

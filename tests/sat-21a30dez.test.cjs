@@ -59,8 +59,8 @@ test('continuação vespertina de WANDERSON não duplica AC4, horas, custo ou co
 
 test('dezembro passa a R$24087, SAT R$6210 e saldo R$13913, preservando cota, Operacional e execução',()=>{
  const s=summary(),before=finance.month(previous(),'2026-12',3842000);
- assert.equal(s.records.length,71);assert.equal(s.committedCents,2480700);assert.equal(s.satCents,621000);assert.equal(s.remainingCents,1361300);
- assert.equal(s.operationalCents,1859700);assert.equal(s.executedCents,0);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);
+ assert.equal(s.records.length,72);assert.equal(s.committedCents,2580200);assert.equal(s.satCents,621000);assert.equal(s.remainingCents,1261800);
+ assert.equal(s.operationalCents,1959200);assert.equal(s.executedCents,0);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);
  assert.equal(s.committedCents-before.committedCents,177000);assert.equal(s.operationalCents,before.operationalCents);assert.equal(s.executedCents,before.executedCents);
  assert.deepEqual(config.monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
  for(const r of before.records){const now=s.records.find(n=>n.key===r.key);assert(now);assert.equal(JSON.stringify(now,(k,v)=>k==='ordinal'?undefined:v),JSON.stringify(r,(k,v)=>k==='ordinal'?undefined:v));}
@@ -81,7 +81,7 @@ test('consulta e ranking consideram os mesmos serviços e horas mensais de cada 
 });
 
 test('somente a SAT solicitada muda: calendário anterior, configurações, cobertura, chefia, confirmações e simulação são preservados',()=>{
- const before=previous();assert.equal(hash(before),'5ba9c16815acebed34eb09e3f444093f227eff247da60674ab219e6563221eae');
+ const before=previous();assert.equal(hash(before),'9cd3ea75d85f07816591fb0c37c89f5ee4eef5f3300188e41015b556c28cc438');
  assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'af5cff2a275f27fd08bc76ad9db94a6f6f7703d31b0b123cffec211145d5c39c');
  for(const day of data['2026-12'].days){
   const old=before['2026-12'].days.find(d=>d.day===day.day),when=`2026-12-${String(day.day).padStart(2,'0')}`;
