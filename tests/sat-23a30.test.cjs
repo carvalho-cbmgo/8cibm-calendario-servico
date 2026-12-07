@@ -73,7 +73,7 @@ test('nomes sem PSE geram 12 ordinários vespertinos, separados por atividade', 
 
 test('todo o calendário anterior à inclusão da SAT permanece preservado', () => {
   // Baseline includes corrected January exchanges, revised 12h AC4, TS 170-175 (TS 170 corrected to 22/11/2026) and cancellation of the operation, without the new SAT.
-  assert.equal(createHash('sha256').update(JSON.stringify(baseline())).digest('hex'), '7aa940562d954b8c0bf5abfdb964a98d81418092af5693e1aa9b2038aa7905f3');
+  assert.equal(createHash('sha256').update(JSON.stringify(baseline())).digest('hex'), 'd95823a269577998255bf3a83898733aad2be689a3aa25803ca72ee0c394d64c');
   const before = baseline();
   for (const number of days) {
     const date = `2026-11-${number}`;

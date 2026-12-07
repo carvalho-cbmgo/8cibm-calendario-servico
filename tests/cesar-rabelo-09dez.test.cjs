@@ -12,7 +12,7 @@ const id=key=>`ac4-operacional-${key}-2026-12-09-08h`,day=source=>source['2026-1
 const previous=()=>{
  const copy=structuredClone(data),d=day(copy);
  d.members=d.members.filter(m=>!m.events.some(e=>expected.some(([, ,key])=>e.serviceId===id(key))));
- d.coverage=['5 recursos de 24h','Faltam 1 recurso'];return copy;
+ const resources=simulation.coverage(d,'2026-12-09').resources;d.coverage=[`${resources} recursos de 24h`,resources>=6?'Meta de 6 recursos':`Faltam ${6-resources} recurso`];return copy;
 };
 const summary=()=>f.month(data,'2026-12',config.monthlyQuotaCents['2026-12']);
 
@@ -32,9 +32,9 @@ test('CÉSAR VIEIRA e RABELO têm AC4 operacionais de 12h/08h–20h em 09/12, pr
 test('cota de dezembro é R$38420; dois AC4 somam R$720 e saldo final é R$13613',()=>{
  const s=summary(),old=f.month(previous(),'2026-12',3800000);
  assert.deepEqual(config.monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
- assert.equal(s.quotaCents,3842000);assert.equal(s.records.length,72);assert.equal(s.serviceRecords.length,71);
- assert.equal(s.committedCents,2580200);assert.equal(s.operationalCents,1959200);assert.equal(s.satCents,621000);assert.equal(s.remainingCents,1261800);
- assert.equal(s.forecastCents,2580200);assert.equal(s.executedCents,0);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);
+ assert.equal(s.quotaCents,3842000);assert.equal(s.records.length,73);assert.equal(s.serviceRecords.length,72);
+ assert.equal(s.committedCents,2616200);assert.equal(s.operationalCents,1995200);assert.equal(s.satCents,621000);assert.equal(s.remainingCents,1225800);
+ assert.equal(s.forecastCents,2616200);assert.equal(s.executedCents,0);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);
  assert.equal(s.quotaCents-old.quotaCents,42000);assert.equal(s.committedCents-old.committedCents,72000);assert.equal(s.remainingCents-old.remainingCents,-30000);
  for(const r of old.records){const now=s.records.find(n=>n.key===r.key);assert(now);assert.equal(JSON.stringify(now,(k,v)=>k==='ordinal'?undefined:v),JSON.stringify(r,(k,v)=>k==='ordinal'?undefined:v));}
  assert.equal(s.daily.get('2026-12-08').committedCents,old.daily.get('2026-12-08').committedCents);
@@ -52,9 +52,9 @@ test('consulta e ranking incluem cada AC4 uma vez e preservam todos os ordinári
  }
 });
 
-test('plantão de 09/12 mantém TAVARES como ACA, com sete recursos diurnos e seis noturnos',()=>{
+test('plantão de 09/12 mantém TAVARES como ACA, com oito recursos diurnos e seis noturnos',()=>{
  const d=day(data),coverage=simulation.coverage(d,'2026-12-09');
- assert.equal(coverage.resources,6);assert.deepEqual(plain(coverage.segments),[{start:0,end:720,resources:7},{start:720,end:1440,resources:6}]);
+ assert.equal(coverage.resources,6);assert.deepEqual(plain(coverage.segments),[{start:0,end:720,resources:8},{start:720,end:1440,resources:6}]);
  assert.deepEqual(d.coverage,['6 recursos de 24h','Meta de 6 recursos']);assert.deepEqual(plain(chief.select(d)),plain(chief.select(day(previous()))));
  assert.equal(chief.select(d).assignments[0].name,'ST TAVARES');assert.deepEqual(d.confirmation,day(previous()).confirmation);
  const plan=simulation.plan(data,'2026-12',3842000),oldPlan=simulation.plan(previous(),'2026-12',3800000);
@@ -65,7 +65,7 @@ test('plantão de 09/12 mantém TAVARES como ACA, com sete recursos diurnos e se
 });
 
 test('somente os dois novos AC4, cobertura derivada e cota solicitada alteram a base anterior',()=>{
- const before=previous();assert.equal(hash(before),'5431e0357768fee4887b779570a608cee6ba2dbb6c225c8ec6dfd4dd17a42481');
+ const before=previous();assert.equal(hash(before),'140e61238d16c54a571b74ff72d8ce5ac27dab07defbcc27f5f3181bd7aef6fa');
  const oldConfig=structuredClone(config);oldConfig.monthlyQuotaCents['2026-12']=3800000;
  assert.equal(hash(oldConfig),'00b3de82100401b2c96161f921897517c0bc3b552ac0fc4552ad3218df22ce7a');
  const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[1].includes('id="ac4-financial-config"')?oldConfig:JSON.parse(s[2])]);

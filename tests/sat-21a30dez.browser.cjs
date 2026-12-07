@@ -34,7 +34,7 @@ const entries=day=>[['ROBERTO',4,120],...(day<=23?[['BERTONCELLO',5,150]]:[]),..
     });
     await window.ServiceDirectory.importFile(new File([JSON.stringify({pessoal_referencia:people})],'cadastro-ficticio.json',{type:'application/json'}));
    });
-   const summary=await page.locator('#ac4-month-summary').textContent();assert(summary.includes('25.802,00'));assert(summary.includes('12.618,00'));
+   const summary=await page.locator('#ac4-month-summary').textContent();assert(summary.includes('26.162,00'));assert(summary.includes('12.258,00'));
    for(const day of days){
     if(width<761)await page.locator('#selecionar-dia').selectOption(String(day));
     const card=page.locator(`.day[data-day="${day}"]`),toggle=card.locator('[data-area-toggle="sat"]');

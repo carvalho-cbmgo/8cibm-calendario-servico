@@ -60,9 +60,9 @@ test('consulta preserva centavos em viradas de ano e três competências e exclu
  for(const[date,extra,periods]of [['2026-12-31',{start:'20h00',hours:12},['2026-12','2027-01']],['2026-01-31',{endDate:'2026-03-01',hours:29*24},['2026-01','2026-02','2026-03']]]){const e=event(extra),data=source(date,e),whole=f.price(e,date),parts=periods.flatMap(period=>lookup.month(data,period));assert.equal(parts.length,periods.length);assert.equal(parts.reduce((n,r)=>n+r.minutes,0),whole.minutes);assert.equal(parts.reduce((n,r)=>n+r.commitmentCents,0),whole.costCents);e.cancelled=true;for(const period of periods)assert.equal(lookup.month(data,period).length,0);}
 });
 
-test('saldos publicados: novembro R$10 e dezembro R$12.618; cadastro, cotas e execução confirmada preservados',()=>{
+test('saldos publicados: novembro R$10 e dezembro R$12.258; cadastro, cotas e execução confirmada preservados',()=>{
  const data=read('calendar-data'),before=JSON.stringify(data),quotas=read('ac4-financial-config').monthlyQuotaCents,nov=f.month(data,'2026-11',quotas['2026-11']),dec=f.month(data,'2026-12',quotas['2026-12']);
- assert.equal(nov.quotaCents,4584000);assert.equal(nov.committedCents,4583000);assert.equal(nov.remainingCents,1000);assert.equal(nov.executedCents,1096600);assert.equal(dec.quotaCents,3842000);assert.equal(dec.committedCents,2580200);assert.equal(dec.remainingCents,1261800);assert.equal(dec.executedCents,0);assert.equal(nov.committedCents+dec.committedCents,7163200);
+ assert.equal(nov.quotaCents,4584000);assert.equal(nov.committedCents,4583000);assert.equal(nov.remainingCents,1000);assert.equal(nov.executedCents,1096600);assert.equal(dec.quotaCents,3842000);assert.equal(dec.committedCents,2616200);assert.equal(dec.remainingCents,1225800);assert.equal(dec.executedCents,0);assert.equal(nov.committedCents+dec.committedCents,7199200);
  const id='ac4-operacional-cavalcante-2026-11-30-08h',a=nov.records.find(r=>r.event.serviceId===id),b=dec.records.find(r=>r.event.serviceId===id);assert.equal(a.costCents,48600);assert.equal(b.costCents,25500);assert.equal(f.documentInfo(b.event).number,'397');assert.equal(b.event.hours,24);
  const daSilva=nov.records.find(r=>r.member==='ST DA SILVA'&&r.startDate==='2026-11-19');assert.equal(daSilva.minutes,720);assert.equal(daSilva.costCents,36000);assert.equal(JSON.stringify(data),before);
 });
