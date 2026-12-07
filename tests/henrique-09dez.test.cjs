@@ -6,11 +6,11 @@ const {AC4Finance:f,ServiceChief:chief,ServiceSimulation:sim,ServiceLookup:looku
 const id='ac4-operacional-henrique-2026-12-09-08h',name='3º SGT HENRIQUE',day=source=>source['2026-12'].days.find(d=>d.day===9);
 const previous=()=>{const copy=structuredClone(data);day(copy).members=day(copy).members.filter(m=>!m.events.some(e=>e.serviceId===id));return copy;};
 
-test('HENRIQUE tem um AC4 operacional previsto de 12h/08h–20h em 09/12, R$360 e OS a definir',()=>{
+test('HENRIQUE tem um AC4 operacional previsto de 12h/08h–20h em 09/12, R$360 e OS 418',()=>{
  const members=day(data).members.filter(m=>m.name===name);assert.equal(members.length,1);const m=members[0];assert.equal(m.ord,22);assert.deepEqual(m.badges,[]);assert.equal(m.events.length,1);
  const rows=f.month(data,'2026-12',quota['2026-12']).records.filter(r=>r.event.serviceId===id);assert.equal(rows.length,1);const r=rows[0];
  assert.equal(r.member,name);assert.equal(r.category,'operational');assert.equal(r.startDate,'2026-12-09');assert.equal(r.endDate,'2026-12-09');assert.equal(r.start,'08h00');assert.equal(r.end,'20h00');assert.equal(r.minutes,720);assert.equal(r.costCents,36000);
- assert.equal(r.event.mode,'OPERACIONAL/SOP');assert.equal(r.event.observation,'REFORÇO OPERACIONAL');assert.equal(r.event.hours,12);assert.equal(r.event.nextDay,false);assert.equal(r.status,'forecast');assert.equal(r.event.executionConfirmed,undefined);assert.equal(r.event.document,'OS a definir (não informada)');assert.deepEqual(plain(f.documentInfo(r.event)),{number:'',sei:''});
+ assert.equal(r.event.mode,'OPERACIONAL/SOP');assert.equal(r.event.observation,'REFORÇO OPERACIONAL');assert.equal(r.event.hours,12);assert.equal(r.event.nextDay,false);assert.equal(r.status,'forecast');assert.equal(r.event.executionConfirmed,undefined);assert.equal(r.event.document,'OS nº 418 (SEI 99300792)');assert.deepEqual(plain(f.documentInfo(r.event)),{number:'418',sei:'99300792'});
 });
 
 test('dezembro soma R$26162, Operacional R$19952 e saldo R$12258, preservando a cota e a SAT',()=>{
@@ -34,7 +34,7 @@ test('cobertura de 09/12 tem oito militares diurnos e seis noturnos; chefia, con
 });
 
 test('remover só o AC4 solicitado recupera o calendário anterior; todos os demais dados/configurações permanecem iguais',()=>{
- const before=previous();assert.equal(hash(before),'f767dcf1a0dab4e68895dbde1bcaf105b78ec4a43c1a0a0ccd6c16d19708a8b7');assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'af5cff2a275f27fd08bc76ad9db94a6f6f7703d31b0b123cffec211145d5c39c');
+ const before=previous();assert.equal(hash(before),'f732004d77de3fabf6334709cdc03e0746b787f4997185cb9d3325670a1ce768');assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'af5cff2a275f27fd08bc76ad9db94a6f6f7703d31b0b123cffec211145d5c39c');
  for(const period of ['2026-11','2027-01'])assert.equal(JSON.stringify(f.month(data,period),(k,v)=>k==='ordinal'?undefined:v),JSON.stringify(f.month(before,period),(k,v)=>k==='ordinal'?undefined:v));
  for(const d of data['2026-12'].days){const old=before['2026-12'].days.find(p=>p.day===d.day);assert.deepEqual(d.confirmation,old.confirmation);if(d.day!==9)assert.deepEqual(d,old);}
 });

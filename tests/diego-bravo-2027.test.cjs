@@ -30,7 +30,7 @@ test('01/12 tem um único ordinário de 6h/08h–14h e os plantões seguintes da
 });
 
 test('restaurar somente a transferência, o ordinário parcial e a cobertura recupera integralmente o calendário anterior',()=>{
- const before=restore();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'2669cc05a322387235e570f9ce331b863ae5df84697272bfc12380947b2c269e');
+ const before=restore();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'b7d76c3f91ac9a1c486dfbf1ae88923ecd50b5eb6fe4a87030616c62c023646d');
  for(const period of Object.keys(data)){const actual=finance.month(data,period,quotas[period]),old=finance.month(before,period,quotas[period]);assert.deepEqual(plain(actual.records),plain(old.records));assert.equal(actual.committedCents,old.committedCents);assert.equal(actual.executedCents,old.executedCents);assert.equal(actual.remainingCents,old.remainingCents);}
  assert.equal(finance.month(data,'2026-11',quotas['2026-11']).committedCents,4583000);assert.equal(finance.month(data,'2026-12',quotas['2026-12']).committedCents,2616200);assert.deepEqual(quotas,{'2026-11':4584000,'2026-12':3842000});
 });

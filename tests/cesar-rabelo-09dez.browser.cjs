@@ -11,7 +11,7 @@ const {chromium}=require('playwright'),root=path.join(__dirname,'..');
    page.on('pageerror',e=>errors.push(e.message));await page.clock.setFixedTime(new Date('2026-12-07T15:00:00Z'));
    await page.addInitScript(()=>{
     window.ClipboardItem=class{constructor(items){this.items=items;}async getType(type){return this.items[type];}};
-    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{write:async items=>window.copiedHTML=await(await items[0].getType('text/html')).text()}});
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>window.copiedSEI=text,write:async items=>window.copiedHTML=await(await items[0].getType('text/html')).text()}});
    });
    await page.goto(`http://127.0.0.1:${server.address().port}/`);
    const source=await page.evaluate(()=>JSON.stringify(window.ServiceCalendar.schedules)),quota=await page.evaluate(()=>JSON.stringify(window.ServiceCalendar.quotas));
@@ -32,7 +32,7 @@ const {chromium}=require('playwright'),root=path.join(__dirname,'..');
    for(const name of ['CÉSAR VIEIRA','RABELO']){
     const entry=day.locator('.operational-roster .entry').filter({has:page.locator('.name',{hasText:name})});
     assert.equal(await entry.count(),1);assert.equal(await entry.locator('.chip.ac4').textContent(),'AC4 12h');assert((await entry.locator('.ac4-cost').textContent()).includes('360,00'));
-    assert((await entry.locator('.ac4-period').textContent()).includes('8h às 20h'));assert.equal(await entry.locator('.ac4-planned').count(),1);assert.equal(await entry.locator('.chip.ord').count(),0);
+    assert((await entry.locator('.ac4-period').textContent()).includes('8h às 20h'));assert.equal(await entry.locator('.ac4-planned').count(),0);assert.equal(await entry.locator('.chip.ord').count(),0);const document=entry.locator('[data-copy-sei="99300792"]');assert.equal(await document.count(),1);await document.click();await page.waitForFunction(()=>window.copiedSEI==='99300792');
    }
    await day.locator('.operational-section [data-sei-day]').click();assert.equal(await page.locator('#sei-order-table tbody tr').count(),4);
    for(const name of ['CÉSAR VIEIRA','RABELO']){
@@ -62,6 +62,6 @@ const {chromium}=require('playwright'),root=path.join(__dirname,'..');
    await page.locator('[data-ac4-simulation]').click();await page.locator('#ac4-simulation-disregard').click();for(const amount of ['26.162,00','12.258,00'])assert((await page.locator('#ac4-month-summary').textContent()).includes(amount));
    assert.equal(await page.evaluate(()=>JSON.stringify(window.ServiceCalendar.schedules)),source);assert.equal(await page.evaluate(()=>JSON.stringify(window.ServiceCalendar.quotas)),quota);assert.deepEqual(errors,[]);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await context.close();
   }
-  console.log('PASS: CESAR/RABELO 12h/08-20 on Dec9, BRL360 each/pending OS, quota BRL38420, balances, coverage/chief/confirmation, ES/OS/copy, lookup/ranking and simulation at 320/390/1280px.');
+  console.log('PASS: CESAR/RABELO 12h/08-20 on Dec9, BRL360 each/OS418/SEI99300792, quota BRL38420, balances, coverage/chief/confirmation, ES/OS/copy, lookup/ranking and simulation at 320/390/1280px.');
  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);process.exitCode=1;});

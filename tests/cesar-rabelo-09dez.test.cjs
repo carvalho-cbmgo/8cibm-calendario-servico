@@ -16,7 +16,7 @@ const previous=()=>{
 };
 const summary=()=>f.month(data,'2026-12',config.monthlyQuotaCents['2026-12']);
 
-test('CÉSAR VIEIRA e RABELO têm AC4 operacionais de 12h/08h–20h em 09/12, previstos e com OS a definir',()=>{
+test('CÉSAR VIEIRA e RABELO têm AC4 operacionais de 12h/08h–20h em 09/12, previstos e com OS 418',()=>{
  const s=summary();
  for(const[name,ord,key]of expected){
   const members=day(data).members.filter(m=>m.name===name);assert.equal(members.length,1);const m=members[0];
@@ -25,7 +25,7 @@ test('CÉSAR VIEIRA e RABELO têm AC4 operacionais de 12h/08h–20h em 09/12, pr
   assert.equal(e.mode,'OPERACIONAL/SOP');assert.equal(e.observation,'REFORÇO OPERACIONAL');assert.equal(e.hours,12);assert.equal(e.nextDay,false);
   assert.equal(r.startDate,'2026-12-09');assert.equal(r.endDate,'2026-12-09');assert.equal(r.start,'08h00');assert.equal(r.end,'20h00');
   assert.equal(r.category,'operational');assert.equal(r.minutes,720);assert.equal(r.costCents,36000);assert.equal(r.status,'forecast');
-  assert.equal(e.executionConfirmed,undefined);assert.equal(e.document,'OS a definir (não informada)');assert.deepEqual(plain(f.documentInfo(e)),{number:'',sei:''});
+  assert.equal(e.executionConfirmed,undefined);assert.equal(e.document,'OS nº 418 (SEI 99300792)');assert.deepEqual(plain(f.documentInfo(e)),{number:'418',sei:'99300792'});
  }
 });
 
@@ -65,7 +65,7 @@ test('plantão de 09/12 mantém TAVARES como ACA, com oito recursos diurnos e se
 });
 
 test('somente os dois novos AC4, cobertura derivada e cota solicitada alteram a base anterior',()=>{
- const before=previous();assert.equal(hash(before),'140e61238d16c54a571b74ff72d8ce5ac27dab07defbcc27f5f3181bd7aef6fa');
+ const before=previous();assert.equal(hash(before),'ecb31d95646886f5d537ab9cea8d159ef4c0a2102796bd6922abf30b274a4b91');
  const oldConfig=structuredClone(config);oldConfig.monthlyQuotaCents['2026-12']=3800000;
  assert.equal(hash(oldConfig),'00b3de82100401b2c96161f921897517c0bc3b552ac0fc4552ad3218df22ce7a');
  const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[1].includes('id="ac4-financial-config"')?oldConfig:JSON.parse(s[2])]);
