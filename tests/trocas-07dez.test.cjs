@@ -31,7 +31,7 @@ test('TS 186, 187 e 190 têm seis substituições recíprocas de 24h, sem duplic
   const found=rows.filter(r=>r.member===name&&r.date===date(n));assert.equal(found.length,1);assert.equal(found[0].type,'ordinary');assert.equal(found[0].minutes,1440);assert.equal(found[0].start,'08h00');assert.equal(found[0].end,'08h00');assert.equal(found[0].endDate,date(n+1));assert(found[0].labels.includes('TS'));
   assert(!read('ala-rosters').absences.some(a=>a.name===name&&a.start<=date(n)&&a.end>=date(n)));
  }
- const fourteen=day(data,14).members.find(m=>m.name==='2º SGT GEYDSON');assert(fourteen.notes.some(n=>n.includes('segunda-feira')));assert(!day(data,16).members.some(m=>m.badges.some(b=>b.troca?.numero==='186')));
+ const fourteen=day(data,14).members.find(m=>m.name==='2º SGT GEYDSON');assert.deepEqual(fourteen.notes,['TS nº 186 (SEI 99373556). Substitui 1º SGT NIKHOLAS. 24h.']);assert(!day(data,16).members.some(m=>m.badges.some(b=>b.troca?.numero==='186')));
 });
 
 test('HAMILTON paga a TS CIA em 12/12 e fica dispensado em 19/12; SEI 99449008 não gera AC4',()=>{

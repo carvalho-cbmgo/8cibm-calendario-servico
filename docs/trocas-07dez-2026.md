@@ -11,7 +11,7 @@ Os quatro PDFs fornecidos foram conferidos pelo conteúdo das tabelas. Todos os 
 | TS 190 — SEI 99441036 | 14/12/2026 | SD HUGO | 2º SGT DIEGO | CHARLIE |
 | TS 190 — SEI 99441036 | 17/12/2026 | 2º SGT DIEGO | SD HUGO | BRAVO |
 
-Na **TS 186**, o PDF escreve “quarta-feira” ao lado de **14/12/2026**. Foi mantida a data numérica, que corresponde à segunda-feira, é compatível com o serviço de NIKHOLAS e consta no nome do arquivo. A divergência também foi anotada no registro de GEYDSON desse dia; não foi criado serviço em 16/12.
+A **TS 186** mantém GEYDSON substituindo NIKHOLAS em **14/12/2026** e NIKHOLAS substituindo GEYDSON em **15/12/2026**, conforme as datas numéricas do documento.
 
 A **TS CIA de HAMILTON — SEI 99449008** tem duas movimentações: **pagamento em 12/12/2026, ALPHA**, e **dispensa em 19/12/2026, DELTA**. O pagamento entra na consulta como ordinário; a dispensa fica identificada no calendário e na ES, sem contar como serviço prestado ou cobertura.
 
