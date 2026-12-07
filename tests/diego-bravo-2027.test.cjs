@@ -24,13 +24,13 @@ test('DIEGO permanece na Alpha em novembro e integra somente a Bravo a partir de
 });
 
 test('01/12 tem um único ordinário de 6h/08h–14h e os plantões seguintes da Bravo têm 24h',()=>{
- const rows=lookup.month(data,'2026-12').filter(r=>r.member===name);assert.deepEqual(plain(rows.map(r=>Number(r.date.slice(8)))),[1,5,6,13,17,21,25,29]);assert(rows.every(r=>r.type==='ordinary'&&r.ala===(r.date==='2026-12-06'?'CHARLIE':'BRAVO')));
+ const rows=lookup.month(data,'2026-12').filter(r=>r.member===name);assert.deepEqual(plain(rows.map(r=>Number(r.date.slice(8)))),[1,5,6,13,14,21,25,29]);assert(rows.every(r=>r.type==='ordinary'&&r.ala===(['2026-12-06','2026-12-14'].includes(r.date)?'CHARLIE':'BRAVO')));
  assert.equal(rows[0].minutes,360);assert.equal(rows[0].start,'08h00');assert.equal(rows[0].end,'14h00');assert.equal(rows[0].endDate,'2026-12-01');assert(rows.slice(1).every(r=>r.minutes===1440&&r.start==='08h00'&&r.end==='08h00'));
- for(const period of ['2026-12','2027-01'])for(const day of data[period].days){const found=day.members.filter(m=>m.name===name);assert.equal(found.length,period==='2026-12'&&day.day===6?1:period==='2026-12'&&day.day===9?0:day.ala==='BRAVO'?1:0);if(found.length){assert.equal(found[0].ord,13);assert.equal(found[0].events.length,0);}}
+ for(const period of ['2026-12','2027-01'])for(const day of data[period].days){const found=day.members.filter(m=>m.name===name);assert.equal(found.length,period==='2026-12'&&[6,14].includes(day.day)?1:period==='2026-12'&&[9,17].includes(day.day)?0:day.ala==='BRAVO'?1:0);if(found.length){assert.equal(found[0].ord,13);assert.equal(found[0].events.length,0);}}
 });
 
 test('restaurar somente a transferência, o ordinário parcial e a cobertura recupera integralmente o calendário anterior',()=>{
- const before=restore();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'b7d76c3f91ac9a1c486dfbf1ae88923ecd50b5eb6fe4a87030616c62c023646d');
+ const before=restore();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'bf5d7cdd3e06583911d8bc6ecc564e6899474140c106a22bf8ed6404a8366a71');
  for(const period of Object.keys(data)){const actual=finance.month(data,period,quotas[period]),old=finance.month(before,period,quotas[period]);assert.deepEqual(plain(actual.records),plain(old.records));assert.equal(actual.committedCents,old.committedCents);assert.equal(actual.executedCents,old.executedCents);assert.equal(actual.remainingCents,old.remainingCents);}
  assert.equal(finance.month(data,'2026-11',quotas['2026-11']).committedCents,4583000);assert.equal(finance.month(data,'2026-12',quotas['2026-12']).committedCents,2616200);assert.deepEqual(quotas,{'2026-11':4584000,'2026-12':3842000});
 });
