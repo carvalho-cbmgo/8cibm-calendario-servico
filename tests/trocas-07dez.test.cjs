@@ -44,14 +44,14 @@ test('HAMILTON paga a TS CIA em 12/12 e fica dispensado em 19/12; SEI 99449008 n
 });
 
 test('reverter apenas as oito movimentações e duas coberturas recompõe integralmente o calendário anterior',()=>{
- const before=previous();assert.equal(hash(before),'a4fd948ccdf0d850c3f6aca6b700d0b8ac4f3292059a0735fd1d2bd1e252eccd');
+ const before=previous();assert.equal(hash(before),'bb6d6a43a266c4f12093266e46ee23d618fa82c6b7617a9f7b836bca4c8ed3c3');
  for(const period of Object.keys(data))assert.deepEqual(plain(finance.month(data,period)),plain(finance.month(before,period)));
  const rows=lookup.month(data,'2026-12'),oldRows=lookup.month(before,'2026-12');
  for(const name of ['1º SGT HAMILTON',...new Set(legs.flatMap(leg=>leg.slice(3,5)))]){
   const minutes=list=>list.filter(r=>r.member===name&&r.type==='ordinary').reduce((sum,r)=>sum+r.minutes,0);assert.equal(minutes(rows),minutes(oldRows));
  }
  assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
- const summary=finance.month(data,'2026-12',3842000);assert.equal(summary.committedCents,2616200);assert.equal(summary.remainingCents,1225800);assert.equal(summary.executedCents,0);assert.equal(summary.records.length,73);
+ const summary=finance.month(data,'2026-12',3842000);assert.equal(summary.committedCents,2809200);assert.equal(summary.remainingCents,1032800);assert.equal(summary.executedCents,0);assert.equal(summary.records.length,75);
 });
 
 test('cobertura passa a seis recursos em 12/12 e três em 19/12, mantendo os ACAs e o custo total da simulação',()=>{
@@ -60,6 +60,6 @@ test('cobertura passa a seis recursos em 12/12 e três em 19/12, mantendo os ACA
   const d=day(data,n);assert.equal(simulation.coverage(d,date(n)).resources,resources);assert.equal(parseInt(d.coverage[0]),resources);assert.equal(plan.days.get(n).addedServices,added);assert.equal(chief.select(d).assignments[0].name,leader);assert.deepEqual(plain(chief.select(d)),plain(chief.select(day(before,n))));
  }
  for(const n of data['2026-12'].days.map(d=>d.day).filter(n=>![12,19].includes(n)))assert.deepEqual(plain(plan.days.get(n)),plain(old.days.get(n)));
- assert.equal(plan.addedServices,19);assert.equal(plan.summary.committedCents,1109700);assert.equal(plan.addedServices,old.addedServices);assert.equal(plan.summary.committedCents,old.summary.committedCents);
+ assert.equal(plan.addedServices,17);assert.equal(plan.summary.committedCents,916700);assert.equal(plan.addedServices,old.addedServices);assert.equal(plan.summary.committedCents,old.summary.committedCents);
  assert(!day(data,12).confirmation);assert(!day(data,19).confirmation);
 });

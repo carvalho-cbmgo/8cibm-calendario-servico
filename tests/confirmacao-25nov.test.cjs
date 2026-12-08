@@ -27,7 +27,7 @@ test('escalas de 1 a 30/11 estão confirmadas, com cinco novas confirmações em
     }
   }
   for(const day of data['2026-12'].days){if(day.day<=2)assert.deepEqual(day.confirmation,{status:'confirmed',date:'2026-11-28',source:'user',scope:'calendar',previousAlerts:[]});else if(day.day<=9)assert.deepEqual(day.confirmation,{status:'confirmed',date:'2026-12-04',source:'user',scope:'calendar',previousAlerts:[]});else assert.equal(day.confirmation,undefined);}
-  assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'), 'f7d6486fb4bd3cb6326bedc312c08c7b467f910ec1cff2ca08bd32f4eeafcc0b');
+  assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'), '8d80ff45699252dacca6bcab57ab47d35a8e10dd209626f7db64650c4951bf7a');
 });
 
 test('confirmar a escala preserva integralmente AC4, execuções, tarifas, cobertura e chefia', () => {

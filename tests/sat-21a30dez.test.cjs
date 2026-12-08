@@ -59,8 +59,8 @@ test('continuação vespertina de WANDERSON não duplica AC4, horas, custo ou co
 
 test('dezembro passa a R$24087, SAT R$6210 e saldo R$13913, preservando cota, Operacional e execução',()=>{
  const s=summary(),before=finance.month(previous(),'2026-12',3842000);
- assert.equal(s.records.length,73);assert.equal(s.committedCents,2616200);assert.equal(s.satCents,621000);assert.equal(s.remainingCents,1225800);
- assert.equal(s.operationalCents,1995200);assert.equal(s.executedCents,0);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);
+ assert.equal(s.records.length,75);assert.equal(s.committedCents,2809200);assert.equal(s.satCents,621000);assert.equal(s.remainingCents,1032800);
+ assert.equal(s.operationalCents,2188200);assert.equal(s.executedCents,0);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);
  assert.equal(s.committedCents-before.committedCents,177000);assert.equal(s.operationalCents,before.operationalCents);assert.equal(s.executedCents,before.executedCents);
  assert.deepEqual(config.monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
  for(const r of before.records){const now=s.records.find(n=>n.key===r.key);assert(now);assert.equal(JSON.stringify(now,(k,v)=>k==='ordinal'?undefined:v),JSON.stringify(r,(k,v)=>k==='ordinal'?undefined:v));}
@@ -69,7 +69,7 @@ test('dezembro passa a R$24087, SAT R$6210 e saldo R$13913, preservando cota, Op
 
 test('consulta e ranking consideram os mesmos serviços e horas mensais de cada militar',()=>{
  const rows=lookup.month(data,'2026-12'),rank=finance.ranking(summary(),'2026-12-07',true,{startDate:'2026-12-01',endDate:'2026-12-31'});
- for(const[name,count,hours,cents,ordinary]of [['3º SGT ROBERTO',17,68,216000,20],['3º SGT BERTONCELLO',13,65,205000,0],['2º SGT WANDERSON',7,65,200000,0]]){
+ for(const[name,count,hours,cents,ordinary]of [['3º SGT ROBERTO',17,68,216000,20],['3º SGT BERTONCELLO',13,65,205000,0],['2º SGT WANDERSON',8,89,296500,0]]){
   const ac4=rows.filter(r=>r.member===name&&r.type==='ac4'),p=rank.rows.find(r=>r.member===name);assert.equal(ac4.length,count);
   assert.equal(ac4.reduce((n,r)=>n+r.minutes,0),hours*60);assert.equal(ac4.reduce((n,r)=>n+r.commitmentCents,0),cents);
   assert.equal(p.records.length,count);assert.equal(p.totalCents,cents);assert.equal(p.monthlyMinutes,hours*60);
@@ -81,13 +81,13 @@ test('consulta e ranking consideram os mesmos serviços e horas mensais de cada 
 });
 
 test('somente a SAT solicitada muda: calendário anterior, configurações, cobertura, chefia, confirmações e simulação são preservados',()=>{
- const before=previous();assert.equal(hash(before),'e2103aacdd3ea59f161d6fb6666f215b1f07779883cb4c12de2c1484080a8301');
+ const before=previous();assert.equal(hash(before),'c4d14a4fdff3c1700549a5877da296c30af70499a7512e450a30085f71899199');
  assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'af5cff2a275f27fd08bc76ad9db94a6f6f7703d31b0b123cffec211145d5c39c');
  for(const day of data['2026-12'].days){
   const old=before['2026-12'].days.find(d=>d.day===day.day),when=`2026-12-${String(day.day).padStart(2,'0')}`;
   assert.deepEqual(day.confirmation,old.confirmation);assert.deepEqual(plain(simulation.coverage(day,when)),plain(simulation.coverage(old,when)));assert.deepEqual(plain(chief.select(day)),plain(chief.select(old)));
  }
  const plan=simulation.plan(data,'2026-12',3842000),oldPlan=simulation.plan(before,'2026-12',3842000);
- assert.equal(plan.addedServices,19);assert.equal(plan.summary.committedCents,1109700);
+ assert.equal(plan.addedServices,17);assert.equal(plan.summary.committedCents,916700);
  for(const [day,entry]of plan.days)assert.deepEqual(plain(entry),plain(oldPlan.days.get(day)));
 });

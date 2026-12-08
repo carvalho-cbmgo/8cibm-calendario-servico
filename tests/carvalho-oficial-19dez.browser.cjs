@@ -17,7 +17,7 @@ const {chromium}=require('playwright'),root=path.join(__dirname,'..');
    assert.equal(await carvalho.count(),1);assert.equal(await carvalho.locator('.chip.officer').textContent(),'ODD');assert.equal(await carvalho.locator('.chip.ac4').textContent(),'AC4 24h');
    assert((await carvalho.locator('.ac4-cost').textContent()).includes('995,00'));assert((await carvalho.locator('.ac4-period').textContent()).includes('8h às 8h'));assert.equal(await carvalho.locator('.ac4-planned').count(),1);
    assert.equal(await card.locator('.resource-total').textContent(),'3 recursos de 24h');assert.equal(await card.locator('.operational-roster .entry').filter({has:page.locator('.name',{hasText:'ST PASSOS'})}).locator('.chip.chief').textContent(),'ACA');
-   for(const amount of ['26.162,00','12.258,00'])assert((await page.locator('#ac4-month-summary').textContent()).includes(amount));
+   for(const amount of ['28.092,00','10.328,00'])assert((await page.locator('#ac4-month-summary').textContent()).includes(amount));
    assert((await page.locator('.finance-metric-quota .finance-metric-amount').textContent()).includes('38.420,00'));
    await card.locator('.operational-section [data-sei-day]').click();const es=page.locator('#sei-scale-table tbody tr').filter({has:page.locator('td:nth-child(3)',{hasText:'CARVALHO'})});
    assert.equal(await es.count(),1);assert.equal(await es.locator('td').nth(1).textContent(),'OFICIAL DE DIA');assert(!(await es.textContent()).includes('Alcançável'));

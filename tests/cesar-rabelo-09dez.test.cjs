@@ -32,9 +32,9 @@ test('CÉSAR VIEIRA e RABELO têm AC4 operacionais de 12h/08h–20h em 09/12, pr
 test('cota de dezembro é R$38420; dois AC4 somam R$720 e saldo final é R$13613',()=>{
  const s=summary(),old=f.month(previous(),'2026-12',3800000);
  assert.deepEqual(config.monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
- assert.equal(s.quotaCents,3842000);assert.equal(s.records.length,73);assert.equal(s.serviceRecords.length,72);
- assert.equal(s.committedCents,2616200);assert.equal(s.operationalCents,1995200);assert.equal(s.satCents,621000);assert.equal(s.remainingCents,1225800);
- assert.equal(s.forecastCents,2616200);assert.equal(s.executedCents,0);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);
+ assert.equal(s.quotaCents,3842000);assert.equal(s.records.length,75);assert.equal(s.serviceRecords.length,74);
+ assert.equal(s.committedCents,2809200);assert.equal(s.operationalCents,2188200);assert.equal(s.satCents,621000);assert.equal(s.remainingCents,1032800);
+ assert.equal(s.forecastCents,2809200);assert.equal(s.executedCents,0);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);
  assert.equal(s.quotaCents-old.quotaCents,42000);assert.equal(s.committedCents-old.committedCents,72000);assert.equal(s.remainingCents-old.remainingCents,-30000);
  for(const r of old.records){const now=s.records.find(n=>n.key===r.key);assert(now);assert.equal(JSON.stringify(now,(k,v)=>k==='ordinal'?undefined:v),JSON.stringify(r,(k,v)=>k==='ordinal'?undefined:v));}
  assert.equal(s.daily.get('2026-12-08').committedCents,old.daily.get('2026-12-08').committedCents);
@@ -58,14 +58,14 @@ test('plantão de 09/12 mantém TAVARES como ACA, com oito recursos diurnos e se
  assert.deepEqual(d.coverage,['6 recursos de 24h','Meta de 6 recursos']);assert.deepEqual(plain(chief.select(d)),plain(chief.select(day(previous()))));
  assert.equal(chief.select(d).assignments[0].name,'ST TAVARES');assert.deepEqual(d.confirmation,day(previous()).confirmation);
  const plan=simulation.plan(data,'2026-12',3842000),oldPlan=simulation.plan(previous(),'2026-12',3800000);
- assert.equal(plan.addedServices,19);assert.equal(plan.summary.committedCents,1109700);assert.equal(plan.days.get(9).addedServices,0);
+ assert.equal(plan.addedServices,17);assert.equal(plan.summary.committedCents,916700);assert.equal(plan.days.get(9).addedServices,0);
  for(const[number,p]of plan.days)if(number!==9)assert.deepEqual(plain(p),plain(oldPlan.days.get(number)));
  // A ausência de reforço em 09/12 decorre também da cobertura, sem depender da confirmação existente.
  const unconfirmed=structuredClone(data);delete day(unconfirmed).confirmation;assert.equal(simulation.plan(unconfirmed,'2026-12',3842000).days.get(9).addedServices,0);
 });
 
 test('somente os dois novos AC4, cobertura derivada e cota solicitada alteram a base anterior',()=>{
- const before=previous();assert.equal(hash(before),'fb8b37d6c807186899352d927566c868a635c063e66537c2ef9b9a2595081cec');
+ const before=previous();assert.equal(hash(before),'564b0872c1fc1c88a005a653abcf0afb527e944d15bfdb2e9c9cd6100847ac2a');
  const oldConfig=structuredClone(config);oldConfig.monthlyQuotaCents['2026-12']=3800000;
  assert.equal(hash(oldConfig),'00b3de82100401b2c96161f921897517c0bc3b552ac0fc4552ad3218df22ce7a');
  const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[1].includes('id="ac4-financial-config"')?oldConfig:JSON.parse(s[2])]);

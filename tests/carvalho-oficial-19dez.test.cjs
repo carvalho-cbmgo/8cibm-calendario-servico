@@ -34,8 +34,8 @@ test('cancelamento, AC4 de outra função, jornada parcial ou horários distinto
 
 test('dezembro soma R$25802, Operacional R$19592 e saldo R$12618, com cota e SAT preservadas',()=>{
  const s=f.month(data,'2026-12',quota['2026-12']),old=f.month(previous(),'2026-12',quota['2026-12']);
- assert.equal(s.records.length,73);assert.equal(s.serviceRecords.length,72);assert.equal(s.committedCents,2616200);assert.equal(s.operationalCents,1995200);assert.equal(s.satCents,621000);assert.equal(s.remainingCents,1225800);
- assert.equal(s.quotaCents,3842000);assert.equal(s.executedCents,0);assert.equal(s.forecastCents,2616200);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);
+ assert.equal(s.records.length,75);assert.equal(s.serviceRecords.length,74);assert.equal(s.committedCents,2809200);assert.equal(s.operationalCents,2188200);assert.equal(s.satCents,621000);assert.equal(s.remainingCents,1032800);
+ assert.equal(s.quotaCents,3842000);assert.equal(s.executedCents,0);assert.equal(s.forecastCents,2809200);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);
  assert.equal(s.committedCents-old.committedCents,99500);assert.equal(s.daily.get('2026-12-19').committedCents-old.daily.get('2026-12-19').committedCents,99500);
  assert.equal(s.daily.get('2026-12-20').committedCents,old.daily.get('2026-12-20').committedCents);
  for(const r of old.records){const now=s.records.find(n=>n.key===r.key);assert(now);assert.equal(JSON.stringify(now,(k,v)=>k==='ordinal'?undefined:v),JSON.stringify(r,(k,v)=>k==='ordinal'?undefined:v));}
@@ -45,12 +45,12 @@ test('Oficial de Dia não integra recursos da ala nem chefia; simulação e desi
  const baseline=previous();rotation.apply(baseline,rotationConfig,absences);
  for(const d of data['2026-12'].days){const before=day(baseline,d.day),date=`2026-12-${String(d.day).padStart(2,'0')}`;assert.deepEqual(plain(sim.coverage(d,date)),plain(sim.coverage(before,date)));assert.deepEqual(plain(chief.select(d)),plain(chief.select(before)));assert.deepEqual(d.confirmation,before.confirmation);}
  assert.equal(sim.coverage(day(data),'2026-12-19').resources,3);assert.equal(chief.select(day(data)).assignments[0].name,'ST PASSOS');
- const plan=sim.plan(data,'2026-12',3842000),before=sim.plan(baseline,'2026-12',3842000);assert.equal(plan.addedServices,19);assert.equal(plan.summary.committedCents,1109700);for(const[n,d]of plan.days)assert.deepEqual(plain(d),plain(before.days.get(n)));
+ const plan=sim.plan(data,'2026-12',3842000),before=sim.plan(baseline,'2026-12',3842000);assert.equal(plan.addedServices,17);assert.equal(plan.summary.committedCents,916700);for(const[n,d]of plan.days)assert.deepEqual(plain(d),plain(before.days.get(n)));
  const once=JSON.stringify(data);rotation.apply(data,rotationConfig,absences);assert.equal(JSON.stringify(data),once);
 });
 
 test('remover somente o novo plantão recupera o calendário anterior e mantém todas as configurações',()=>{
- assert.equal(hash(previous()),'c6b41a8c593c1af7bb60449e4ff40193b0748baec4b711f9abddca858707f1c0');
+ assert.equal(hash(previous()),'4e2de4fb0b498c45060fde99603c41b1e30ee4fb2188a42eac32093b0c2e3580');
  assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'af5cff2a275f27fd08bc76ad9db94a6f6f7703d31b0b123cffec211145d5c39c');
  for(const period of ['2026-11','2027-01'])assert.equal(JSON.stringify(f.month(raw,period),(k,v)=>k==='ordinal'?undefined:v),JSON.stringify(f.month(previous(),period),(k,v)=>k==='ordinal'?undefined:v));
 });

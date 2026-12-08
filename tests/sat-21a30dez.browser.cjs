@@ -34,7 +34,7 @@ const entries=day=>[['ROBERTO',4,120],...(day<=23?[['BERTONCELLO',5,150]]:[]),..
     });
     await window.ServiceDirectory.importFile(new File([JSON.stringify({pessoal_referencia:people})],'cadastro-ficticio.json',{type:'application/json'}));
    });
-   const summary=await page.locator('#ac4-month-summary').textContent();assert(summary.includes('26.162,00'));assert(summary.includes('12.258,00'));
+   const summary=await page.locator('#ac4-month-summary').textContent();assert(summary.includes('28.092,00'));assert(summary.includes('10.328,00'));
    for(const day of days){
     if(width<761)await page.locator('#selecionar-dia').selectOption(String(day));
     const card=page.locator(`.day[data-day="${day}"]`),toggle=card.locator('[data-area-toggle="sat"]');
@@ -74,7 +74,7 @@ const entries=day=>[['ROBERTO',4,120],...(day<=23?[['BERTONCELLO',5,150]]:[]),..
     }
     await page.locator('#sei-close').click();
    }
-   for(const[name,count,ordinary,cost]of [['ROBERTO',17,20,'2.160,00'],['BERTONCELLO',13,null,'2.050,00'],['WANDERSON',7,null,'2.000,00'],['VALÉRIA',0,20,'0,00']]){
+   for(const[name,count,ordinary,cost]of [['ROBERTO',17,20,'2.160,00'],['BERTONCELLO',13,null,'2.050,00'],['WANDERSON',8,null,'2.965,00'],['VALÉRIA',0,20,'0,00']]){
     await page.locator('#service-lookup-button').click();await page.locator('#service-lookup-query').fill(name);
     assert.equal(await page.locator('#service-lookup-results [data-lookup-type="ac4"]').count(),count);
     if(ordinary!==null)assert.equal(await page.locator('#service-lookup-results [data-lookup-type="ordinary"]').count(),ordinary);
@@ -83,7 +83,7 @@ const entries=day=>[['ROBERTO',4,120],...(day<=23?[['BERTONCELLO',5,150]]:[]),..
    }
    await page.locator('[data-ac4-ranking]').click();await page.locator('#ac4-ranking-history').selectOption('0');
    await page.locator('#ac4-ranking-start').selectOption('2026-12-01');await page.locator('#ac4-ranking-end').selectOption('2026-12-31');
-   for(const[name,minutes,cost]of [['ROBERTO',4080,'2.160,00'],['BERTONCELLO',3900,'2.050,00'],['WANDERSON',3900,'2.000,00']]){
+   for(const[name,minutes,cost]of [['ROBERTO',4080,'2.160,00'],['BERTONCELLO',3900,'2.050,00'],['WANDERSON',5340,'2.965,00']]){
     const row=page.locator('.ranking-table tbody>.ranking-row').filter({has:page.locator('.ranking-person',{hasText:name})});
     assert.equal(await row.locator('.ranking-hours').getAttribute('data-monthly-minutes'),String(minutes));assert((await row.locator('.ranking-total').textContent()).includes(cost));
    }

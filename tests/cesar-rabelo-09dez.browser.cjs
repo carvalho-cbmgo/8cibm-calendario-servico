@@ -17,7 +17,7 @@ const {chromium}=require('playwright'),root=path.join(__dirname,'..');
    const source=await page.evaluate(()=>JSON.stringify(window.ServiceCalendar.schedules)),quota=await page.evaluate(()=>JSON.stringify(window.ServiceCalendar.quotas));
    assert.equal(await page.locator('#competencia-selecionada').textContent(),'Dezembro/2026');
    assert((await page.locator('.finance-metric-quota .finance-metric-amount').textContent()).includes('38.420,00'));
-   for(const amount of ['26.162,00','12.258,00'])assert((await page.locator('#ac4-month-summary').textContent()).includes(amount));
+   for(const amount of ['28.092,00','10.328,00'])assert((await page.locator('#ac4-month-summary').textContent()).includes(amount));
    await page.evaluate(async()=>{
     const people=JSON.parse(document.getElementById('ranking-personnel').textContent).map(p=>{
      const m=p.name.match(/^(\dº SGT|ST|CB|SD|ASP OF|CAP) (.+)$/);
@@ -59,7 +59,7 @@ const {chromium}=require('playwright'),root=path.join(__dirname,'..');
    }
    await page.locator('#ac4-ranking-close').click();await page.locator('[data-ac4-simulation]').click();await page.locator('#ac4-simulation-target').selectOption('6');await page.locator('#ac4-simulation-confirm').click();
    assert.equal(await day.locator('.simulation-entry').count(),0);for(const amount of ['37.259,00','1.161,00'])assert((await page.locator('#ac4-month-summary').textContent()).includes(amount));
-   await page.locator('[data-ac4-simulation]').click();await page.locator('#ac4-simulation-disregard').click();for(const amount of ['26.162,00','12.258,00'])assert((await page.locator('#ac4-month-summary').textContent()).includes(amount));
+   await page.locator('[data-ac4-simulation]').click();await page.locator('#ac4-simulation-disregard').click();for(const amount of ['28.092,00','10.328,00'])assert((await page.locator('#ac4-month-summary').textContent()).includes(amount));
    assert.equal(await page.evaluate(()=>JSON.stringify(window.ServiceCalendar.schedules)),source);assert.equal(await page.evaluate(()=>JSON.stringify(window.ServiceCalendar.quotas)),quota);assert.deepEqual(errors,[]);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await context.close();
   }
   console.log('PASS: CESAR/RABELO 12h/08-20 on Dec9, BRL360 each/OS418/SEI99300792, quota BRL38420, balances, coverage/chief/confirmation, ES/OS/copy, lookup/ranking and simulation at 320/390/1280px.');

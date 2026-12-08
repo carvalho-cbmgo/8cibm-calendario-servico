@@ -114,8 +114,8 @@ const contrast = (text, background) => {
         await page.locator('[data-ac4-simulation]').click();
         await page.locator('#ac4-simulation-disregard').click();
       }
-      assert((await page.locator('#ac4-month-summary').textContent()).includes('26.162,00'));
-      assert((await page.locator('#ac4-month-summary').textContent()).includes('12.258,00'));
+      assert((await page.locator('#ac4-month-summary').textContent()).includes('28.092,00'));
+      assert((await page.locator('#ac4-month-summary').textContent()).includes('10.328,00'));
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     }
     await page.locator('#mes-anterior').click();
