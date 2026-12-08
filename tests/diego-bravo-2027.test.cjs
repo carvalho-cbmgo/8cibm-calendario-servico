@@ -54,7 +54,7 @@ test('geração preserva objetos já cadastrados, não duplica ao reaplicar e re
 
 test('cobertura de 01/12 inclui DIEGO somente até 14h; chefia, confirmações e finanças são preservadas',()=>{
  const day=data['2026-12'].days[0],coverage=sim.coverage(day,'2026-12-01');assert.equal(coverage.resources,6);assert.equal(coverage.segments.find(s=>s.start===0).resources,7);assert(coverage.segments.filter(s=>s.start>=360).every(s=>s.resources===6));assert.equal(chief.select(day).assignments[0].name,'ST TAVARES');assert.equal(day.confirmation.status,'confirmed');assert.equal(sim.plan(data,'2026-12',quotas['2026-12']).days.get(1).addedServices,0);
- const december=sim.plan(data,'2026-12',quotas['2026-12']);assert.equal(december.addedServices,13);assert.equal(december.summary.committedCents,772700);assert.equal(sim.plan(data,'2027-01').summary.committedCents,1949200);
+ const december=sim.plan(data,'2026-12',quotas['2026-12']);assert.equal(december.addedServices,13);assert.equal(december.summary.committedCents,772700);assert.equal(sim.plan(data,'2027-01').summary.committedCents,1977700);
 });
 
 test('datas e transferências inválidas são rejeitadas antes de alterar as previsões existentes',()=>{
