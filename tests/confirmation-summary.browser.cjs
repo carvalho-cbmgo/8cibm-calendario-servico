@@ -90,27 +90,27 @@ const contrast = (text, background) => {
     assert.equal(await page.locator('.current-finance h2').textContent(), 'AC4 HOJE - 20/11/2026');
     assert.equal(await page.locator('.day.is-today').getAttribute('data-day'), '20');
     await page.locator('#mes-seguinte').click();
-    assert.deepEqual(await page.locator('.day.is-scale-confirmed').evaluateAll(cards=>cards.map(c=>Number(c.dataset.day))),[1,2,3,4,5,6,7,8,9]);
+    assert.deepEqual(await page.locator('.day.is-scale-confirmed').evaluateAll(cards=>cards.map(c=>Number(c.dataset.day))),Array.from({length:16},(_,i)=>i+1));
     assert((await page.locator('.current-finance-available').textContent()).includes('38.420,00'));
     for(const width of[1280,390,320]){
       await page.setViewportSize({width,height:1100});
-      for(const day of[1,3,9]){
+      for(const day of[1,3,9,10,16]){
         if(width<761)await page.locator('#selecionar-dia').selectOption(String(day));
         const card=page.locator(`.day[data-day="${day}"]`),toggle=card.locator('[data-area-toggle="operational"]');
         assert.equal(await card.locator('.scale-confirmed-label').count(),1);
         if(await toggle.getAttribute('aria-expanded')==='false')await toggle.click();
         await card.locator('.operational-section [data-details]').click();
-        assert((await page.locator('.scale-confirmation-note').textContent()).includes(day===1?'28/11/2026':'04/12/2026'));
+        assert((await page.locator('.scale-confirmation-note').textContent()).includes(day===1?'28/11/2026':day<=9?'04/12/2026':'08/12/2026'));
         await page.locator('#fechar-detalhes').click();
       }
-      assert.equal(await page.locator('.day[data-day="10"] .scale-confirmed-label').count(),0);
+      assert.equal(await page.locator('.day[data-day="17"] .scale-confirmed-label').count(),0);
       for(const target of[4,6,8]){
         await page.locator('[data-ac4-simulation]').click();
         await page.locator('#ac4-simulation-target').selectOption(String(target));
         await page.locator('#ac4-simulation-confirm').click();
         assert.equal(await page.locator('.is-scale-confirmed .simulation-entry').count(),0);
-        if(target>=6)assert(await page.locator('.day[data-day="10"] .simulation-entry').count()>0);
-        if(target===6){assert((await page.locator('#ac4-month-summary').textContent()).includes('37.259,00'));assert((await page.locator('#ac4-month-summary').textContent()).includes('1.161,00'));}
+        if(target>=6)assert(await page.locator('.day[data-day="17"] .simulation-entry').count()>0);
+        if(target===6){assert((await page.locator('#ac4-month-summary').textContent()).includes('35.819,00'));assert((await page.locator('#ac4-month-summary').textContent()).includes('2.601,00'));}
         await page.locator('[data-ac4-simulation]').click();
         await page.locator('#ac4-simulation-disregard').click();
       }
@@ -122,7 +122,7 @@ const contrast = (text, background) => {
     assert.equal(await page.locator('.day.is-scale-confirmed').count(), 30);
     assert.equal(await page.evaluate(() => JSON.stringify(window.ServiceCalendar.schedules)), source);
     assert.deepEqual(errors, []);
-    console.log('PASS: AC4 HOJE styling/totals, November and Dec1-9 confirmations with history dates, later days forecast, no reinforcement in confirmed days at targets4/6/8, preserved AC4 amounts/execution, balances and source; desktop/320/390px.');
+    console.log('PASS: AC4 HOJE styling/totals, November and Dec1-16 confirmations with history dates, later days forecast, no reinforcement in confirmed days at targets4/6/8, preserved AC4 amounts/execution, balances and source; desktop/320/390px.');
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));

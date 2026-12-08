@@ -91,7 +91,7 @@ test('a inclusão preserva todos os dados e AC4 anteriores nas três competênci
     const originalResources = resources - (date === '2026-11-22' ? 1 : 0), missing = 6 - originalResources;
     day.coverage = [`${originalResources} recursos de 24h`, missing > 0 ? `Faltam ${missing} recurso${missing === 1 ? '' : 's'}` : 'Meta de 6 recursos'];
   }
-  assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'), '7738bfc47cf11b114efa141001bfe457e7aa988c7aafa621466b136731b9d90e');
+  assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'), 'b906a09c1ff00ec12991b2d7f029df63bdf7feee3da062348a8a77e5635e2f5f');
   const original = finance.month(before, '2026-11', 4584000);
   assert.equal(summary('2026-11').committedCents - original.committedCents, 144500);
   assert.equal(summary('2026-11').satCents, original.satCents);
@@ -108,7 +108,7 @@ test('a retificação altera só duração, término e cobertura dos dois servi�
     const full = resources + (date === '2026-11-22' ? 0 : 1), missing = 6 - full;
     day.coverage = [`${full} recursos de 24h`, missing > 0 ? `Faltam ${missing} recurso` : 'Meta de 6 recursos'];
   }
-  assert.equal(createHash('sha256').update(JSON.stringify(previous)).digest('hex'), '149e426c03edd6baadd4e56f005ba37c3fa4fa893101cebe1e68ab96cc62f608');
+  assert.equal(createHash('sha256').update(JSON.stringify(previous)).digest('hex'), 'db70a41e5f387bb92c0752ddb4f0d3e17de85f1f7e22d220c8527043cc1fa4e4');
   assert.equal(finance.month(previous, '2026-11', 4584000).committedCents - summary('2026-11').committedCents, 48500);
   assert.equal(finance.month(previous, '2026-12').committedCents - summary('2026-12').committedCents, 0);
 });

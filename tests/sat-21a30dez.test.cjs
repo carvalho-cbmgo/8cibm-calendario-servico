@@ -81,13 +81,13 @@ test('consulta e ranking consideram os mesmos serviços e horas mensais de cada 
 });
 
 test('somente a SAT solicitada muda: calendário anterior, configurações, cobertura, chefia, confirmações e simulação são preservados',()=>{
- const before=previous();assert.equal(hash(before),'c4d14a4fdff3c1700549a5877da296c30af70499a7512e450a30085f71899199');
+ const before=previous();assert.equal(hash(before),'38e6d55ce087a8b9e265f74ca1283d9daf5e5b0eb129d326e894c35302b08a8a');
  assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'af5cff2a275f27fd08bc76ad9db94a6f6f7703d31b0b123cffec211145d5c39c');
  for(const day of data['2026-12'].days){
   const old=before['2026-12'].days.find(d=>d.day===day.day),when=`2026-12-${String(day.day).padStart(2,'0')}`;
   assert.deepEqual(day.confirmation,old.confirmation);assert.deepEqual(plain(simulation.coverage(day,when)),plain(simulation.coverage(old,when)));assert.deepEqual(plain(chief.select(day)),plain(chief.select(old)));
  }
  const plan=simulation.plan(data,'2026-12',3842000),oldPlan=simulation.plan(before,'2026-12',3842000);
- assert.equal(plan.addedServices,17);assert.equal(plan.summary.committedCents,916700);
+ assert.equal(plan.addedServices,13);assert.equal(plan.summary.committedCents,772700);
  for(const [day,entry]of plan.days)assert.deepEqual(plain(entry),plain(oldPlan.days.get(day)));
 });
