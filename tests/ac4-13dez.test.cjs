@@ -5,12 +5,12 @@ const {AC4Finance:f,ServiceChief:chief,ServiceSimulation:simulation,ServiceLooku
 const people=[['1º SGT HAMILTON','hamilton',9,2880,193000],['2º SGT WANDERSON','wanderson',17,5340,296500]],day=source=>source['2026-12'].days.find(d=>d.day===13);
 const previous=()=>{const copy=structuredClone(data);day(copy).members=day(copy).members.filter(m=>!people.some(([name])=>m.name===name));day(copy).coverage=['4 recursos de 24h','Faltam 2 recursos'];return copy;};
 
-test('HAMILTON e WANDERSON têm dois AC4 operacionais previstos de 24h em 13–14/12, OS 430/SEI 99558250, R$965 cada',()=>{
+test('HAMILTON e WANDERSON têm dois AC4 operacionais previstos de 24h em 13–14/12, OS 434/SEI 99566067, R$965 cada',()=>{
  const summary=f.month(data,'2026-12',3842000);
  for(const[name,key,ord]of people){const members=day(data).members.filter(m=>m.name===name);assert.equal(members.length,1);const m=members[0];assert.equal(m.ord,ord);assert.deepEqual(m.badges,[]);assert.deepEqual(m.notes,[]);assert.equal(m.events.length,1);
-  const records=summary.records.filter(r=>r.event.serviceId===`ac4-operacional-${key}-2026-12-13-08h`);assert.equal(records.length,1);const r=records[0];assert.equal(r.member,name);assert.equal(r.startDate,'2026-12-13');assert.equal(r.endDate,'2026-12-14');assert.equal(r.start,'08h00');assert.equal(r.end,'08h00');assert.equal(r.minutes,1440);assert.equal(r.costCents,96500);assert.equal(r.category,'operational');assert.equal(r.status,'forecast');assert.equal(r.event.hours,24);assert.equal(r.event.nextDay,true);assert.equal(r.event.observation,'REFORÇO OPERACIONAL');assert.equal(r.event.mode,'OPERACIONAL/SOP');assert.equal(r.event.executionConfirmed,undefined);assert.deepEqual(plain(f.documentInfo(r.event)),{number:'430',sei:'99558250'});
+  const records=summary.records.filter(r=>r.event.serviceId===`ac4-operacional-${key}-2026-12-13-08h`);assert.equal(records.length,1);const r=records[0];assert.equal(r.member,name);assert.equal(r.startDate,'2026-12-13');assert.equal(r.endDate,'2026-12-14');assert.equal(r.start,'08h00');assert.equal(r.end,'08h00');assert.equal(r.minutes,1440);assert.equal(r.costCents,96500);assert.equal(r.category,'operational');assert.equal(r.status,'forecast');assert.equal(r.event.hours,24);assert.equal(r.event.nextDay,true);assert.equal(r.event.observation,'REFORÇO OPERACIONAL');assert.equal(r.event.mode,'OPERACIONAL/SOP');assert.equal(r.event.executionConfirmed,undefined);assert.deepEqual(plain(f.documentInfo(r.event)),{number:'434',sei:'99566067'});
  }
- assert.equal(summary.records.filter(r=>f.documentInfo(r.event).sei==='99558250').length,2);
+ assert.equal(summary.records.filter(r=>f.documentInfo(r.event).sei==='99566067').length,2);
 });
 
 test('dezembro soma R$28092, saldo R$10328, 75 parcelas e 74 serviços; tarifas, SAT e cota são preservadas',()=>{
@@ -38,7 +38,7 @@ test('13/12 tem seis recursos e DA SILVA como ACA; confirmação impede vagas e 
 });
 
 test('reverter somente os dois AC4 e a cobertura recupera todo o calendário anterior e preserva configurações e outros meses',()=>{
- const before=previous();assert.equal(hash(before),'34b9fa5bf43937e196d7831c6304a1253c74506f25e3015a0bbffd49adc6315f');assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'af5cff2a275f27fd08bc76ad9db94a6f6f7703d31b0b123cffec211145d5c39c');
+ const before=previous();assert.equal(hash(before),'1fc843e1f9b81a13491a6af6de6d94360a5256d722f0b6fe054e27cd138c771a');assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'af5cff2a275f27fd08bc76ad9db94a6f6f7703d31b0b123cffec211145d5c39c');
  for(const period of['2026-11','2027-01'])assert.equal(canonical(f.month(data,period)),canonical(f.month(before,period)));
  for(const d of data['2026-12'].days){const old=before['2026-12'].days.find(r=>r.day===d.day);assert.deepEqual(d.confirmation,old.confirmation);if(d.day!==13)assert.deepEqual(d,old);}
 });

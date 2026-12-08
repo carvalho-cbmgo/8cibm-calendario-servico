@@ -34,7 +34,7 @@ test('cobertura de 09/12 tem oito militares diurnos e seis noturnos; chefia, con
 });
 
 test('remover só o AC4 solicitado recupera o calendário anterior; todos os demais dados/configurações permanecem iguais',()=>{
- const before=previous();assert.equal(hash(before),'91d1a27d64c00321a56ccc734674edf2329baf2f46ca498d583b6186a81484b6');assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'af5cff2a275f27fd08bc76ad9db94a6f6f7703d31b0b123cffec211145d5c39c');
+ const before=previous();assert.equal(hash(before),'68ef9a3a19eeea4a378b5f4745908e3527088aab82d923521b4cfe4af71a7dac');assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'af5cff2a275f27fd08bc76ad9db94a6f6f7703d31b0b123cffec211145d5c39c');
  for(const period of ['2026-11','2027-01'])assert.equal(JSON.stringify(f.month(data,period),(k,v)=>k==='ordinal'?undefined:v),JSON.stringify(f.month(before,period),(k,v)=>k==='ordinal'?undefined:v));
  for(const d of data['2026-12'].days){const old=before['2026-12'].days.find(p=>p.day===d.day);assert.deepEqual(d.confirmation,old.confirmation);if(d.day!==9)assert.deepEqual(d,old);}
 });

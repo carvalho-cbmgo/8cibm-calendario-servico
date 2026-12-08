@@ -79,7 +79,7 @@ test('novos serviços somam R$ 6.651 sem alterar SAT, execuções ou tarifas', (
 
 test('confirmações, dados anteriores e chefia são preservados; cobertura atualiza sem novos reforços simulados', () => {
   const before = previous(), snapshot = JSON.stringify(data);
-  assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'), '2d51f7662d98558949ec1b90b8e4e31033c1fdd6a7816957f5ac638272dfb9cb');
+  assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'), '205842f784cfa227f1dd0481e1444c055b93b51c7d5a3ec2502891f18c146bfd');
   for (const [number, resources] of [[20,6], [21,6], [22,7], [25,6]]) {
     const day = data['2026-11'].days.find(d => d.day === number);
     assert.equal(simulation.coverage(day, `2026-11-${number}`).resources, resources);
