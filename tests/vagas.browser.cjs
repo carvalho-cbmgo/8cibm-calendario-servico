@@ -78,7 +78,7 @@ const root=path.join(__dirname,'..');
   // Only fictitious identification data are imported to exercise the SEI clipboard.
   await page.evaluate(async()=>{
    const roster=JSON.parse(document.getElementById('ranking-personnel').textContent),members=Object.values(window.ServiceCalendar.schedules).flatMap(month=>month.days.flatMap(day=>[...day.members,...(day.sat?.members||[])])),names=[...new Set(members.map(member=>member.name))];
-   const people=names.map(name=>{const match=name.match(/^(CAP|ASP OF|ST|[123]º SGT|CB|SD(?: [12]ª CL)?) (.+)$/),war=match[2];return {identificacao_site:name,graduacao:`${match[1]} ${match[1]==='CAP'?'QOC':'QP/COMBATENTE'}`,rg:'9999',nome_completo:`${war} MILITAR DE TESTE`,nome_guerra:war,cpf_mascarado:'***.123.456-**',ord:roster.find(person=>person.name===name)?.ord??null};});
+   const people=names.map(name=>{const match=name.match(/^(CAP|ASP OF|[12]º TEN|ST|[123]º SGT|CB|SD(?: [12]ª CL)?) (.+)$/),war=match[2];return {identificacao_site:name,graduacao:`${match[1]} ${match[1]==='CAP'?'QOC':'QP/COMBATENTE'}`,rg:'9999',nome_completo:`${war} MILITAR DE TESTE`,nome_guerra:war,cpf_mascarado:'***.123.456-**',ord:roster.find(person=>person.name===name)?.ord??null};});
    await window.ServiceDirectory.importFile(new File([JSON.stringify({pessoal_referencia:people})],'cadastro-ficticio.json',{type:'application/json'}));
   });
   const expand=async day=>{const card=page.locator(`.day[data-day="${day}"]`),button=card.locator('[data-area-toggle="operational"]');if(await button.getAttribute('aria-expanded')==='false')await button.click();return card;};

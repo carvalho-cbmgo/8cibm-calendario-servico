@@ -9675,6 +9675,35 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
           "source": "user",
           "scope": "calendar",
           "previousAlerts": []
+        },
+        "sat": {
+          "ordinaryStatus": "not-informed",
+          "members": [
+            {
+              "name": "1º TEN SELMO",
+              "rg": "2603",
+              "badges": [],
+              "notes": [],
+              "events": [
+                {
+                  "serviceId": "ac4-analise-projetos-selmo-2026-12-12-08h",
+                  "mode": "ANÁLISE DE PROJETOS",
+                  "activity": "Análise de Projetos",
+                  "integrante_operacional": false,
+                  "start": "08h00",
+                  "end": "20h00",
+                  "nextDay": false,
+                  "hours": 12,
+                  "observation": "Destinação exclusiva à análise de projetos; não integra os recursos operacionais de 24h.",
+                  "document": "OS nº 438 (SEI 99631077)",
+                  "status": "planned",
+                  "startDate": "2026-12-12",
+                  "endDate": "2026-12-12"
+                }
+              ]
+            }
+          ],
+          "alerts": []
         }
       },
       {
@@ -15521,10 +15550,11 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
   {"name":"SD SANTOS","rg":"4677"},
   {"name":"SD MARTINS","rg":"4578"},
   {"name":"SD HUGO","rg":"4664"},
-  {"name":"1º SGT AUGUSTO","rg":"1903"},
-  {"name":"1º SGT FERNANDES","rg":"2727"},
-  {"name":"2º SGT RENNER","rg":"03693"},
-  {"name":"SD LEONARDO","rg":"4688"}
+  {"name":"1º SGT AUGUSTO","rg":"1903","grade":"1º SGT QP/COMBATENTE","full":"ÉDER AUGUSTO DA SILVA","war":"AUGUSTO"},
+  {"name":"1º SGT FERNANDES","rg":"2727","grade":"1º SGT QP/COMBATENTE","full":"RAFAEL PEREIRA FERNANDES","war":"FERNANDES"},
+  {"name":"2º SGT RENNER","rg":"03693","grade":"2º SGT QP/COMBATENTE","full":"MAKRINY RENNER DOS REIS SANTANA","war":"RENNER"},
+  {"name":"SD LEONARDO","rg":"4688","grade":"SD 1ª CL QP/COMBATENTE","full":"LEONARDO REZENDE FILHO","war":"LEONARDO"},
+  {"name":"1º TEN SELMO","rg":"2603","grade":"1º TEN QOA","full":"SELMO PEREIRA DA SILVA","war":"SELMO"}
 ]
 </script>
 <script type="application/json" id="ac4-ranking-history-data">
@@ -15848,7 +15878,7 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
     const byDate=(a,b)=>a.startDate.localeCompare(b.startDate)||a.start.localeCompare(b.start)||a.key.localeCompare(b.key);
     const makePerson=source=>{
       const ord=source.ord!==null&&source.ord!==undefined&&source.ord!==''?Number(source.ord):null;
-      return {key:normalize(source.name),member:source.name,ord:Number.isInteger(ord)&&ord>0?ord:null,officer:typeof source.officer==='boolean'?source.officer:/^(?:CAP|ASP)\b/i.test(source.name),includeZero:source.includeZero===true,operationalCents:0,satCents:0,totalCents:0,forecastCents:0,executedCents:0,records:[],monthlyRecords:[]};
+      return {key:normalize(source.name),member:source.name,ord:Number.isInteger(ord)&&ord>0?ord:null,officer:typeof source.officer==='boolean'?source.officer:/^(?:CAP|ASP|MAJ|TCEL|CEL|(?:[12][º°]?\s*)?TEN)\b/i.test(source.name),includeZero:source.includeZero===true,operationalCents:0,satCents:0,totalCents:0,forecastCents:0,executedCents:0,records:[],monthlyRecords:[]};
     };
     for(const source of options.personnel||[])if(typeof source.name==='string'&&source.name.trim())people.set(normalize(source.name),makePerson({...source,includeZero:source.includeZero!==false}));
     const completedOnly=options.asOf!==undefined&&cutoffDate===rankingInstant(options.asOf).date,completed=new Set(rankingRecords(summary,completedOnly?options.asOf:undefined));
@@ -16608,7 +16638,7 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
   function renderServiceLookup(){
     const lookup=window.ServiceLookup,directory=window.ServiceDirectory,content=document.getElementById('service-lookup-results');
     document.getElementById('service-lookup-month').textContent=`Serviços de ${periodLabel()} · Todas as alas e SAT · AC4 por competência mensal`;
-    document.getElementById('service-lookup-register-status').textContent=directory?.count()?`${directory.count()} militares no cadastro local da sessão. A pesquisa por RG usa somente identificações validadas.`:'RGs conferidos no Plano de Chamada. Para pesquisar também pelo nome completo ou atualizar o cadastro, importe o arquivo local.';
+    document.getElementById('service-lookup-register-status').textContent=directory?.count()?`${directory.count()} militares no cadastro local da sessão. A pesquisa por RG usa somente identificações validadas.`:'RGs e identificações fornecidos no calendário. Importe o cadastro local para complementar os demais dados.';
     content.replaceChildren();
     const matches=lookup.search(lookup.people(schedules,lookupPersonnel,directory?.lookupPeople()||[]),lookupQuery.value),summary=document.getElementById('service-lookup-summary');
     if(!lookupQuery.value.trim()){summary.textContent='Digite o nome ou RG para consultar os serviços do mês.';return;}
@@ -17547,10 +17577,18 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
     }
     return result;
   }
+  // Only identification explicitly supplied for publication; never CPF or contacts.
+  const suppliedReferences=JSON.parse(document.getElementById('service-lookup-personnel').textContent).filter(p=>p.full&&p.war&&p.grade);
+  const suppliedDirectory=suppliedReferences.length?prepareDirectory({pessoal_referencia:suppliedReferences.map(p=>({identificacao_site:p.name,nome_completo:p.full,nome_guerra:p.war,rg:p.rg,graduacao:p.grade}))}):new Map();
+  function suppliedIdentity(p){
+    const supplied=suppliedDirectory.get(normalize(p.siteName));if(!supplied)return p;
+    const rg=value=>String(value??'').replace(/\D/g,'').replace(/^0+(?=\d)/,''),samePerson=rg(p.rg)===rg(supplied.rg);
+    return {...p,...supplied,cpf:samePerson?p.cpf:'',ord:samePerson?p.ord:null};
+  }
   function person(name) {
     const target=normalize(name)==='CAP LINS'?'CAP FRANCISCO LINS':normalize(name);
-    const direct=directory.get(target)||directory.get(normalize(name));if(direct)return direct;
-    const matches=[...directory.values()].filter(p=>normalize(p.war)===target||target.endsWith(' '+normalize(p.war)));
+    const direct=directory.get(target)||directory.get(normalize(name))||suppliedDirectory.get(target);if(direct)return suppliedIdentity(direct);
+    const matches=[...new Map([...suppliedDirectory,...directory]).values()].map(suppliedIdentity).filter(p=>normalize(p.war)===target||target.endsWith(' '+normalize(p.war)));
     return matches.length===1?matches[0]:undefined;
   }
   function personErrors(name) {
@@ -17784,7 +17822,7 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
     const osValidation=renderOrder();
     const alerts=sat?Object.entries(schedules).flatMap(([period,schedule])=>(schedule.days||[]).filter(day=>`${period}-${pad(day.day)}`>=ui.start.value&&`${period}-${pad(day.day)}`<=ui.end.value).flatMap(day=>day.sat?.alerts||[])):current.day.alerts;
     const pending=[...alerts,...validation.hard,...validation.warnings,...osValidation.hard,...osValidation.warnings];
-    if(!directory.size)pending.unshift('Importe o Plano de Chamada (.xlsx) ou o cadastro local (.json) para preencher as identificações completas antes de copiar.');
+    if(!directory.size&&pending.some(message=>/cadastro não importado|identificação incompleta/.test(message)))pending.unshift('Importe o Plano de Chamada (.xlsx) ou o cadastro local (.json) para preencher as identificações completas antes de copiar.');
     if(groups.some(g=>g.rows.some(r=>r.event.status==='planned'&&!window.AC4Finance.documentInfo(r.event).number)))pending.push('Há AC4 com OS a definir. O SEI de processo não é tratado como número do documento da OS.');
     showValidation(pending);
   }
@@ -17860,8 +17898,8 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
       return directory.size;
   }
   // Search exposes only validated identification fields, without CPF or contacts.
-  const lookupPeople=()=>[...directory.values()].filter(p=>!personErrors(p.siteName).length).map(({siteName,full,war,rg,grade})=>({siteName,full,war,rg,grade}));
-  window.ServiceDirectory={appendIdentification,has:name=>!!person(name)&&!personErrors(name).length,count:()=>directory.size,importFile:importDirectoryFile,lookupPeople,rankingInfo:name=>{const p=person(name);return p?{ord:p.ord,officer:/^(?:CAP|ASP)\b/.test(p.grade)}:null;}};
+  const lookupPeople=()=>[...new Map([...suppliedDirectory,...directory]).keys()].map(person).filter(p=>!personErrors(p.siteName).length).map(({siteName,full,war,rg,grade})=>({siteName,full,war,rg,grade}));
+  window.ServiceDirectory={appendIdentification,has:name=>!!person(name)&&!personErrors(name).length,count:()=>directory.size,importFile:importDirectoryFile,lookupPeople,rankingInfo:name=>{const p=person(name);return p?{ord:p.ord,officer:/^(?:CAP|ASP|MAJ|TCEL|CEL|(?:[12][º°]?\s*)?TEN)\b/.test(p.grade)}:null;}};
   ui.file.addEventListener('change',async()=>{
     const file=ui.file.files[0];if(!file)return;
     try{await importDirectoryFile(file);

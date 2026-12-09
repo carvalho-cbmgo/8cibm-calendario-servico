@@ -21,8 +21,8 @@ const financialSnapshot=()=>Object.keys(window.ServiceCalendar.schedules).map(pe
     const open=()=>page.locator('[data-ac4-ranking]').click(),close=()=>page.locator('#ac4-ranking-close').click();
     const filter=page.getByRole('checkbox',{name:'Desconsiderar militares que não tiveram serviços de AC4',exact:true});
     const row=name=>page.locator('.ranking-table tbody>.ranking-row').filter({has:page.locator('.ranking-person',{hasText:name})});
-    const members=()=>page.locator('.ranking-table tbody>.ranking-row .ranking-identification').allTextContents();
-    const checkMembers=async names=>assert.deepEqual((await members()).slice().sort(),names.slice().sort());
+    const members=()=>page.locator('.ranking-table tbody>.ranking-row').evaluateAll(rows=>rows.map(row=>row.dataset.rankingMember));
+    const checkMembers=async names=>assert.deepEqual((await members()).slice().sort(),names.map(name=>name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[\s_]+/g,'-')).sort());
     const setRange=async(start,end)=>{await page.locator('#ac4-ranking-start').selectOption(start);await page.locator('#ac4-ranking-end').selectOption(end);};
     const checkTotals=async()=>{
       const values=await page.evaluate(()=>{

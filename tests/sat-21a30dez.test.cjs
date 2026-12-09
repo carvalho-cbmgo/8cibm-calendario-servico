@@ -57,9 +57,9 @@ test('continuação vespertina de WANDERSON não duplica AC4, horas, custo ou co
  }
 });
 
-test('dezembro passa a R$24087, SAT R$6210 e saldo R$13913, preservando cota, Operacional e execução',()=>{
+test('dezembro passa a R$24087, SAT R$6690 e saldo R$13913, preservando cota, Operacional e execução',()=>{
  const s=summary(),before=finance.month(previous(),'2026-12',3842000);
- assert.equal(s.records.length,75);assert.equal(s.committedCents,2809200);assert.equal(s.satCents,621000);assert.equal(s.remainingCents,1032800);
+ assert.equal(s.records.length,76);assert.equal(s.committedCents,2857200);assert.equal(s.satCents,669000);assert.equal(s.remainingCents,984800);
  assert.equal(s.operationalCents,2188200);assert.equal(s.executedCents,0);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);
  assert.equal(s.committedCents-before.committedCents,177000);assert.equal(s.operationalCents,before.operationalCents);assert.equal(s.executedCents,before.executedCents);
  assert.deepEqual(config.monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
@@ -81,8 +81,8 @@ test('consulta e ranking consideram os mesmos serviços e horas mensais de cada 
 });
 
 test('somente a SAT solicitada muda: calendário anterior, configurações, cobertura, chefia, confirmações e simulação são preservados',()=>{
- const before=previous();assert.equal(hash(before),'08e8f5da2e68dd1e8fb4aaa2877eb48d84630924d6a8219fb190aaa044ad8a7c');
- assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'af5cff2a275f27fd08bc76ad9db94a6f6f7703d31b0b123cffec211145d5c39c');
+ const before=previous();assert.equal(hash(before),'50c085a41ecbc38cca58d7f8ee54bc33d6749e15ed5e8f7ac2ed4b02c3524304');
+ assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');
  for(const day of data['2026-12'].days){
   const old=before['2026-12'].days.find(d=>d.day===day.day),when=`2026-12-${String(day.day).padStart(2,'0')}`;
   assert.deepEqual(day.confirmation,old.confirmation);assert.deepEqual(plain(simulation.coverage(day,when)),plain(simulation.coverage(old,when)));assert.deepEqual(plain(chief.select(day)),plain(chief.select(old)));

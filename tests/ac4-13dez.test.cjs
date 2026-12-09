@@ -13,8 +13,8 @@ test('HAMILTON e WANDERSON têm dois AC4 operacionais previstos de 24h em 13–1
  assert.equal(summary.records.filter(r=>f.documentInfo(r.event).sei==='99566067').length,2);
 });
 
-test('dezembro soma R$28092, saldo R$10328, 75 parcelas e 74 serviços; tarifas, SAT e cota são preservadas',()=>{
- const summary=f.month(data,'2026-12',3842000),before=f.month(previous(),'2026-12',3842000);assert.equal(summary.committedCents,2809200);assert.equal(summary.operationalCents,2188200);assert.equal(summary.satCents,621000);assert.equal(summary.remainingCents,1032800);assert.equal(summary.quotaCents,3842000);assert.equal(summary.records.length,75);assert.equal(summary.serviceRecords.length,74);assert.equal(summary.forecastCents,2809200);assert.equal(summary.executedCents,0);assert.equal(summary.invalidCount,0);assert.equal(summary.duplicateCount,0);assert.equal(summary.committedCents-before.committedCents,193000);assert.equal(summary.daily.get('2026-12-13').committedCents-before.daily.get('2026-12-13').committedCents,193000);
+test('dezembro soma R$28572, saldo R$9848, 76 parcelas e 75 serviços; tarifas, SAT e cota são preservadas',()=>{
+ const summary=f.month(data,'2026-12',3842000),before=f.month(previous(),'2026-12',3842000);assert.equal(summary.committedCents,2857200);assert.equal(summary.operationalCents,2188200);assert.equal(summary.satCents,669000);assert.equal(summary.remainingCents,984800);assert.equal(summary.quotaCents,3842000);assert.equal(summary.records.length,76);assert.equal(summary.serviceRecords.length,75);assert.equal(summary.forecastCents,2857200);assert.equal(summary.executedCents,0);assert.equal(summary.invalidCount,0);assert.equal(summary.duplicateCount,0);assert.equal(summary.committedCents-before.committedCents,193000);assert.equal(summary.daily.get('2026-12-13').committedCents-before.daily.get('2026-12-13').committedCents,193000);
  for(const record of before.records){const now=summary.records.find(r=>r.key===record.key);assert(now);assert.equal(canonical(now),canonical(record));}
  assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
 });
@@ -38,7 +38,7 @@ test('13/12 tem seis recursos e DA SILVA como ACA; confirmação impede vagas e 
 });
 
 test('reverter somente os dois AC4 e a cobertura recupera todo o calendário anterior e preserva configurações e outros meses',()=>{
- const before=previous();assert.equal(hash(before),'1fc843e1f9b81a13491a6af6de6d94360a5256d722f0b6fe054e27cd138c771a');assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'af5cff2a275f27fd08bc76ad9db94a6f6f7703d31b0b123cffec211145d5c39c');
+ const before=previous();assert.equal(hash(before),'b36c17f6e687dfcef954c34450f1c8935028cd2615984e16747e6f91d4a6312b');assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');
  for(const period of['2026-11','2027-01'])assert.equal(canonical(f.month(data,period)),canonical(f.month(before,period)));
  for(const d of data['2026-12'].days){const old=before['2026-12'].days.find(r=>r.day===d.day);assert.deepEqual(d.confirmation,old.confirmation);if(d.day!==13)assert.deepEqual(d,old);}
 });

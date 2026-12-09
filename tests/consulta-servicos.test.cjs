@@ -51,8 +51,10 @@ test('horários ordinários incompletos permanecem a conferir',()=>{
  const input={'2026-11':{days:[{day:1,members:[member('SD TESTE',[{kind:'ord',hours:12}])]}]}};const row=lookup.month(input,'2026-11')[0];assert.equal(row.start,null);assert.equal(row.end,null);assert.equal(row.minutes,null);
 });
 
-test('cadastro público de pesquisa contém somente nome da escala e RG',()=>{
- const roster=JSON.parse(scripts.find(([,a])=>a.includes('id="service-lookup-personnel"'))[2]);assert.equal(roster.length,34);assert.equal(new Set(roster.map(p=>p.rg.replace(/\D/g,''))).size,34);
- for(const person of roster){assert(/^[\d.]+$/.test(person.rg));assert.deepEqual(Object.keys(person).sort(),['name','rg']);}
+test('cadastro público limita identificação completa aos cinco militares informados, sem CPF ou contatos',()=>{
+ const roster=JSON.parse(scripts.find(([,a])=>a.includes('id="service-lookup-personnel"'))[2]);assert.equal(roster.length,35);assert.equal(new Set(roster.map(p=>p.rg.replace(/\D/g,''))).size,35);
+ const supplied=new Set(['1903','2727','03693','4688','2603']);
+ for(const person of roster){assert(/^[\d.]+$/.test(person.rg));assert.deepEqual(Object.keys(person).sort(),supplied.has(person.rg)?['full','grade','name','rg','war']:['name','rg']);}
+ assert.equal(roster.filter(p=>p.full).length,5);
  const people=lookup.people({},[{name:'SD TESTE',rg:'99999'}],[{siteName:'SD 1ª CL TESTE',war:'TESTE',full:'MILITAR TESTE',rg:'99999',grade:'SD 1ª CL QP/COMBATENTE'}]);assert.equal(people.length,1);assert.equal(lookup.search(people,'99999')[0].name,'SD TESTE');
 });

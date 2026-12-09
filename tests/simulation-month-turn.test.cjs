@@ -82,5 +82,5 @@ test('cadastro vigente: dezembro mantém R$7727 na simulação e repassa R$285 a
   const source=read('calendar-data'),before=JSON.stringify(source),dec=simulation.plan(source,'2026-12',3842000),jan=simulation.plan(source,'2027-01');
   assert.equal(dec.summary.committedCents,772700);assert.equal(dec.outgoingCents,28500);assert.equal(dec.incomingCents,0);assert.equal(dec.addedServices,13);
   assert.equal(jan.summary.committedCents,1977700);assert.equal(jan.incomingCents,28500);assert.equal(jan.addedServices,23);assert.equal(jan.summary.quotaCents,null);assert.equal(jan.summary.remainingCents,null);
-  assert.equal(finance.month(source,'2026-12',3842000).committedCents,2809200);assert.equal(finance.month(source,'2027-01').committedCents,99500);assert.equal(JSON.stringify(source),before);
+  assert.equal(finance.month(source,'2026-12',3842000).committedCents,2857200);assert.equal(finance.month(source,'2027-01').committedCents,99500);assert.equal(JSON.stringify(source),before);
 });
