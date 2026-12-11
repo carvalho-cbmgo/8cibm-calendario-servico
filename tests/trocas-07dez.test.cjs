@@ -44,7 +44,7 @@ test('HAMILTON paga a TS CIA em 12/12 e fica dispensado em 19/12; SEI 99449008 n
 });
 
 test('reverter apenas as oito movimentações e duas coberturas recompõe integralmente o calendário anterior',()=>{
- const before=previous();assert.equal(hash(before),'f2593cf6efe0f96be0693473d550ce8adabce28cdeee39f17f495dd993abf6fd');
+ const before=previous();assert.equal(hash(before),'edd6a258ef76dc5182d70237750e832b02b41cb1fc0e0780b668fbeb4916d277');
  for(const period of Object.keys(data))assert.deepEqual(plain(finance.month(data,period)),plain(finance.month(before,period)));
  const rows=lookup.month(data,'2026-12'),oldRows=lookup.month(before,'2026-12');
  for(const name of ['1º SGT HAMILTON',...new Set(legs.flatMap(leg=>leg.slice(3,5)))]){

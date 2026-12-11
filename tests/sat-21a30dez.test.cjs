@@ -81,7 +81,7 @@ test('consulta e ranking consideram os mesmos serviços e horas mensais de cada 
 });
 
 test('somente a SAT solicitada muda: calendário anterior, configurações, cobertura, chefia, confirmações e simulação são preservados',()=>{
- const before=previous();assert.equal(hash(before),'9aaec218e2c72147e369753976393312744bc9666013e21e9cda1681df699df7');
+ const before=previous();assert.equal(hash(before),'39c556c27d01aa8730298c429c68a623f396b772ef574109359e6992c81dc08c');
  assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');
  for(const day of data['2026-12'].days){
   const old=before['2026-12'].days.find(d=>d.day===day.day),when=`2026-12-${String(day.day).padStart(2,'0')}`;

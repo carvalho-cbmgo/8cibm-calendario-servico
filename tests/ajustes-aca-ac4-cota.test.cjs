@@ -31,7 +31,7 @@ test('TAVARES é o ACA expressamente designado para as 24h de 19/11, sem atribui
   assert.equal(JSON.stringify(result.assignments), JSON.stringify([{name:'ST TAVARES', start:0, end:1440}]));
   assert.equal(day(data, 19).chief, 'ST TAVARES');
   assert.equal(simulation.coverage(day(data, 19), '2026-11-19').resources, 6);
-  assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'), '4f924718adcdb24a8b8424f47c36d24fbb35c51f3a2a90dadbb8b092bba35450');
+  assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'), 'ab42095e2b1488d0c517e8b8505ed854ba615825870c2c947565359a5b7d6625');
 });
 
 test('HELLYSSON, LUIZ e NIKHOLAS têm os períodos retificados, com identidades e exclusões preservadas', () => {

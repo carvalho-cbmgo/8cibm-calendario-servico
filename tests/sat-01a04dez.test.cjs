@@ -15,7 +15,7 @@ const expected=[
 const previous=()=>{const copy=structuredClone(data);for(const d of copy['2026-12'].days){if(d.day<=4)delete d.sat;if(d.day<=2)delete d.confirmation;}return copy;};
 
 test('OS 403/SEI 99047195 altera somente as oito referências documentais da SAT de 01 a 04/12',()=>{
- const before=structuredClone(data);let count=0;for(const d of before['2026-12'].days.filter(d=>d.day>=1&&d.day<=4))for(const m of d.sat.members)for(const e of m.events){assert.equal(e.document,'OS nº 403 (SEI 99047195)');e.document='OS a definir (não informada)';count++;}assert.equal(count,8);assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'a676b4c0a36f7cdf2174b6df6938ae0f3af6113beb00f7efb9995ebf60aad241');
+ const before=structuredClone(data);let count=0;for(const d of before['2026-12'].days.filter(d=>d.day>=1&&d.day<=4))for(const m of d.sat.members)for(const e of m.events){assert.equal(e.document,'OS nº 403 (SEI 99047195)');e.document='OS a definir (não informada)';count++;}assert.equal(count,8);assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'2a70e7f77cc99989fb96e027d8b7ff7486f33265942a299de3b21f2bca40a38e');
  for(const period of Object.keys(data)){const a=f.month(data,period),b=f.month(before,period);for(const field of ['committedCents','operationalCents','satCents','forecastCents','executedCents','remainingCents'])assert.equal(a[field],b[field]);assert.deepEqual(plain(a.records.map(r=>[r.key,r.minutes,r.costCents,r.status])),plain(b.records.map(r=>[r.key,r.minutes,r.costCents,r.status])));}
 });
 
@@ -33,7 +33,7 @@ test('oito ordinários vespertinos ficam separados do AC4: ROBERTO na Vistoria e
 
 test('confirmações de 01 e 02/12 têm escopo de calendário; os demais registros, tarifas e cotas são preservados',()=>{
  for(const d of days){if(d.day<=2)assert.deepEqual(d.confirmation,{status:'confirmed',date:'2026-11-28',source:'user',scope:'calendar',previousAlerts:[]});else if(d.day<=9)assert.deepEqual(d.confirmation,{status:'confirmed',date:'2026-12-04',source:'user',scope:'calendar',previousAlerts:[]});else if(d.day<=16)assert.deepEqual(d.confirmation,{status:'confirmed',date:'2026-12-08',source:'user',scope:'calendar',previousAlerts:[]});else assert.equal(d.confirmation,undefined);}
- const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'e35f85511ad888c86bd91e7d24aa73fec68abff512ac6693d9158093037db60c');assert.deepEqual(config.monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
+ const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'2785ffeeacb0a9e1d6a635d96525200fe235e44b8f73c3592871165dbf003faa');assert.deepEqual(config.monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
  for(const period of ['2026-11','2027-01'])assert.equal(JSON.stringify(f.month(data,period),(key,value)=>key==='ordinal'?undefined:value),JSON.stringify(f.month(before,period),(key,value)=>key==='ordinal'?undefined:value));
  for(const d of days){const b=before['2026-12'].days.find(x=>x.day===d.day),date=`2026-12-${String(d.day).padStart(2,'0')}`;assert.deepEqual(plain(chief.select(d)),plain(chief.select(b)));assert.deepEqual(plain(sim.coverage(d,date)),plain(sim.coverage(b,date)));}
 });

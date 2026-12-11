@@ -28,7 +28,7 @@ test('PDFs de 11/12 geram quatro movimentos TS CIA recíprocos de 24h, seguindo 
 });
 
 test('somente as duas TS CIA, a retirada SAT de 17/12 e a inclusão SAT de 13/12 alteram o calendário',()=>{
- assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'),'367ce3529b8d7129260a75b8dd2db79b1a18d66ec1fb5f6b741e22b06db891ef');
+ assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'),'e26bf4279cc220553341536af6c6c1efa5651b25eb9e26f3386a8a000eddf94c');
  const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);
  assert.equal(createHash('sha256').update(JSON.stringify(other)).digest('hex'),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');
  const before=previous();for(const [period,s]of Object.entries(data))for(const d of s.days)assert.deepEqual(d.confirmation,before[period].days.find(o=>o.day===d.day).confirmation);

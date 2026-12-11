@@ -11,7 +11,7 @@ test('01–16/12 ficam confirmados; confirmações anteriores são preservadas e
 });
 
 test('retirar somente as sete confirmações novas recupera integralmente o calendário anterior',()=>{
- assert.equal(hash(previous()),'1eeb08e187798e23e7f6c9e7579a537f4e4ec4ce5fa550b5c4d76867c306fa05');assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');
+ assert.equal(hash(previous()),'4aec7f2e4092eb42c5bd4db8b300ff2d7504c74071543c0396b64d6cea3fe113');assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');
 });
 
 test('confirmar calendário não altera serviços, consulta, horas, valores, chefias, cobertura nem execução',()=>{
