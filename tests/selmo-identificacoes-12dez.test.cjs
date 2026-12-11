@@ -11,30 +11,30 @@ test('SELMO tem um AC4 SAT de Análise de Projetos em 12/12, 12h/08h–20h/R$480
 });
 
 test('somente a SAT de 12/12 é acrescentada; todas as alas, trocas, jornadas operacionais e confirmações ficam intactas',()=>{
- const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'bad750ae32e0b6970e0982fb2e2e0109c27c0f928fe02003617ba37794cb2b63');
+ const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'509a3beb1ad20b56adbfc7965c914fdf3c3e89db4230c9d0e035e23d5cd13721');
  for(const [period,month]of Object.entries(data))for(const d of month.days){const old=before[period].days.find(o=>o.day===d.day),date=`${period}-${String(d.day).padStart(2,'0')}`;assert.deepEqual(d.members,old.members);assert.deepEqual(d.confirmation,old.confirmation);assert.deepEqual(plain(chief.select(d)),plain(chief.select(old)));assert.deepEqual(plain(sim.coverage(d,date)),plain(sim.coverage(old,date)));}
  assert.equal(chief.select(day(data)).assignments[0].name,'1º SGT AUGUSTO');assert.equal(sim.coverage(day(data),'2026-12-12').resources,6);assert.equal(day(data).confirmation.status,'confirmed');
 });
 
-test('dezembro aumenta somente R$480 na SAT: R$28572 comprometidos, saldo R$9848, 76 parcelas/75 serviços',()=>{
+test('dezembro aumenta somente R$480 na SAT: R$28752 comprometidos, saldo R$9668, 76 parcelas/75 serviços',()=>{
  const before=previous(),now=f.month(data,'2026-12',3842000),old=f.month(before,'2026-12',3842000);
- assert.equal(now.committedCents,2857200);assert.equal(now.satCents,669000);assert.equal(now.operationalCents,2188200);assert.equal(now.remainingCents,984800);assert.equal(now.executedCents,0);assert.equal(now.forecastCents,2857200);assert.equal(now.records.length,76);assert.equal(now.serviceRecords.length,75);assert.equal(now.invalidCount,0);assert.equal(now.duplicateCount,0);assert.equal(now.committedCents-old.committedCents,48000);assert.equal(now.satCents-old.satCents,48000);
+ assert.equal(now.committedCents,2875200);assert.equal(now.satCents,687000);assert.equal(now.operationalCents,2188200);assert.equal(now.remainingCents,966800);assert.equal(now.executedCents,0);assert.equal(now.forecastCents,2875200);assert.equal(now.records.length,76);assert.equal(now.serviceRecords.length,75);assert.equal(now.invalidCount,0);assert.equal(now.duplicateCount,0);assert.equal(now.committedCents-old.committedCents,48000);assert.equal(now.satCents-old.satCents,48000);
  for(const d of data['2026-12'].days){const date=`2026-12-${String(d.day).padStart(2,'0')}`;assert.equal(now.daily.get(date).committedCents-old.daily.get(date).committedCents,d.day===12?48000:0);assert.equal(f.asOf(now,date).committedCents-f.asOf(old,date).committedCents,d.day>=12?48000:0);}
  const canonical=r=>JSON.stringify(r,(k,v)=>k==='ordinal'?undefined:v);for(const r of old.records)assert.equal(canonical(now.records.find(n=>n.key===r.key)),canonical(r));
  for(const period of ['2026-11','2027-01'])assert.equal(canonical(f.month(data,period)),canonical(f.month(before,period)));
  assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
 });
 
-test('ranking inclui SELMO como oficial, registra 12h e o filtro de oficiais o retira sem afetar os demais',()=>{
+test('ranking inclui SELMO como oficial, registra 24h em dois AC4 e o filtro de oficiais o retira sem afetar os demais',()=>{
  const summary=f.month(data,'2026-12'),options={startDate:'2026-12-01',endDate:'2026-12-31'},rank=f.ranking(summary,'2026-12-09',true,options),person=rank.rows.find(p=>p.member===member);
- assert(person);assert.equal(person.officer,true);assert.equal(person.totalCents,48000);assert.equal(person.satCents,48000);assert.equal(person.operationalCents,0);assert.equal(person.monthlyMinutes,720);assert.equal(person.remainingMinutes,10800);assert.equal(person.records.length,1);
+ assert(person);assert.equal(person.officer,true);assert.equal(person.totalCents,96000);assert.equal(person.satCents,96000);assert.equal(person.operationalCents,0);assert.equal(person.monthlyMinutes,1440);assert.equal(person.remainingMinutes,10080);assert.equal(person.records.length,2);
  const filtered=f.ranking(summary,'2026-12-09',true,{...options,includeOfficers:false}),before=f.ranking(f.month(previous(),'2026-12'),'2026-12-09',true,{...options,includeOfficers:false});assert(!filtered.rows.some(p=>p.member===member));assert.equal(filtered.totalCents,before.totalCents);
 });
 
-test('consulta encontra RG2603 e nome completo e apresenta somente um serviço de AC4, sem ordinário inventado',()=>{
+test('consulta encontra RG2603 e nome completo e apresenta o AC4 de 12/12, sem ordinário inventado',()=>{
  const references=read('service-lookup-personnel'),directory=references.filter(p=>p.full).map(p=>({siteName:p.name,full:p.full,war:p.war,rg:p.rg,grade:p.grade})),people=lookup.people(data,references,directory);
  for(const query of ['2603','selmo','selmo pereira da silva']){const found=lookup.search(people,query);assert.equal(found.length,1);assert.equal(found[0].name,member);}
- const rows=lookup.month(data,'2026-12').filter(r=>r.member===member);assert.equal(rows.length,1);assert.equal(rows[0].type,'ac4');assert.equal(rows[0].activity,'Análise de Projetos');assert.equal(rows[0].area,'sat');assert.equal(rows[0].minutes,720);assert.equal(rows[0].commitmentCents,48000);
+ const rows=lookup.month(data,'2026-12').filter(r=>r.member===member&&r.date==='2026-12-12');assert.equal(rows.length,1);assert.equal(rows[0].type,'ac4');assert.equal(rows[0].activity,'Análise de Projetos');assert.equal(rows[0].area,'sat');assert.equal(rows[0].minutes,720);assert.equal(rows[0].commitmentCents,48000);
 });
 
 test('identificações completas fornecidas conservam graduação/quadro, nome de guerra e RG textual sem CPF/contatos',()=>{
@@ -46,5 +46,5 @@ test('identificações completas fornecidas conservam graduação/quadro, nome d
 
 test('SAT não altera nenhum reforço simulado, inclusive a virada do mês e as regras personalizadas',()=>{
  const before=previous();for(const target of [4,6,8]){const a=sim.plan(data,'2026-12',3842000,undefined,target,{6:{day:7,night:5}}),b=sim.plan(before,'2026-12',3842000,undefined,target,{6:{day:7,night:5}});assert.equal(a.addedServices,b.addedServices);assert.equal(a.summary.committedCents,b.summary.committedCents);assert.deepEqual(plain([...a.days]),plain([...b.days]));assert.equal(a.incomingCents,b.incomingCents);assert.equal(a.outgoingCents,b.outgoingCents);}
- const scenario=sim.plan(data,'2026-12',3842000);assert.equal(scenario.addedServices,13);assert.equal(scenario.summary.committedCents,772700);assert.equal(f.month(data,'2026-12',3842000).remainingCents-scenario.summary.committedCents,212100);
+ const scenario=sim.plan(data,'2026-12',3842000);assert.equal(scenario.addedServices,13);assert.equal(scenario.summary.committedCents,772700);assert.equal(f.month(data,'2026-12',3842000).remainingCents-scenario.summary.committedCents,194100);
 });

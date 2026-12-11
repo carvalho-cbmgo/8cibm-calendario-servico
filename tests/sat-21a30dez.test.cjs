@@ -57,9 +57,9 @@ test('continuação vespertina de WANDERSON não duplica AC4, horas, custo ou co
  }
 });
 
-test('dezembro passa a R$24087, SAT R$6690 e saldo R$13913, preservando cota, Operacional e execução',()=>{
+test('dezembro passa a R$28752, SAT R$6870 e saldo R$9668, preservando cota, Operacional e execução',()=>{
  const s=summary(),before=finance.month(previous(),'2026-12',3842000);
- assert.equal(s.records.length,76);assert.equal(s.committedCents,2857200);assert.equal(s.satCents,669000);assert.equal(s.remainingCents,984800);
+ assert.equal(s.records.length,76);assert.equal(s.committedCents,2875200);assert.equal(s.satCents,687000);assert.equal(s.remainingCents,966800);
  assert.equal(s.operationalCents,2188200);assert.equal(s.executedCents,0);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);
  assert.equal(s.committedCents-before.committedCents,177000);assert.equal(s.operationalCents,before.operationalCents);assert.equal(s.executedCents,before.executedCents);
  assert.deepEqual(config.monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
@@ -69,7 +69,7 @@ test('dezembro passa a R$24087, SAT R$6690 e saldo R$13913, preservando cota, Op
 
 test('consulta e ranking consideram os mesmos serviços e horas mensais de cada militar',()=>{
  const rows=lookup.month(data,'2026-12'),rank=finance.ranking(summary(),'2026-12-07',true,{startDate:'2026-12-01',endDate:'2026-12-31'});
- for(const[name,count,hours,cents,ordinary]of [['3º SGT ROBERTO',17,68,216000,20],['3º SGT BERTONCELLO',13,65,205000,0],['2º SGT WANDERSON',8,89,296500,0]]){
+ for(const[name,count,hours,cents,ordinary]of [['3º SGT ROBERTO',17,68,216000,20],['3º SGT BERTONCELLO',13,65,205000,0],['2º SGT WANDERSON',7,79,266500,0]]){
   const ac4=rows.filter(r=>r.member===name&&r.type==='ac4'),p=rank.rows.find(r=>r.member===name);assert.equal(ac4.length,count);
   assert.equal(ac4.reduce((n,r)=>n+r.minutes,0),hours*60);assert.equal(ac4.reduce((n,r)=>n+r.commitmentCents,0),cents);
   assert.equal(p.records.length,count);assert.equal(p.totalCents,cents);assert.equal(p.monthlyMinutes,hours*60);
@@ -81,7 +81,7 @@ test('consulta e ranking consideram os mesmos serviços e horas mensais de cada 
 });
 
 test('somente a SAT solicitada muda: calendário anterior, configurações, cobertura, chefia, confirmações e simulação são preservados',()=>{
- const before=previous();assert.equal(hash(before),'50c085a41ecbc38cca58d7f8ee54bc33d6749e15ed5e8f7ac2ed4b02c3524304');
+ const before=previous();assert.equal(hash(before),'9aaec218e2c72147e369753976393312744bc9666013e21e9cda1681df699df7');
  assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');
  for(const day of data['2026-12'].days){
   const old=before['2026-12'].days.find(d=>d.day===day.day),when=`2026-12-${String(day.day).padStart(2,'0')}`;

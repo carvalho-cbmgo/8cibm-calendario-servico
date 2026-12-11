@@ -52,7 +52,7 @@ const legs=[
     await card.locator('.operational-section [data-sei-day]').click();const row=page.locator('#sei-scale-table tbody tr').filter({has:page.locator('td:nth-child(3)',{hasText:'HAMILTON'})});assert.equal(await row.count(),1);assert((await row.textContent()).includes('99449008'));assert((await row.textContent()).includes(kind==='pay'?'Pagando serviço':'Dispensado do serviço'));await page.locator('#sei-close').click();
     await page.locator('#service-lookup-button').click();await page.locator('#service-lookup-query').fill('HAMILTON');const service=page.locator(`#service-lookup-results [data-lookup-date="${date(n)}"]`);assert.equal(await service.count(),kind==='pay'?1:0);await page.locator('#service-lookup-close').click();
    }
-   assert((await page.locator('#ac4-month-summary').textContent()).includes('28.572,00'));assert((await page.locator('#ac4-month-summary').textContent()).includes('9.848,00'));
+   assert((await page.locator('#ac4-month-summary').textContent()).includes('28.752,00'));assert((await page.locator('#ac4-month-summary').textContent()).includes('9.668,00'));
    await page.locator('[data-ac4-simulation]').click();await page.locator('#ac4-simulation-target').selectOption('6');await page.locator('#ac4-simulation-confirm').click();
    assert.equal(await page.locator('.day[data-day="12"] .simulation-entry').count(),0);assert.equal(await page.locator('.day[data-day="19"] .simulation-entry').count(),3);
    await page.locator('#whatsapp-vacancies-button').click();await page.locator('#vacancy-start').selectOption(date(12));await page.locator('#vacancy-end').selectOption(date(12));assert((await page.locator('#vacancy-message').inputValue()).includes('Sem vagas de AC4 na simulação.'));
