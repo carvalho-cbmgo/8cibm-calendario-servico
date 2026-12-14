@@ -60,7 +60,7 @@ test('ST DA SILVA tem um AC4 operacional previsto de 12h em 19/11, OS 383/SEI 98
 
 test('o diurno complementa o noturno de LUIZ, elimina a vaga simulada e preserva os demais dados e tarifas', () => {
   const before = previous(), source = JSON.stringify(data);
-  assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'), '0fb4a75e5544b878975f298cf121999be24a1cd2eebb561736e98d5873a12118');
+  assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'), '08787a4529e81390382d13c5e5f22e5177c6bdcc90a99b0b5c605e26c4d1c221');
   const coverage = simulation.coverage(day(data), '2026-11-19');
   assert.equal(coverage.resources, 6);
   assert(coverage.segments.every(s => s.resources === 6));

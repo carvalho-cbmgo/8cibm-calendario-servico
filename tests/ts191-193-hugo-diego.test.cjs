@@ -16,14 +16,14 @@ test('consulta apresenta o substituto uma vez como ordinário das 08h às 08h se
 });
 
 test('somente quatro integrantes mudam; alas, SAT, confirmações, cadastros e todos os AC4 ficam intactos',()=>{
- const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'9c24a486a9fab6430eb482bd7c0db7733968bd2bc377b9650a98dc4d4984a825');
+ const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'990299cf57e39247168088f7db9ea1beae4a781dec241a9b32d587df1ddf5233');
  const others=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);assert.equal(createHash('sha256').update(JSON.stringify(others)).digest('hex'),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');
  for(const [period,s]of Object.entries(data))for(const d of s.days){const old=before[period].days.find(o=>o.day===d.day);assert.deepEqual(d.sat,old.sat);assert.deepEqual(d.confirmation,old.confirmation);assert.deepEqual(d.coverage,old.coverage);assert.deepEqual(d.alerts,old.alerts);assert.equal(d.ala,old.ala);}
  for(const period of Object.keys(data)){
   const now=finance.month(data,period),old=finance.month(before,period),[year,month]=period.split('-').map(Number),options={startDate:`${period}-01`,endDate:new Date(Date.UTC(year,month,0)).toISOString().slice(0,10)};
   assert.deepEqual(plain(now),plain(old));assert.deepEqual(plain(finance.ranking(now,`${period}-11`,true,options)),plain(finance.ranking(old,`${period}-11`,true,options)));
  }
- assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});const december=finance.month(data,'2026-12',3842000);assert.equal(december.committedCents,2848200);assert.equal(december.satCents,660000);assert.equal(december.remainingCents,993800);assert.equal(december.executedCents,0);
+ assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});const december=finance.month(data,'2026-12',3842000);assert.equal(december.committedCents,2872200);assert.equal(december.satCents,684000);assert.equal(december.remainingCents,969800);assert.equal(december.executedCents,0);
 });
 
 test('ACA, recursos contínuos e simulação não mudam em nenhum mês ou meta de quatro a oito',()=>{

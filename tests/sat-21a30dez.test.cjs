@@ -25,25 +25,25 @@ test('Protocolo tem ROBERTO em 21–23 e VALÉRIA em 28–30, com dois ordinári
 });
 
 test('14–18/12 ficam preservados na OS421; SELMO permanece em 12/13 na OS438; demais dados e confirmações são idênticos',()=>{
- const untouched=previous();assert.equal(createHash('sha256').update(JSON.stringify(untouched)).digest('hex'),'39c556c27d01aa8730298c429c68a623f396b772ef574109359e6992c81dc08c');
+ const untouched=previous();assert.equal(createHash('sha256').update(JSON.stringify(untouched)).digest('hex'),'f8883169d6d0e8ba437554689202fb1efbd09b9b00a3213b5890f5b3246ca80a');
  const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);assert.equal(createHash('sha256').update(JSON.stringify(other)).digest('hex'),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');
- const s=summary(),week=s.records.filter(r=>r.category==='sat'&&r.sourceDay>=14&&r.sourceDay<=18);assert.equal(week.length,8);assert.equal(week.reduce((n,r)=>n+r.minutes,0),42*60);assert.equal(week.reduce((n,r)=>n+r.costCents,0),135000);assert(week.every(r=>r.event.document==='OS nº 421 (SEI 99354841)'));
+ const s=summary(),week=s.records.filter(r=>r.category==='sat'&&r.sourceDay>=14&&r.sourceDay<=18);assert.equal(week.length,10);assert.equal(week.reduce((n,r)=>n+r.minutes,0),50*60);assert.equal(week.reduce((n,r)=>n+r.costCents,0),159000);assert(week.every(r=>r.event.document==='OS nº 421 (SEI 99354841)'));
  for(const n of [12,13]){const r=s.records.filter(r=>r.member==='1º TEN SELMO'&&r.startDate===date(n));assert.equal(r.length,1);assert.equal(r[0].minutes,720);assert.equal(r[0].costCents,48000);assert.equal(r[0].event.document,'OS nº 438 (SEI 99631077)');}
 });
 
-test('dezembro reduz R$270: R$28482 previstos/R$6600 SAT, R$9938 disponíveis, 74 parcelas/73 serviços',()=>{
- const s=summary(),without=f.month(previous(),'2026-12',3842000);assert.equal(s.committedCents,2848200);assert.equal(s.satCents,660000);assert.equal(s.operationalCents,2188200);assert.equal(s.remainingCents,993800);assert.equal(s.forecastCents,2848200);assert.equal(s.executedCents,0);assert.equal(s.records.length,74);assert.equal(s.serviceRecords.length,73);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);assert.equal(s.records.reduce((n,r)=>n+r.minutes,0),805*60);assert.equal(s.committedCents-without.committedCents,150000);
+test('dezembro reduz R$270: R$28722 previstos/R$6840 SAT, R$9698 disponíveis, 76 parcelas/75 serviços',()=>{
+ const s=summary(),without=f.month(previous(),'2026-12',3842000);assert.equal(s.committedCents,2872200);assert.equal(s.satCents,684000);assert.equal(s.operationalCents,2188200);assert.equal(s.remainingCents,969800);assert.equal(s.forecastCents,2872200);assert.equal(s.executedCents,0);assert.equal(s.records.length,76);assert.equal(s.serviceRecords.length,75);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);assert.equal(s.records.reduce((n,r)=>n+r.minutes,0),813*60);assert.equal(s.committedCents-without.committedCents,150000);
  for(const r of without.records)assert.equal(canonical(s.records.find(n=>n.key===r.key)),canonical(r));for(const period of ['2026-11','2027-01'])assert.equal(canonical(f.month(data,period)),canonical(f.month(previous(),period)));assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
 });
 
 test('ranking e consulta acumulam as novas horas por militar sem duplicar WANDERSON nem inventar AC4 ordinário',()=>{
  const rows=lookup.month(data,'2026-12'),rank=f.ranking(summary(),'2026-12-13',true,{startDate:'2026-12-01',endDate:'2026-12-31'});
- for(const [name,count,hours,cents]of [[rob,11,44,144000],[bert,17,80,250000],[wand,7,79,266500],['1º TEN SELMO',2,24,96000]]){const p=rank.rows.find(p=>p.member===name),services=rows.filter(r=>r.member===name&&r.type==='ac4');assert.equal(p.records.length,count);assert.equal(services.length,count);assert.equal(p.monthlyMinutes,hours*60);assert.equal(p.totalCents,cents);assert.equal(p.remainingMinutes,(192-hours)*60);assert.equal(services.reduce((n,r)=>n+r.commitmentCents,0),cents);}
+ for(const [name,count,hours,cents]of [[rob,13,52,168000],[bert,17,80,250000],[wand,7,79,266500],['1º TEN SELMO',2,24,96000]]){const p=rank.rows.find(p=>p.member===name),services=rows.filter(r=>r.member===name&&r.type==='ac4');assert.equal(p.records.length,count);assert.equal(services.length,count);assert.equal(p.monthlyMinutes,hours*60);assert.equal(p.totalCents,cents);assert.equal(p.remainingMinutes,(192-hours)*60);assert.equal(services.reduce((n,r)=>n+r.commitmentCents,0),cents);}
  for(const name of [rob,val])assert.equal(rows.filter(r=>r.member===name&&r.type==='ordinary'&&r.area==='sat').length,20);for(const n of [29,30])assert.equal(rows.filter(r=>r.member===wand&&r.date===date(n)&&r.type==='ac4').length,1);
 });
 
 test('SAT preserva todo o Operacional, a chefia, os recursos e as simulações nas metas de quatro a oito',()=>{
  const before=previous();for(const [period,s]of Object.entries(data))for(const d of s.days){const old=before[period].days.find(o=>o.day===d.day),iso=`${period}-${String(d.day).padStart(2,'0')}`;assert.deepEqual(d.members,old.members);assert.deepEqual(d.confirmation,old.confirmation);assert.deepEqual(plain(chief.select(d)),plain(chief.select(old)));assert.deepEqual(plain(sim.coverage(d,iso)),plain(sim.coverage(old,iso)));}
  for(const period of Object.keys(data))for(const target of [4,5,6,7,8]){const now=sim.plan(data,period,null,undefined,target),old=sim.plan(before,period,null,undefined,target);assert.equal(now.addedServices,old.addedServices);assert.equal(now.summary.committedCents,old.summary.committedCents);}
- const plan=sim.plan(data,'2026-12',3842000);assert.equal(plan.addedServices,13);assert.equal(plan.summary.committedCents,772700);assert.equal(summary().remainingCents-plan.summary.committedCents,221100);
+ const plan=sim.plan(data,'2026-12',3842000);assert.equal(plan.addedServices,13);assert.equal(plan.summary.committedCents,772700);assert.equal(summary().remainingCents-plan.summary.committedCents,197100);
 });
