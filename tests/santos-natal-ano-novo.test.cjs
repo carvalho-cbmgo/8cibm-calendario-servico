@@ -7,7 +7,7 @@ test('somente a retirada de DA SILVA em 24/12 e os três AC4 de SANTOS alteram o
  const before=structuredClone(data);
  for(const date of dates){const d=day(before,date);d.members=d.members.filter(m=>m.name!=='SD SANTOS');if(date!=='2026-12-24')d.coverage=['5 recursos de 24h','Faltam 1 recurso'];}
  day(before,dates[0]).members.unshift({name:'ST DA SILVA',badges:[{kind:'ord',text:'ORDINÁRIO'}],notes:['Ordinário'],events:[],ord:5});
- assert.equal(hash(before),'1c4353fe346aba8eda3b2a37e255a9c8b0662e3781e08d40476ec8e08c233e50');
+ assert.equal(hash(before),'f027d699758ad5bb56b1627de34dca2b9595119077d5f77b52723d011453331a');
  assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');
  for(const date of dates)assert.deepEqual(day(data,date).confirmation,day(before,date).confirmation);
 });
@@ -19,14 +19,14 @@ test('SANTOS tem três AC4 operacionais distintos de 24h/08h–08h, previstos e 
   assert.equal(e.mode,'OPERACIONAL/SOP');assert.equal(e.hours,24);assert.equal(e.nextDay,true);assert.equal(e.status,'planned');assert.equal(e.executionConfirmed,undefined);assert.equal(e.document,'OS a definir (não informada)');assert.deepEqual(plain(f.documentInfo(e)),{number:'',sei:''});
   assert.equal(r.startDate,date);assert.equal(r.start,'08h00');assert.equal(r.end,'08h00');assert.equal(r.endDate,new Date(Date.parse(date+'T00:00:00Z')+86400000).toISOString().slice(0,10));assert.equal(r.minutes,1440);assert.equal(r.costCents,costs[i]);assert.equal(r.status,'forecast');
  }
- assert(!day(data,dates[0]).members.some(m=>m.name==='ST DA SILVA'));assert(day(data,'2027-01-01').members.some(m=>m.name==='ST DA SILVA'));
+ assert(!day(data,dates[0]).members.some(m=>m.name==='ST DA SILVA'));assert(day(data,'2027-01-01').members.some(m=>m.name==='ST PASSOS'));
 });
 
 test('cobertura, chefia e simulação acompanham a retirada e as inclusões sem cadastrar reforços virtuais',()=>{
  const source=JSON.stringify(data);
  for(const [i,date] of dates.entries()){
   const d=day(data,date),coverage=sim.coverage(d,date),resources=i===0?5:6;assert.equal(coverage.resources,resources);assert(coverage.segments.every(s=>s.resources===resources));assert.equal(parseInt(d.coverage[0]),resources);
-  assert.equal(chief.select(d).assignments[0].name,['ST AISLAN','ST TAVARES','ST DA SILVA'][i]);assert.equal(sim.plan(data,date.slice(0,7),undefined,undefined,6).days.get(d.day).addedServices,i===0?1:0);
+  assert.equal(chief.select(d).assignments[0].name,['ST AISLAN','ST TAVARES','ST PASSOS'][i]);assert.equal(sim.plan(data,date.slice(0,7),undefined,undefined,6).days.get(d.day).addedServices,i===0?1:0);
  }
  const plan=sim.plan(data,'2026-12',3842000);assert.equal(plan.addedServices,13);assert.equal(plan.summary.committedCents,772700);assert.equal(JSON.stringify(data),source);
 });

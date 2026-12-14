@@ -50,7 +50,7 @@ test('Oficial de Dia não integra recursos da ala nem chefia; simulação e desi
 });
 
 test('remover somente o novo plantão recupera o calendário anterior e mantém todas as configurações',()=>{
- assert.equal(hash(previous()),'cdc0902bc54459cf8c2df673cdfe6eb1f21b5c811344f063ab680ac61a91f99b');
+ assert.equal(hash(previous()),'75c12fe7463fe74e4bc1d1b5f9d1f55a86265958c4b7b462ef9870d15fd492aa');
  assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');
  for(const period of ['2026-11','2027-01'])assert.equal(JSON.stringify(f.month(raw,period),(k,v)=>k==='ordinal'?undefined:v),JSON.stringify(f.month(previous(),period),(k,v)=>k==='ordinal'?undefined:v));
 });

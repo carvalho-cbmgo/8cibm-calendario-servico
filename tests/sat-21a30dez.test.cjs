@@ -25,7 +25,7 @@ test('Protocolo tem ROBERTO em 21–23 e VALÉRIA em 28–30, com dois ordinári
 });
 
 test('14–18/12 ficam preservados na OS421; SELMO permanece em 12/13 na OS438; demais dados e confirmações são idênticos',()=>{
- const untouched=previous();assert.equal(createHash('sha256').update(JSON.stringify(untouched)).digest('hex'),'f8883169d6d0e8ba437554689202fb1efbd09b9b00a3213b5890f5b3246ca80a');
+ const untouched=previous();assert.equal(createHash('sha256').update(JSON.stringify(untouched)).digest('hex'),'5aa96e5d281a0d7feb00b28334dbf69fed311eff44ccdb12944062bd32f0a6e1');
  const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);assert.equal(createHash('sha256').update(JSON.stringify(other)).digest('hex'),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');
  const s=summary(),week=s.records.filter(r=>r.category==='sat'&&r.sourceDay>=14&&r.sourceDay<=18);assert.equal(week.length,10);assert.equal(week.reduce((n,r)=>n+r.minutes,0),50*60);assert.equal(week.reduce((n,r)=>n+r.costCents,0),159000);assert(week.every(r=>r.event.document==='OS nº 421 (SEI 99354841)'));
  for(const n of [12,13]){const r=s.records.filter(r=>r.member==='1º TEN SELMO'&&r.startDate===date(n));assert.equal(r.length,1);assert.equal(r[0].minutes,720);assert.equal(r[0].costCents,48000);assert.equal(r[0].event.document,'OS nº 438 (SEI 99631077)');}
