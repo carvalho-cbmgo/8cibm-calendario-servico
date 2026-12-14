@@ -28,7 +28,7 @@ test('PDFs de 11/12 geram quatro movimentos TS CIA recíprocos de 24h, seguindo 
 });
 
 test('somente as duas TS CIA, a retirada SAT de 17/12 e a inclusão SAT de 13/12 alteram o calendário',()=>{
- assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'),'e26bf4279cc220553341536af6c6c1efa5651b25eb9e26f3386a8a000eddf94c');
+ assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'),'b4deed27ae84448269d244bf710e74bfb59e27f1338bc2120c28bfff79133647');
  const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);
  assert.equal(createHash('sha256').update(JSON.stringify(other)).digest('hex'),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');
  const before=previous();for(const [period,s]of Object.entries(data))for(const d of s.days)assert.deepEqual(d.confirmation,before[period].days.find(o=>o.day===d.day).confirmation);
@@ -43,8 +43,8 @@ test('SELMO conserva 12/12 e recebe um AC4 SAT em 13/12, 12h/08h–20h/OS438/SEI
  const rows=lookup.month(data,'2026-12').filter(r=>r.member===selmo);assert.equal(rows.length,2);assert(rows.every(r=>r.type==='ac4'&&r.minutes===720&&r.costCents===48000));
 });
 
-test('dezembro tem variação líquida de R$180: R$28752 previstos/R$6870 SAT e R$9668 disponíveis',()=>{
- const before=previous(),now=f.month(data,'2026-12',3842000),old=f.month(before,'2026-12',3842000);assert.equal(now.committedCents,2875200);assert.equal(now.forecastCents,2875200);assert.equal(now.executedCents,0);assert.equal(now.satCents,687000);assert.equal(now.operationalCents,2188200);assert.equal(now.remainingCents,966800);assert.equal(now.committedCents-old.committedCents,18000);assert.equal(now.records.length,76);assert.equal(now.serviceRecords.length,75);assert.equal(now.invalidCount,0);assert.equal(now.duplicateCount,0);
+test('dezembro tem variação líquida de R$180: R$28482 previstos/R$6870 SAT e R$9938 disponíveis',()=>{
+ const before=previous(),now=f.month(data,'2026-12',3842000),old=f.month(before,'2026-12',3842000);assert.equal(now.committedCents,2848200);assert.equal(now.forecastCents,2848200);assert.equal(now.executedCents,0);assert.equal(now.satCents,660000);assert.equal(now.operationalCents,2188200);assert.equal(now.remainingCents,993800);assert.equal(now.committedCents-old.committedCents,18000);assert.equal(now.records.length,74);assert.equal(now.serviceRecords.length,73);assert.equal(now.invalidCount,0);assert.equal(now.duplicateCount,0);
  for(const d of data['2026-12'].days)assert.equal(now.daily.get(date(d.day).replace(/-(\d)$/,'-0$1')).committedCents-old.daily.get(date(d.day).replace(/-(\d)$/,'-0$1')).committedCents,d.day===13?48000:d.day===17?-30000:0);
  const canonical=v=>JSON.stringify(v,(k,x)=>k==='ordinal'?undefined:x);for(const r of old.records.filter(r=>r.event.serviceId!==removedSat.events[0].serviceId))assert.equal(canonical(now.records.find(n=>n.key===r.key)),canonical(r));
  for(const period of ['2026-11','2027-01'])assert.equal(canonical(f.month(data,period)),canonical(f.month(before,period)));assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
@@ -60,5 +60,5 @@ test('cobertura se conserva, HELLYSSON assume ACA em 17/12 e simulação mantém
  const before=previous();for(const [period,s]of Object.entries(data))for(const d of s.days){const old=before[period].days.find(o=>o.day===d.day),iso=`${period}-${String(d.day).padStart(2,'0')}`;assert.equal(sim.coverage(d,iso).resources,sim.coverage(old,iso).resources);if(iso!=='2026-12-17')assert.deepEqual(plain(chief.select(d)),plain(chief.select(old)));}
  for(const [n,resources,aca]of [[13,6,'ST DA SILVA'],[17,5,'1º SGT HELLYSSON'],[18,6,'ST PASSOS'],[19,3,'ST PASSOS']]){assert.equal(sim.coverage(day(data,n),date(n)).resources,resources);assert.deepEqual(plain(chief.select(day(data,n)).assignments),[{name:aca,start:0,end:1440}]);assert.equal(chief.select(day(data,n)).warnings.length,0);}
  for(const period of Object.keys(data))for(const target of [4,5,6,7,8]){const now=sim.plan(data,period,null,f.month(data,period),target),old=sim.plan(before,period,null,f.month(before,period),target);assert.equal(now.addedServices,old.addedServices);assert.equal(now.summary.committedCents,old.summary.committedCents);}
- const p=sim.plan(data,'2026-12',3842000);assert.equal(p.addedServices,13);assert.equal(p.summary.committedCents,772700);assert.equal(f.month(data,'2026-12',3842000).remainingCents-p.summary.committedCents,194100);
+ const p=sim.plan(data,'2026-12',3842000);assert.equal(p.addedServices,13);assert.equal(p.summary.committedCents,772700);assert.equal(f.month(data,'2026-12',3842000).remainingCents-p.summary.committedCents,221100);
 });

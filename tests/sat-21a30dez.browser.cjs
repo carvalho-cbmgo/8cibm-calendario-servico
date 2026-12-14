@@ -1,103 +1,32 @@
-const assert=require('node:assert/strict');
-const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
-const {chromium}=require('playwright');
-const root=path.join(__dirname,'..'),days=[21,22,23,28,29,30];
-const entries=day=>[['ROBERTO',4,120],...(day<=23?[['BERTONCELLO',5,150]]:[]),...(day>=29?[['WANDERSON',10,300]]:[])];
-
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{chromium}=require('playwright'),root=path.join(__dirname,'..');
+const days=[21,22,23,28,29,30],expected={21:[['BERTONCELLO',4,'08h00','12h00']],22:[['BERTONCELLO',4,'08h00','12h00'],['BERTONCELLO',5,'13h00','18h00']],23:[['BERTONCELLO',5,'13h00','18h00']],28:[['BERTONCELLO',4,'08h00','12h00']],29:[['WANDERSON',10,'08h00','18h00'],['BERTONCELLO',4,'08h00','12h00']],30:[['WANDERSON',10,'08h00','18h00'],['BERTONCELLO',4,'08h00','12h00']]};
 (async()=>{
- const files={'/':'index.html','/assets/cbmgo-emblema.png':'assets/cbmgo-emblema.png','/assets/whatsapp.svg':'assets/whatsapp.svg'};
- const server=http.createServer((req,res)=>{
-  const file=files[req.url];if(!file){res.writeHead(404);res.end();return;}
-  res.setHeader('Content-Type',file.endsWith('.png')?'image/png':file.endsWith('.svg')?'image/svg+xml':'text/html; charset=utf-8');
-  res.end(fs.readFileSync(path.join(root,file)));
- });
- let browser;
+ const files={'/':'index.html','/assets/cbmgo-emblema.png':'assets/cbmgo-emblema.png','/assets/whatsapp.svg':'assets/whatsapp.svg'},server=http.createServer((req,res)=>{const file=files[req.url];if(!file){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',file.endsWith('.png')?'image/png':file.endsWith('.svg')?'image/svg+xml':'text/html; charset=utf-8');res.end(fs.readFileSync(path.join(root,file)));});let browser;
  try{
-  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-  browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE_PATH});
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE_PATH});
   for(const width of [1280,390,320]){
-   const context=await browser.newContext({viewport:{width,height:1000},timezoneId:'America/Sao_Paulo',isMobile:width<761,hasTouch:width<761});
-   const page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
-   await page.clock.setFixedTime(new Date('2026-12-07T15:00:00Z'));
-   await page.addInitScript(()=>{
-    window.ClipboardItem=class{constructor(items){this.items=items;}async getType(type){return this.items[type];}};
-    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{write:async items=>window.copiedSAT=await(await items[0].getType('text/html')).text()}});
-   });
-   await page.goto(`http://127.0.0.1:${server.address().port}/`);
-   assert.equal(await page.locator('#competencia-selecionada').textContent(),'Dezembro/2026');
-   const source=await page.evaluate(()=>JSON.stringify(window.ServiceCalendar.schedules));
-   await page.evaluate(async()=>{
-    const roster=JSON.parse(document.getElementById('ranking-personnel').textContent);
-    const people=roster.filter(p=>/ROBERTO|WANDERSON|BERTONCELLO|VALÉRIA/.test(p.name)).map(p=>{
-     const m=p.name.match(/^(\dº SGT) (.+)$/);
-     return{identificacao_site:p.name,graduacao:`${m[1]} QP/COMBATENTE`,rg:String(90000+p.ord),nome_completo:`${m[2]} MILITAR DE TESTE`,nome_guerra:m[2],ord:p.ord};
-    });
-    await window.ServiceDirectory.importFile(new File([JSON.stringify({pessoal_referencia:people})],'cadastro-ficticio.json',{type:'application/json'}));
-   });
-   const summary=await page.locator('#ac4-month-summary').textContent();assert(summary.includes('28.752,00'));assert(summary.includes('9.668,00'));
-   for(const day of days){
-    if(width<761)await page.locator('#selecionar-dia').selectOption(String(day));
-    const card=page.locator(`.day[data-day="${day}"]`),toggle=card.locator('[data-area-toggle="sat"]');
-    if(await toggle.getAttribute('aria-expanded')==='false')await toggle.click();
-    assert.equal(await card.locator('.scale-confirmed-label').count(),0);
-    for(const[name,hours,cost]of entries(day)){
-     const shift=hours===5?'vespertino':'matutino';
-     const entry=card.locator(`.sat-shift[data-shift="${shift}"] .sat-activity[data-activity="Vistoria"] .entry`).filter({has:page.locator('.name',{hasText:name})});
-     assert.equal(await entry.count(),1);assert.equal(await entry.locator('.chip.ac4').textContent(),`AC4 ${hours}h`);
-     assert((await entry.locator('.ac4-cost').textContent()).includes(`${cost},00`));assert.equal(await entry.locator('.ac4-planned').count(),1);
-     if(hours===10){
-      const continuation=card.locator('.sat-shift[data-shift="vespertino"] .sat-activity[data-activity="Vistoria"] .entry').filter({has:page.locator('.name',{hasText:name})});
-      assert.equal(await continuation.count(),1);assert((await continuation.textContent()).includes('Mesmo AC4 10h'));assert.equal(await continuation.locator('.ac4-cost').count(),0);
-     }
-    }
-    for(const[name,activity]of [['ROBERTO','Vistoria'],['VALÉRIA','Protocolo']]){
-     const entry=card.locator(`.sat-shift[data-shift="vespertino"] .sat-activity[data-activity="${activity}"] .entry`).filter({has:page.locator('.name',{hasText:name})});
-     assert.equal(await entry.count(),1);assert((await entry.locator('.chip.ord').textContent()).includes('ORDINÁRIO'));assert.equal(await entry.locator('.ac4-cost').count(),0);
-    }
-    await card.locator('.sat-section [data-sei-day]').click();assert(await page.locator('#sei-scale-section').isHidden());
-    assert.equal(await page.locator('#sei-order-table tbody tr').count(),entries(day).length);
-    for(const[name,hours]of entries(day)){
-     const cells=await page.locator('#sei-order-table tbody tr').filter({hasText:name}).locator('td').allTextContents();
-     assert.deepEqual([cells[0],cells[1],cells[2],cells[3],cells[6]],[`${day}/12/2026`,hours===5?'13h00':'08h00',`${day}/12/2026`,hours===4?'12h00':'18h00',`${hours}h`]);
-    }
-    if(day===30){
-     await page.locator('#sei-order-start').fill('2026-12-21');await page.locator('#sei-order-end').fill('2026-12-30');
-     assert.equal(await page.locator('#sei-order-table tbody tr').count(),11);
-     await page.locator('#sei-copy-order').click();await page.waitForFunction(()=>typeof window.copiedSAT==='string');
-     const copy=await page.evaluate(()=>{
-      const doc=new DOMParser().parseFromString(window.copiedSAT,'text/html');
-      return{rows:[...doc.querySelectorAll('tr')].map(r=>[...r.cells].map(c=>c.textContent)),headerCount:doc.querySelectorAll('th,thead').length,text:doc.body.textContent};
-     });
-     assert.equal(copy.rows.length,11);assert.equal(copy.headerCount,0);assert(!copy.text.includes('VALÉRIA'));
-     assert.equal(copy.rows.filter(r=>r[4].includes('WANDERSON')).length,2);
-     assert.equal(copy.rows.reduce((sum,r)=>sum+Number.parseInt(r[6]),0),59);
-    }
-    await page.locator('#sei-close').click();
+   const context=await browser.newContext({viewport:{width,height:1000},timezoneId:'America/Sao_Paulo',isMobile:width<761,hasTouch:width<761}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.clock.setFixedTime(new Date('2026-12-13T15:00:00Z'));
+   await page.addInitScript(()=>{window.ClipboardItem=class{constructor(items){this.items=items;}async getType(type){return this.items[type];}};Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async v=>window.copiedSEI=v,write:async items=>window.copiedHTML=await(await items[0].getType('text/html')).text()}});});
+   await page.goto(`http://127.0.0.1:${server.address().port}/`);const source=await page.evaluate(()=>JSON.stringify(window.ServiceCalendar.schedules));
+   await page.evaluate(async()=>{const people=JSON.parse(document.getElementById('ranking-personnel').textContent).map(p=>{const m=p.name.match(/^(CAP|ASP OF|[12]º TEN|ST|[123]º SGT|CB|SD(?: [12]ª CL)?) (.+)$/);return{identificacao_site:p.name,rg:String(90000+p.ord),graduacao:`${m[1]} ${p.officer?'QOC':'QP/COMBATENTE'}`,nome_completo:`${m[2]} CADASTRO FICTÍCIO`,nome_guerra:m[2],ord:p.ord};});await window.ServiceDirectory.importFile(new File([JSON.stringify({pessoal_referencia:people})],'fixture-sat-revisao.json'));});
+   const card=async n=>{if(width<761)await page.locator('#selecionar-dia').selectOption(String(n));const d=page.locator(`.day[data-day="${n}"]`),toggle=d.locator('[data-area-toggle="sat"]');if(await toggle.getAttribute('aria-expanded')==='false')await toggle.click();return d;};
+   const copy=async()=>{await page.evaluate(()=>window.copiedHTML=null);await page.locator('#sei-copy-order').click();await page.waitForFunction(()=>typeof window.copiedHTML==='string');return page.evaluate(()=>{const doc=new DOMParser().parseFromString(window.copiedHTML,'text/html');return{html:window.copiedHTML,headers:doc.querySelectorAll('thead,th').length,rows:doc.querySelectorAll('tbody tr').length};});};
+   for(const n of days){
+    const d=await card(n),ordinary=d.locator('.sat-activity[data-activity="Protocolo"] .entry'),war=n<=23?'ROBERTO':'VALÉRIA';assert.equal(await ordinary.count(),2);for(const entry of await ordinary.all())assert((await entry.locator('.name').textContent()).includes(war));assert.deepEqual(await ordinary.locator('.ac4-period').allTextContents(),['8h às 12h','13h às 18h']);assert.deepEqual(await ordinary.locator('.chip.ord').allTextContents(),['ORDINÁRIO - 4h','ORDINÁRIO - 5h']);assert.equal(await ordinary.locator('.chip.ac4').count(),0);
+    for(const [name,hours,start,end]of expected[n]){const entries=d.locator('.sat-activity[data-activity="Vistoria"] .entry').filter({has:page.locator('.name',{hasText:name})});const chip=entries.locator('.chip.ac4').filter({hasText:new RegExp(`^AC4 ${hours}h$`)});assert.equal(await chip.count(),1);await chip.click();assert.equal(await page.evaluate(()=>window.copiedSEI),n<=23?'99759868':'99759871');const entry=entries.filter({has:page.locator('.chip.ac4',{hasText:new RegExp(`^AC4 ${hours}h$`)})});assert.equal(await entry.locator('.ac4-period').textContent(),`${+start.slice(0,2)}h às ${+end.slice(0,2)}h`);}
+    if(n>=29){const wand=d.locator('.sat-activity[data-activity="Vistoria"] .entry').filter({has:page.locator('.name',{hasText:'WANDERSON'})});assert.equal(await wand.count(),2);assert((await wand.last().textContent()).includes('Mesmo AC4 10h'));assert.equal(await wand.locator('.ac4-cost').count(),1);}
+    await d.locator('.sat-section [data-sei-day]').click();assert(await page.locator('#sei-scale-section').isHidden());assert.equal(await page.locator('#sei-order-table tbody tr').count(),expected[n].length);
+    for(const [name,hours,start,end]of expected[n]){const row=page.locator('#sei-order-table tbody tr').filter({hasText:name}).filter({has:page.locator('td:nth-child(2)',{hasText:start})}),cells=await row.locator('td').allTextContents();assert.equal(cells[0],`${n}/12/2026`);assert.equal(cells[1],start);assert.equal(cells[3],end);assert.equal(cells[6],`${hours}h`);}
+    const copied=await copy();assert.equal(copied.rows,expected[n].length);assert.equal(copied.headers,0);assert(!copied.html.includes('VALÉRIA')&&!copied.html.includes('ROBERTO'));await page.locator('#sei-close').click();
    }
-   for(const[name,count,ordinary,cost]of [['ROBERTO',17,20,'2.160,00'],['BERTONCELLO',13,null,'2.050,00'],['WANDERSON',7,null,'2.665,00'],['VALÉRIA',0,20,'0,00']]){
-    await page.locator('#service-lookup-button').click();await page.locator('#service-lookup-query').fill(name);
-    assert.equal(await page.locator('#service-lookup-results [data-lookup-type="ac4"]').count(),count);
-    if(ordinary!==null)assert.equal(await page.locator('#service-lookup-results [data-lookup-type="ordinary"]').count(),ordinary);
-    assert((await page.locator('.service-lookup-ac4-total').textContent()).includes(cost));
-    await page.locator('#service-lookup-close').click();
-   }
-   await page.locator('[data-ac4-ranking]').click();await page.locator('#ac4-ranking-history').selectOption('0');
-   await page.locator('#ac4-ranking-start').selectOption('2026-12-01');await page.locator('#ac4-ranking-end').selectOption('2026-12-31');
-   for(const[name,minutes,cost]of [['ROBERTO',4080,'2.160,00'],['BERTONCELLO',3900,'2.050,00'],['WANDERSON',4740,'2.665,00']]){
-    const row=page.locator('.ranking-table tbody>.ranking-row').filter({has:page.locator('.ranking-person',{hasText:name})});
-    assert.equal(await row.locator('.ranking-hours').getAttribute('data-monthly-minutes'),String(minutes));assert((await row.locator('.ranking-total').textContent()).includes(cost));
-   }
-   await page.locator('#ac4-ranking-start').selectOption('2026-12-21');await page.locator('#ac4-ranking-end').selectOption('2026-12-30');
-   for(const[name,count]of [['ROBERTO',6],['BERTONCELLO',3],['WANDERSON',2]]){
-    const button=page.locator('.ranking-table tbody>.ranking-row').filter({has:page.locator('.ranking-person',{hasText:name})}).locator('.ranking-person');
-    await button.click();const cards=page.locator('.ranking-services-row:visible .service-card');assert.equal(await cards.count(),count);
-    for(const card of await cards.all())assert((await card.textContent()).includes('SAT · Vistoria'));
-    await button.click();
-   }
-   await page.locator('#ac4-ranking-close').click();
-   assert.equal(await page.evaluate(()=>JSON.stringify(window.ServiceCalendar.schedules)),source);
-   assert.deepEqual(errors,[]);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await context.close();
+   const d=await card(21);await d.locator('.sat-section [data-sei-day]').click();await page.locator('#sei-order-end').fill('2026-12-30');assert.equal(await page.locator('#sei-order-table tbody tr').count(),9);const scope=page.locator('#sei-order-scope'),all=await scope.inputValue();for(const [number,count]of [['441',4],['442',5]]){const option=scope.locator('option').filter({hasText:`OS nº ${number}`});assert.equal(await option.count(),1);await scope.selectOption(await option.getAttribute('value'));assert.equal(await page.locator('#sei-order-table tbody tr').count(),count);assert.equal((await copy()).rows,count);}await scope.selectOption(all);await page.locator('#sei-order-start').fill('2026-12-28');await page.locator('#sei-order-end').fill('2027-01-01');assert.equal(await page.locator('#sei-order-table tbody tr').count(),5);assert.equal((await copy()).rows,5);await page.locator('#sei-close').click();
+   for(const [war,dates]of [['ROBERTO',[21,22,23]],['VALÉRIA',[28,29,30]]]){await page.locator('#service-lookup-button').click();await page.locator('#service-lookup-query').fill(war);for(const n of dates){const services=page.locator(`#service-lookup-results [data-lookup-date="2026-12-${n}"]`);assert.equal(await services.count(),2);assert.deepEqual(await services.evaluateAll(rows=>rows.map(r=>r.dataset.lookupType)),['ordinary','ordinary']);assert((await services.locator('.service-lookup-function').allTextContents()).every(t=>t.includes('Protocolo')));}await page.locator('#service-lookup-close').click();}
+   await page.locator('#service-lookup-button').click();await page.locator('#service-lookup-query').fill('BERTONCELLO');const split=page.locator('#service-lookup-results [data-lookup-date="2026-12-22"]');assert.equal(await split.count(),2);assert.deepEqual(await split.locator('.service-lookup-type').allTextContents(),['AC4 4h','AC4 5h']);await page.locator('#service-lookup-close').click();
+   await page.locator('[data-ac4-ranking]').click();await page.locator('#ac4-ranking-history').selectOption('0');await page.locator('#ac4-ranking-start').selectOption('2026-12-01');await page.locator('#ac4-ranking-end').selectOption('2026-12-31');for(const [war,minutes,cents]of [['ROBERTO','2640','1.440,00'],['BERTONCELLO','4800','2.500,00'],['WANDERSON','4740','2.665,00']]){const row=page.locator('.ranking-row').filter({has:page.locator('.ranking-person',{hasText:war})});assert.equal(await row.locator('.ranking-hours').getAttribute('data-monthly-minutes'),minutes);assert((await row.locator('.ranking-total').textContent()).includes(cents));}await page.locator('#ac4-ranking-close').click();
+   for(const n of [12,13]){const selected=await card(n);assert.equal(await selected.locator('.sat-activity[data-activity="Análise de Projetos"] .entry').count(),2);await selected.locator('.sat-section [data-sei-day]').click();assert.equal(await page.locator('#sei-order-table tbody tr').count(),1);assert((await page.locator('#sei-order-table tbody').textContent()).includes('SELMO'));await page.locator('#sei-close').click();}
+   const preserved=await card(14);await preserved.locator('.sat-section [data-sei-day]').click();await page.locator('#sei-order-end').fill('2026-12-18');assert.equal(await page.locator('#sei-order-table tbody tr').count(),8);assert((await page.locator('#sei-order-scope').textContent()).includes('OS nº 421 (SEI 99354841)'));await page.locator('#sei-close').click();
+   const summary=await page.locator('#ac4-month-summary').textContent();assert(summary.includes('28.482,00')&&summary.includes('9.938,00'));await page.locator('[data-ac4-simulation]').click();await page.locator('#ac4-simulation-target').selectOption('6');await page.locator('#ac4-simulation-confirm').click();assert((await page.locator('#ac4-month-summary').textContent()).includes('36.209,00'));assert((await page.locator('#ac4-month-summary').textContent()).includes('2.211,00'));assert.equal(await page.evaluate(()=>JSON.stringify(window.ServiceCalendar.schedules)),source);assert.deepEqual(errors,[]);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await context.close();
   }
-  console.log('PASS: SAT Dec 21-23/28-30, 11 AC4/59h/R$1770, 12 ordinary shifts, single continuous AC4, pending OS, daily/period OS and copy, lookup/ranking and balances in 320/390/1280px.');
+  console.log('PASS: SAT revista em 21–23/28–30, nove AC4/50h/OS441–442, BERTONCELLO21 matutino e22 separado4h+5h, Protocolo ordinário em dois turnos, continuidade10h, OS/cópia/períodos, consulta/ranking, OS421 e SELMO12/13 preservados; 1280/390/320px.');
  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
-})().catch(error=>{console.error(error);process.exitCode=1;});
+})().catch(e=>{console.error(e);process.exitCode=1;});

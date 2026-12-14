@@ -34,8 +34,8 @@ test('cancelamento, AC4 de outra função, jornada parcial ou horários distinto
 
 test('dezembro soma R$25802, Operacional R$19592 e saldo R$12618, com cota e SAT preservadas',()=>{
  const s=f.month(data,'2026-12',quota['2026-12']),old=f.month(previous(),'2026-12',quota['2026-12']);
- assert.equal(s.records.length,76);assert.equal(s.serviceRecords.length,75);assert.equal(s.committedCents,2875200);assert.equal(s.operationalCents,2188200);assert.equal(s.satCents,687000);assert.equal(s.remainingCents,966800);
- assert.equal(s.quotaCents,3842000);assert.equal(s.executedCents,0);assert.equal(s.forecastCents,2875200);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);
+ assert.equal(s.records.length,74);assert.equal(s.serviceRecords.length,73);assert.equal(s.committedCents,2848200);assert.equal(s.operationalCents,2188200);assert.equal(s.satCents,660000);assert.equal(s.remainingCents,993800);
+ assert.equal(s.quotaCents,3842000);assert.equal(s.executedCents,0);assert.equal(s.forecastCents,2848200);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);
  assert.equal(s.committedCents-old.committedCents,99500);assert.equal(s.daily.get('2026-12-19').committedCents-old.daily.get('2026-12-19').committedCents,99500);
  assert.equal(s.daily.get('2026-12-20').committedCents,old.daily.get('2026-12-20').committedCents);
  for(const r of old.records){const now=s.records.find(n=>n.key===r.key);assert(now);assert.equal(JSON.stringify(now,(k,v)=>k==='ordinal'?undefined:v),JSON.stringify(r,(k,v)=>k==='ordinal'?undefined:v));}
@@ -50,7 +50,7 @@ test('Oficial de Dia não integra recursos da ala nem chefia; simulação e desi
 });
 
 test('remover somente o novo plantão recupera o calendário anterior e mantém todas as configurações',()=>{
- assert.equal(hash(previous()),'494eb8e255122a357dda5f1f63da9d65108590872cd1e245282d6777688b1d57');
+ assert.equal(hash(previous()),'0aa7d3e89658782d7d29cfd942e51bde0d93f4052d0695e60643f8797c364012');
  assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');
  for(const period of ['2026-11','2027-01'])assert.equal(JSON.stringify(f.month(raw,period),(k,v)=>k==='ordinal'?undefined:v),JSON.stringify(f.month(previous(),period),(k,v)=>k==='ordinal'?undefined:v));
 });
