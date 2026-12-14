@@ -11,7 +11,7 @@ test('SELMO tem um AC4 SAT de Análise de Projetos em 12/12, 12h/08h–20h/R$480
 });
 
 test('somente a SAT de 12/12 é acrescentada; todas as alas, trocas, jornadas operacionais e confirmações ficam intactas',()=>{
- const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'2982ca29d00bdd0c0fa7bf094b503a6f4b37fecbd1effef7fce5ed7677262cf3');
+ const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'8ed008411a7ca3e226f9d292d3d61ac05a39b66bf76f7bd504073ce93c9a39b4');
  for(const [period,month]of Object.entries(data))for(const d of month.days){const old=before[period].days.find(o=>o.day===d.day),date=`${period}-${String(d.day).padStart(2,'0')}`;assert.deepEqual(d.members,old.members);assert.deepEqual(d.confirmation,old.confirmation);assert.deepEqual(plain(chief.select(d)),plain(chief.select(old)));assert.deepEqual(plain(sim.coverage(d,date)),plain(sim.coverage(old,date)));}
  assert.equal(chief.select(day(data)).assignments[0].name,'1º SGT AUGUSTO');assert.equal(sim.coverage(day(data),'2026-12-12').resources,6);assert.equal(day(data).confirmation.status,'confirmed');
 });
@@ -46,5 +46,5 @@ test('identificações completas fornecidas conservam graduação/quadro, nome d
 
 test('SAT não altera nenhum reforço simulado, inclusive a virada do mês e as regras personalizadas',()=>{
  const before=previous();for(const target of [4,6,8]){const a=sim.plan(data,'2026-12',3842000,undefined,target,{6:{day:7,night:5}}),b=sim.plan(before,'2026-12',3842000,undefined,target,{6:{day:7,night:5}});assert.equal(a.addedServices,b.addedServices);assert.equal(a.summary.committedCents,b.summary.committedCents);assert.deepEqual(plain([...a.days]),plain([...b.days]));assert.equal(a.incomingCents,b.incomingCents);assert.equal(a.outgoingCents,b.outgoingCents);}
- const scenario=sim.plan(data,'2026-12',3842000);assert.equal(scenario.addedServices,13);assert.equal(scenario.summary.committedCents,772700);assert.equal(f.month(data,'2026-12',3842000).remainingCents-scenario.summary.committedCents,197100);
+ const scenario=sim.plan(data,'2026-12',3842000);assert.equal(scenario.addedServices,13);assert.equal(scenario.summary.committedCents,813800);assert.equal(f.month(data,'2026-12',3842000).remainingCents-scenario.summary.committedCents,156000);
 });

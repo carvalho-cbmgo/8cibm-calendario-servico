@@ -28,7 +28,7 @@ test('PDFs de 11/12 geram quatro movimentos TS CIA recíprocos de 24h, seguindo 
 });
 
 test('somente as duas TS CIA, a retirada SAT de 17/12 e a inclusão SAT de 13/12 alteram o calendário',()=>{
- assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'),'891adc19c3c5f00a60093f6ff95c4e480afb7ef0e5c986688dd294045a13d7e4');
+ assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'),'02861e07a4ba60bac7bc94480f4d23d08840d7fc3b2f2e4af3984553d69dc26d');
  const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);
  assert.equal(createHash('sha256').update(JSON.stringify(other)).digest('hex'),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');
  const before=previous();for(const [period,s]of Object.entries(data))for(const d of s.days)assert.deepEqual(d.confirmation,before[period].days.find(o=>o.day===d.day).confirmation);
@@ -56,9 +56,9 @@ test('consulta e ranking incluem os dois AC4 de SELMO e excluem somente o AC4 SA
  assert(!f.ranking(s,'2026-12-11',true,{...options,includeOfficers:false}).rows.some(r=>r.member===selmo));assert(!lookup.month(data,'2026-12').some(r=>r.member===wanderson&&r.date==='2026-12-17'&&r.type==='ac4'));
 });
 
-test('cobertura se conserva, HELLYSSON assume ACA em 17/12 e simulação mantém 13 reforços/R$7727',()=>{
+test('cobertura das TS CIA anteriores se conserva; chefia de17/12 atribuída expressamente a WANDERSON nas24h',()=>{
  const before=previous();for(const [period,s]of Object.entries(data))for(const d of s.days){const old=before[period].days.find(o=>o.day===d.day),iso=`${period}-${String(d.day).padStart(2,'0')}`;assert.equal(sim.coverage(d,iso).resources,sim.coverage(old,iso).resources);if(iso!=='2026-12-17')assert.deepEqual(plain(chief.select(d)),plain(chief.select(old)));}
- for(const [n,resources,aca]of [[13,6,'ST DA SILVA'],[17,5,'1º SGT HELLYSSON'],[18,6,'ST PASSOS'],[19,3,'ST PASSOS']]){assert.equal(sim.coverage(day(data,n),date(n)).resources,resources);assert.deepEqual(plain(chief.select(day(data,n)).assignments),[{name:aca,start:0,end:1440}]);assert.equal(chief.select(day(data,n)).warnings.length,0);}
+ for(const [n,resources,aca]of [[13,6,'ST DA SILVA'],[17,4,'2º SGT WANDERSON'],[18,6,'ST PASSOS'],[19,3,'ST PASSOS']]){assert.equal(sim.coverage(day(data,n),date(n)).resources,resources);assert.deepEqual(plain(chief.select(day(data,n)).assignments),[{name:aca,start:0,end:1440}]);assert.equal(chief.select(day(data,n)).warnings.length,0);}
  for(const period of Object.keys(data))for(const target of [4,5,6,7,8]){const now=sim.plan(data,period,null,f.month(data,period),target),old=sim.plan(before,period,null,f.month(before,period),target);assert.equal(now.addedServices,old.addedServices);assert.equal(now.summary.committedCents,old.summary.committedCents);}
- const p=sim.plan(data,'2026-12',3842000);assert.equal(p.addedServices,13);assert.equal(p.summary.committedCents,772700);assert.equal(f.month(data,'2026-12',3842000).remainingCents-p.summary.committedCents,197100);
+ const p=sim.plan(data,'2026-12',3842000);assert.equal(p.addedServices,13);assert.equal(p.summary.committedCents,813800);assert.equal(f.month(data,'2026-12',3842000).remainingCents-p.summary.committedCents,156000);
 });

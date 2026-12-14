@@ -110,7 +110,7 @@ const contrast = (text, background) => {
         await page.locator('#ac4-simulation-confirm').click();
         assert.equal(await page.locator('.is-scale-confirmed .simulation-entry').count(),0);
         if(target>=6)assert(await page.locator('.day[data-day="17"] .simulation-entry').count()>0);
-        if(target===6){assert((await page.locator('#ac4-month-summary').textContent()).includes('36.449,00'));assert((await page.locator('#ac4-month-summary').textContent()).includes('1.971,00'));}
+        if(target===6){assert((await page.locator('#ac4-month-summary').textContent()).includes('36.860,00'));assert((await page.locator('#ac4-month-summary').textContent()).includes('1.560,00'));}
         await page.locator('[data-ac4-simulation]').click();
         await page.locator('#ac4-simulation-disregard').click();
       }

@@ -45,12 +45,12 @@ test('Oficial de Dia não integra recursos da ala nem chefia; simulação e desi
  const baseline=previous();rotation.apply(baseline,rotationConfig,absences);
  for(const d of data['2026-12'].days){const before=day(baseline,d.day),date=`2026-12-${String(d.day).padStart(2,'0')}`;assert.deepEqual(plain(sim.coverage(d,date)),plain(sim.coverage(before,date)));assert.deepEqual(plain(chief.select(d)),plain(chief.select(before)));assert.deepEqual(d.confirmation,before.confirmation);}
  assert.equal(sim.coverage(day(data),'2026-12-19').resources,3);assert.equal(chief.select(day(data)).assignments[0].name,'ST PASSOS');
- const plan=sim.plan(data,'2026-12',3842000),before=sim.plan(baseline,'2026-12',3842000);assert.equal(plan.addedServices,13);assert.equal(plan.summary.committedCents,772700);for(const[n,d]of plan.days)assert.deepEqual(plain(d),plain(before.days.get(n)));
+ const plan=sim.plan(data,'2026-12',3842000),before=sim.plan(baseline,'2026-12',3842000);assert.equal(plan.addedServices,13);assert.equal(plan.summary.committedCents,813800);for(const[n,d]of plan.days)assert.deepEqual(plain(d),plain(before.days.get(n)));
  const once=JSON.stringify(data);rotation.apply(data,rotationConfig,absences);assert.equal(JSON.stringify(data),once);
 });
 
 test('remover somente o novo plantão recupera o calendário anterior e mantém todas as configurações',()=>{
- assert.equal(hash(previous()),'75c12fe7463fe74e4bc1d1b5f9d1f55a86265958c4b7b462ef9870d15fd492aa');
+ assert.equal(hash(previous()),'3a0263b3546ed266ba888714eeb66dc90f447c197ac02b8f43c3744b076cf825');
  assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');
  for(const period of ['2026-11','2027-01'])assert.equal(JSON.stringify(f.month(raw,period),(k,v)=>k==='ordinal'?undefined:v),JSON.stringify(f.month(previous(),period),(k,v)=>k==='ordinal'?undefined:v));
 });

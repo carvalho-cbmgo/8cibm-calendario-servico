@@ -25,7 +25,7 @@ test('Protocolo tem ROBERTO em 21–23 e VALÉRIA em 28–30, com dois ordinári
 });
 
 test('14–18/12 ficam preservados na OS421; SELMO permanece em 12/13 na OS438; demais dados e confirmações são idênticos',()=>{
- const untouched=previous();assert.equal(createHash('sha256').update(JSON.stringify(untouched)).digest('hex'),'5aa96e5d281a0d7feb00b28334dbf69fed311eff44ccdb12944062bd32f0a6e1');
+ const untouched=previous();assert.equal(createHash('sha256').update(JSON.stringify(untouched)).digest('hex'),'a11d7bde09e8ca4a066b2e6be1f98587bc4a876af19fd3eb03d8af127519d2f5');
  const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);assert.equal(createHash('sha256').update(JSON.stringify(other)).digest('hex'),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');
  const s=summary(),week=s.records.filter(r=>r.category==='sat'&&r.sourceDay>=14&&r.sourceDay<=18);assert.equal(week.length,10);assert.equal(week.reduce((n,r)=>n+r.minutes,0),50*60);assert.equal(week.reduce((n,r)=>n+r.costCents,0),159000);assert(week.every(r=>r.event.document==='OS nº 421 (SEI 99354841)'));
  for(const n of [12,13]){const r=s.records.filter(r=>r.member==='1º TEN SELMO'&&r.startDate===date(n));assert.equal(r.length,1);assert.equal(r[0].minutes,720);assert.equal(r[0].costCents,48000);assert.equal(r[0].event.document,'OS nº 438 (SEI 99631077)');}
@@ -45,5 +45,5 @@ test('ranking e consulta acumulam as novas horas por militar sem duplicar WANDER
 test('SAT preserva todo o Operacional, a chefia, os recursos e as simulações nas metas de quatro a oito',()=>{
  const before=previous();for(const [period,s]of Object.entries(data))for(const d of s.days){const old=before[period].days.find(o=>o.day===d.day),iso=`${period}-${String(d.day).padStart(2,'0')}`;assert.deepEqual(d.members,old.members);assert.deepEqual(d.confirmation,old.confirmation);assert.deepEqual(plain(chief.select(d)),plain(chief.select(old)));assert.deepEqual(plain(sim.coverage(d,iso)),plain(sim.coverage(old,iso)));}
  for(const period of Object.keys(data))for(const target of [4,5,6,7,8]){const now=sim.plan(data,period,null,undefined,target),old=sim.plan(before,period,null,undefined,target);assert.equal(now.addedServices,old.addedServices);assert.equal(now.summary.committedCents,old.summary.committedCents);}
- const plan=sim.plan(data,'2026-12',3842000);assert.equal(plan.addedServices,13);assert.equal(plan.summary.committedCents,772700);assert.equal(summary().remainingCents-plan.summary.committedCents,197100);
+ const plan=sim.plan(data,'2026-12',3842000);assert.equal(plan.addedServices,13);assert.equal(plan.summary.committedCents,813800);assert.equal(summary().remainingCents-plan.summary.committedCents,156000);
 });

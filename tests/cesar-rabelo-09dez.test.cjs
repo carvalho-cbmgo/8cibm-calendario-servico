@@ -58,14 +58,14 @@ test('plantão de 09/12 mantém TAVARES como ACA, com oito recursos diurnos e se
  assert.deepEqual(d.coverage,['6 recursos de 24h','Meta de 6 recursos']);assert.deepEqual(plain(chief.select(d)),plain(chief.select(day(previous()))));
  assert.equal(chief.select(d).assignments[0].name,'ST TAVARES');assert.deepEqual(d.confirmation,day(previous()).confirmation);
  const plan=simulation.plan(data,'2026-12',3842000),oldPlan=simulation.plan(previous(),'2026-12',3800000);
- assert.equal(plan.addedServices,13);assert.equal(plan.summary.committedCents,772700);assert.equal(plan.days.get(9).addedServices,0);
+ assert.equal(plan.addedServices,13);assert.equal(plan.summary.committedCents,813800);assert.equal(plan.days.get(9).addedServices,0);
  for(const[number,p]of plan.days)if(number!==9)assert.deepEqual(plain(p),plain(oldPlan.days.get(number)));
  // A ausência de reforço em 09/12 decorre também da cobertura, sem depender da confirmação existente.
  const unconfirmed=structuredClone(data);delete day(unconfirmed).confirmation;assert.equal(simulation.plan(unconfirmed,'2026-12',3842000).days.get(9).addedServices,0);
 });
 
 test('somente os dois novos AC4, cobertura derivada e cota solicitada alteram a base anterior',()=>{
- const before=previous();assert.equal(hash(before),'0e6a5fbc1859891f9514c81e2f3a4bf2c165f0f4224361cded7ea88814ea51b1');
+ const before=previous();assert.equal(hash(before),'c522d7878c1940cc63c7cdfe53341b554652ba54cf98af7cb3a41191ad222b7e');
  const oldConfig=structuredClone(config);oldConfig.monthlyQuotaCents['2026-12']=3800000;
  assert.equal(hash(oldConfig),'00b3de82100401b2c96161f921897517c0bc3b552ac0fc4552ad3218df22ce7a');
  const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[1].includes('id="ac4-financial-config"')?oldConfig:JSON.parse(s[2])]);
