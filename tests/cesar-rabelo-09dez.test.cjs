@@ -58,18 +58,18 @@ test('plantão de 09/12 mantém TAVARES como ACA, com oito recursos diurnos e se
  assert.deepEqual(d.coverage,['6 recursos de 24h','Meta de 6 recursos']);assert.deepEqual(plain(chief.select(d)),plain(chief.select(day(previous()))));
  assert.equal(chief.select(d).assignments[0].name,'ST TAVARES');assert.deepEqual(d.confirmation,day(previous()).confirmation);
  const plan=simulation.plan(data,'2026-12',3842000),oldPlan=simulation.plan(previous(),'2026-12',3800000);
- assert.equal(plan.addedServices,6);assert.equal(plan.summary.committedCents,269700);assert.equal(plan.days.get(9).addedServices,0);
+ assert.equal(plan.addedServices,8);assert.equal(plan.summary.committedCents,443300);assert.equal(plan.days.get(9).addedServices,0);
  for(const[number,p]of plan.days)if(number!==9)assert.deepEqual(plain(p),plain(oldPlan.days.get(number)));
  // A ausência de reforço em 09/12 decorre também da cobertura, sem depender da confirmação existente.
  const unconfirmed=structuredClone(data);delete day(unconfirmed).confirmation;assert.equal(simulation.plan(unconfirmed,'2026-12',3842000).days.get(9).addedServices,0);
 });
 
 test('somente os dois novos AC4, cobertura derivada e cota solicitada alteram a base anterior',()=>{
- const before=previous();assert.equal(hash(before),'cc7c1b253827e7ef261406c95d92425279805e16eb54f8510a86bef54bf445e2');
+ const before=previous();assert.equal(hash(before),'a0c9d96c1e7618dd446bca36873231399bb1845b8be0525f1768c8725e6bfe51');
  const oldConfig=structuredClone(config);oldConfig.monthlyQuotaCents['2026-12']=3800000;
  assert.equal(hash(oldConfig),'00b3de82100401b2c96161f921897517c0bc3b552ac0fc4552ad3218df22ce7a');
  const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[1].includes('id="ac4-financial-config"')?oldConfig:JSON.parse(s[2])]);
- assert.equal(hash(other),'f06d3915625a6df3a593fda1a551fcae29772743bb679cd0bf5d0aa656ac4a39');
+ assert.equal(hash(other),'0bf5e7ab44ca8c1fdf07b274fa396635baa4eb3315de82c9c4c1454911085268');
  for(const period of ['2026-11','2027-01'])assert.equal(JSON.stringify(f.month(data,period),(k,v)=>k==='ordinal'?undefined:v),JSON.stringify(f.month(before,period),(k,v)=>k==='ordinal'?undefined:v));
  for(const d of data['2026-12'].days){const old=before['2026-12'].days.find(p=>p.day===d.day);assert.deepEqual(d.confirmation,old.confirmation);if(d.day!==9)assert.deepEqual(d,old);}
 });

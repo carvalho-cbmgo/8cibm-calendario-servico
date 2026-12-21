@@ -44,7 +44,7 @@ test('HAMILTON paga a TS CIA em 12/12 e fica dispensado em 19/12; SEI 99449008 n
 });
 
 test('reverter apenas as oito movimentações e duas coberturas recompõe integralmente o calendário anterior',()=>{
- const before=previous();assert.equal(hash(before),'4cc8c148a837f8f3b95cfc5b60defc78cbdb379ef51f3f6941fcddaa5945072d');
+ const before=previous();assert.equal(hash(before),'8a96a876919feb16f73c16ccb7992cac76d0850775d4c5815fa7b24357cb67be');
  for(const period of Object.keys(data))assert.deepEqual(plain(finance.month(data,period)),plain(finance.month(before,period)));
  const rows=lookup.month(data,'2026-12'),oldRows=lookup.month(before,'2026-12');
  for(const name of ['1º SGT HAMILTON',...new Set(legs.flatMap(leg=>leg.slice(3,5)))]){
@@ -60,6 +60,6 @@ test('cobertura passa a seis recursos em 12/12 e três em 19/12, mantendo os ACA
   const d=day(data,n);assert.equal(simulation.coverage(d,date(n)).resources,resources);assert.equal(parseInt(d.coverage[0]),resources);assert.equal(plan.days.get(n).addedServices,added);assert.equal(chief.select(d).assignments[0].name,leader);assert.deepEqual(plain(chief.select(d)),plain(chief.select(day(before,n))));
  }
  for(const n of data['2026-12'].days.map(d=>d.day).filter(n=>![12,19].includes(n)))assert.deepEqual(plain(plan.days.get(n)),plain(old.days.get(n)));
- assert.equal(plan.addedServices,6);assert.equal(plan.summary.committedCents,269700);assert.equal(plan.addedServices-old.addedServices,0);assert.equal(plan.summary.committedCents-old.summary.committedCents,0);
+ assert.equal(plan.addedServices,8);assert.equal(plan.summary.committedCents,443300);assert.equal(plan.addedServices-old.addedServices,0);assert.equal(plan.summary.committedCents-old.summary.committedCents,0);
  assert.equal(day(data,12).confirmation.status,'confirmed');assert(!day(data,19).confirmation);
 });

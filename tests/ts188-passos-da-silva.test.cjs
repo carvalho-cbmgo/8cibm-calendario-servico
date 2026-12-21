@@ -16,8 +16,8 @@ test('fevereiro conserva seus 28 dias previstos e o calendário anual mantém 14
  assert.equal(data['2027-02'].forecast,true);assert.equal(data['2027-02'].days.length,28);assert.deepEqual(data['2027-02'].days.map(d=>d.day),Array.from({length:28},(_,i)=>i+1));
  const before=projection(previous()),after=projection(data);assert.equal(Object.keys(after).length,14);assert.equal(Object.values(after).reduce((sum,m)=>sum+m.days.length,0),426);assert.equal(after['2027-12'].days.at(-1).day,31);assert(!after['2028-01']);
  for(const [date,replaced,name]of legs){const d=day(after,date),old=day(before,date);d.members[d.members.findIndex(m=>m.name===name)]=structuredClone(old.members.find(m=>m.name===replaced));}
- assert.deepEqual(plain(after),plain(before));assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'),'cd87a81b216cdf01ff9cd6bcec0e7c6eb927dbfb686627390e18516b1ca61f55');
- const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);assert.equal(createHash('sha256').update(JSON.stringify(other)).digest('hex'),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');
+ assert.deepEqual(plain(after),plain(before));assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'),'8d94651510d0d5c64bf61442edc64827e4689e292982574b5755633e746d0f24');
+ const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);assert.equal(createHash('sha256').update(JSON.stringify(other)).digest('hex'),'c88a4f708f5656bfbaac0af5021b9629e9dd82b5e48e0f0ca1a218b96f67ddeb');
 });
 
 test('consulta registra somente o substituto como ordinário 08h–08h seguintes; lotação permanente e demais serviços permanecem iguais',()=>{

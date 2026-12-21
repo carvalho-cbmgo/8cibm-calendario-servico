@@ -9,7 +9,7 @@ test('ROBERTO tem dois AC4 SAT/Protocolo de 4h/08h–12h/R$120, OS421/SEI9935484
 });
 
 test('retirar somente os dois AC4 recupera o calendário integral anterior e mantém os sete blocos de configuração',()=>{
- assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'),'6182e83a265da02adb623f284b73b66cbe03ebb929b6802558a6a16f6033f47b');const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);assert.equal(createHash('sha256').update(JSON.stringify(other)).digest('hex'),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');assert.equal(day(data,14).confirmation.status,'confirmed');assert.equal(day(data,17).confirmation,undefined);
+ assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'),'db3f33647ad5098ce5f2707db11d045fc2abdbeda40efb292ccdc93c0ee2744d');const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);assert.equal(createHash('sha256').update(JSON.stringify(other)).digest('hex'),'c88a4f708f5656bfbaac0af5021b9629e9dd82b5e48e0f0ca1a218b96f67ddeb');assert.equal(day(data,14).confirmation.status,'confirmed');assert.equal(day(data,17).confirmation,undefined);
 });
 
 test('ordinário vespertino de Vistoria fica intacto e a consulta distingue dois serviços e suas atividades',()=>{
@@ -28,5 +28,5 @@ test('Operacional, ACA, recursos, confirmações e simulações das metas quatro
  const before=previous();for(const [period,s]of Object.entries(data))for(const d of s.days){const old=before[period].days.find(o=>o.day===d.day),date=`${period}-${String(d.day).padStart(2,'0')}`;assert.deepEqual(d.members,old.members);assert.deepEqual(d.confirmation,old.confirmation);assert.deepEqual(plain(chief.select(d)),plain(chief.select(old)));assert.deepEqual(plain(sim.coverage(d,date)),plain(sim.coverage(old,date)));}
  for(const [n,resources,aca]of [[14,5,'ST OSVALDIR'],[17,5,'2º SGT WANDERSON']]){assert.equal(sim.coverage(day(data,n),`2026-12-${n}`).resources,resources);assert.equal(chief.select(day(data,n)).assignments[0].name,aca);}
  for(const p of Object.keys(data))for(const target of [4,5,6,7,8]){const now=sim.plan(data,p,null,undefined,target),old=sim.plan(before,p,null,undefined,target);assert.equal(now.addedServices,old.addedServices);assert.equal(now.summary.committedCents,old.summary.committedCents);}
- const plan=sim.plan(data,'2026-12',3842000);assert.equal(plan.addedServices,6);assert.equal(plan.summary.committedCents,269700);assert.equal(f.month(data,'2026-12',3842000).remainingCents-plan.summary.committedCents,132000);
+ const plan=sim.plan(data,'2026-12',3842000);assert.equal(plan.addedServices,8);assert.equal(plan.summary.committedCents,443300);assert.equal(f.month(data,'2026-12',3842000).remainingCents-plan.summary.committedCents,-41600);
 });

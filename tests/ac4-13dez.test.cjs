@@ -30,7 +30,7 @@ test('consulta e ranking incluem os dois serviços uma vez, mantêm os ordinári
 
 test('13/12 tem seis recursos e DA SILVA como ACA; confirmação impede vagas e a reabertura fictícia preserva o cálculo físico',()=>{
  const before=previous(),d=day(data),oldDay=day(before),plan=simulation.plan(data,'2026-12',3842000),prior=simulation.plan(before,'2026-12',3842000);assert.equal(simulation.coverage(d,'2026-12-13').resources,6);assert.equal(simulation.coverage(oldDay,'2026-12-13').resources,4);assert.deepEqual(d.coverage,['6 recursos de 24h','Meta de 6 recursos']);assert.deepEqual(plain(chief.select(d)),plain(chief.select(oldDay)));assert.equal(chief.select(d).assignments[0].name,'ST DA SILVA');assert.deepEqual(d.confirmation,oldDay.confirmation);assert.equal(d.confirmation.status,'confirmed');
- assert.equal(plan.days.get(13).addedServices,0);assert.equal(prior.days.get(13).addedServices,0);assert.equal(plan.addedServices,6);assert.equal(plan.summary.committedCents,269700);assert.equal(prior.addedServices,6);assert.equal(prior.summary.committedCents,plan.summary.committedCents);assert.equal(f.month(data,'2026-12').committedCents-f.month(before,'2026-12').committedCents,193000);
+ assert.equal(plan.days.get(13).addedServices,0);assert.equal(prior.days.get(13).addedServices,0);assert.equal(plan.addedServices,8);assert.equal(plan.summary.committedCents,443300);assert.equal(prior.addedServices,8);assert.equal(prior.summary.committedCents,plan.summary.committedCents);assert.equal(f.month(data,'2026-12').committedCents-f.month(before,'2026-12').committedCents,193000);
  for(const[n,value]of plan.days)if(n!==13)assert.deepEqual(plain(value),plain(prior.days.get(n)));
  const reopened=structuredClone(data),withoutAC4=previous();delete day(reopened).confirmation;delete day(withoutAC4).confirmation;
  for(const target of[4,5,6,7,8]){assert.equal(simulation.plan(data,'2026-12',3842000,undefined,target).days.get(13).addedServices,0);assert.equal(simulation.plan(reopened,'2026-12',3842000,undefined,target).days.get(13).addedServices,Math.max(0,target-6));}
@@ -38,7 +38,7 @@ test('13/12 tem seis recursos e DA SILVA como ACA; confirmação impede vagas e 
 });
 
 test('reverter somente os dois AC4 e a cobertura recupera todo o calendário anterior e preserva configurações e outros meses',()=>{
- const before=previous();assert.equal(hash(before),'eae2ebd88382d16a82831d677a3bff47b9f131ea363de9a9f08f661e954d0442');assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');
+ const before=previous();assert.equal(hash(before),'baeb939014dde66929d763556efb5cf1fdbe21ef150302b63946f695f469d34a');assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'c88a4f708f5656bfbaac0af5021b9629e9dd82b5e48e0f0ca1a218b96f67ddeb');
  for(const period of['2026-11','2027-01'])assert.equal(canonical(f.month(data,period)),canonical(f.month(before,period)));
  for(const d of data['2026-12'].days){const old=before['2026-12'].days.find(r=>r.day===d.day);assert.deepEqual(d.confirmation,old.confirmation);if(d.day!==13)assert.deepEqual(d,old);}
 });

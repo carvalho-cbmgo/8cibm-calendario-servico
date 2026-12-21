@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path');
 const {chromium}=require('playwright'),root=path.join(__dirname,'..');
-const cents=text=>{const match=text.match(/R\$\s*([-\d.]+,\d{2})/);assert(match,text);return Math.round(Number(match[1].replace(/\./g,'').replace(',','.'))*100);};
+const cents=text=>{const match=text.match(/([-−]?)\s*R\$\s*([-−\d.]+,\d{2})/);assert(match,text);const value=Math.round(Number(match[2].replace(/−/g,'-').replace(/\./g,'').replace(',','.'))*100);return match[1]?-Math.abs(value):value;};
 (async()=>{
   const server=http.createServer((req,res)=>{
     const file={'/':'index.html','/assets/cbmgo-emblema.png':'assets/cbmgo-emblema.png','/assets/whatsapp.svg':'assets/whatsapp.svg'}[req.url];
@@ -27,20 +27,20 @@ const cents=text=>{const match=text.match(/R\$\s*([-\d.]+,\d{2})/);assert(match,
       };
       assert.equal(await (await select(31)).locator('.month-turn').count(),0);await configure();
       const last=await select(31);assert.equal(await last.locator('.month-turn-toggle').getAttribute('aria-expanded'),'false');assert(await last.locator('.month-turn-body').isHidden());
-      const decTurn=await verifyTurn(31,'2026-12');assert.equal(await committed(),3710000);assert.equal(await amount(last.locator('.daily-finance-service .daily-finance-value')),48600);assert.equal(await amount(last.locator('.daily-balance .daily-finance-value')),132000);
+      const decTurn=await verifyTurn(31,'2026-12');assert.equal(await committed(),3883600);assert.equal(await amount(last.locator('.daily-finance-service .daily-finance-value')),48600);assert.equal(await amount(last.locator('.daily-balance .daily-finance-value')),-41600);
       assert((await page.locator('.simulation-month-turn').textContent()).includes('285,00'));await decTurn.screenshot({path:path.join(require('node:os').tmpdir(),`simulation-virada-dezembro-${width}.png`),animations:'disabled'});
       await page.locator('#mes-seguinte').click();let first=await select(1);assert.equal(await first.locator('.month-turn-toggle').getAttribute('aria-expanded'),'false');
-      const janTurn=await verifyTurn(1,'2027-01');assert.equal(await committed(),2077200);assert((await page.locator('.finance-metric-available').textContent()).includes('Não informada'));assert.equal(await amount(first.locator('.daily-finance-service .daily-finance-value')),128000);
+      const janTurn=await verifyTurn(1,'2027-01');assert.equal(await committed(),2250800);assert((await page.locator('.finance-metric-available').textContent()).includes('Não informada'));assert.equal(await amount(first.locator('.daily-finance-service .daily-finance-value')),128000);
       assert.equal(await first.locator('.operational-roster .simulation-entry').count(),0);await janTurn.screenshot({path:path.join(require('node:os').tmpdir(),`simulation-virada-janeiro-${width}.png`),animations:'disabled'});
       // A fictitious quota checks that incoming costs also affect the next month's balance.
-      await page.evaluate(()=>{window.ServiceCalendar.quotas['2027-01']=3000000;window.ServiceCalendar.refresh();});assert.equal(await amount(page.locator('.finance-metric-available .finance-metric-amount')),922800);assert.equal(await amount((await select(1)).locator('.daily-balance .daily-finance-value')),2872000);
-      await page.locator('[data-finance-details]').click();assert.equal(await amount(page.locator('.finance-weekly-table tfoot [data-category="total"]')),2077200);await page.locator('#ac4-finance-close').click();
+      await page.evaluate(()=>{window.ServiceCalendar.quotas['2027-01']=3000000;window.ServiceCalendar.refresh();});assert.equal(await amount(page.locator('.finance-metric-available .finance-metric-amount')),749200);assert.equal(await amount((await select(1)).locator('.daily-balance .daily-finance-value')),2872000);
+      await page.locator('[data-finance-details]').click();assert.equal(await amount(page.locator('.finance-weekly-table tfoot [data-category="total"]')),2250800);await page.locator('#ac4-finance-close').click();
       await page.locator('[data-ac4-ranking]').click();await page.locator('#ac4-ranking-history').selectOption('0');await page.locator('#ac4-ranking-start').selectOption('2027-01-01');await page.locator('#ac4-ranking-end').selectOption('2027-01-31');
       assert(!(await page.locator('.ranking-table').textContent()).includes('PREVISTO AC4'));assert.equal(await page.locator('.ranking-row').filter({has:page.locator('.ranking-person',{hasText:'SANTOS'})}).locator('.ranking-total').evaluate(e=>e.textContent).then(cents),99500);await page.locator('#ac4-ranking-close').click();
       first=await select(1);const operationalToggle=first.locator('[data-area-toggle="operational"]');if(await operationalToggle.getAttribute('aria-expanded')==='false')await operationalToggle.click();
       await first.locator('.operational-section [data-sei-day]').click();assert.equal(await page.locator('#sei-order-table tbody tr').count(),1);assert(!(await page.locator('#sei-scale-table').textContent()).includes('PREVISTO AC4'));await page.locator('#sei-close').click();
       await page.evaluate(()=>{delete window.ServiceCalendar.quotas['2027-01'];window.ServiceCalendar.refresh();});
-      for(let i=0;i<2;i++){await page.locator('#mes-anterior').click();await page.locator('#mes-seguinte').click();await verifyTurn(1,'2027-01');assert.equal(await committed(),2077200);}
+      for(let i=0;i<2;i++){await page.locator('#mes-anterior').click();await page.locator('#mes-seguinte').click();await verifyTurn(1,'2027-01');assert.equal(await committed(),2250800);}
       await configure(4);assert.equal(await (await select(1)).locator('.month-turn').count(),0);assert.equal(await amount((await select(1)).locator('.daily-finance-service .daily-finance-value')),99500);
       await configure(6);await verifyTurn(1,'2027-01');
       if(width===1280){

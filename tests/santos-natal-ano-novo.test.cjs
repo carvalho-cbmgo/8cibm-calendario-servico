@@ -7,8 +7,8 @@ test('somente a retirada de DA SILVA em 24/12 e os três AC4 de SANTOS alteram o
  const before=structuredClone(data);
  for(const date of dates){const d=day(before,date);d.members=d.members.filter(m=>m.name!=='SD SANTOS');if(date!=='2026-12-24')d.coverage=['5 recursos de 24h','Faltam 1 recurso'];}
  day(before,dates[0]).members.unshift({name:'ST DA SILVA',badges:[{kind:'ord',text:'ORDINÁRIO'}],notes:['Ordinário'],events:[],ord:5});
- assert.equal(hash(before),'6b87423103709a7c7163fb344d619c9a701188cf52632cd17883623fff697a85');
- assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');
+ assert.equal(hash(before),'02201b9bb3fdea89832bcc7bf7c52b80e39a5d040244b0caa5205353231d342c');
+ assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'c88a4f708f5656bfbaac0af5021b9629e9dd82b5e48e0f0ca1a218b96f67ddeb');
  for(const date of dates)assert.deepEqual(day(data,date).confirmation,day(before,date).confirmation);
 });
 
@@ -28,7 +28,7 @@ test('cobertura, chefia e simulação acompanham a retirada e as inclusões sem 
   const d=day(data,date),coverage=sim.coverage(d,date),resources=i===0?5:6;assert.equal(coverage.resources,resources);assert(coverage.segments.every(s=>s.resources===resources));assert.equal(parseInt(d.coverage[0]),resources);
   assert.equal(chief.select(d).assignments[0].name,['ST AISLAN','ST TAVARES','ST PASSOS'][i]);assert.equal(sim.plan(data,date.slice(0,7),undefined,undefined,6).days.get(d.day).addedServices,i===0?1:0);
  }
- const plan=sim.plan(data,'2026-12',3842000);assert.equal(plan.addedServices,6);assert.equal(plan.summary.committedCents,269700);assert.equal(JSON.stringify(data),source);
+ const plan=sim.plan(data,'2026-12',3842000);assert.equal(plan.addedServices,8);assert.equal(plan.summary.committedCents,443300);assert.equal(JSON.stringify(data),source);
 });
 
 test('dezembro soma R$28.572 e saldo R$9.848; janeiro soma R$995 sem presumir cota',()=>{
