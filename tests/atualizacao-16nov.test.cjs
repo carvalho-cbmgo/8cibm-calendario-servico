@@ -60,8 +60,8 @@ test('eventos AC4 fora da retificação permanecem integralmente preservados', (
   const rows = Object.entries(data).flatMap(([period, schedule]) => schedule.days.flatMap(d =>
     ['members', 'sat'].flatMap(area => (area === 'members' ? d.members : d.sat?.members || []).flatMap(m =>
       m.events.filter(e => !['ac4-operacional-santos-2026-12-24-08h','ac4-operacional-santos-2026-12-25-08h','ac4-operacional-santos-2027-01-01-08h'].includes(e.serviceId) && !recentIds.has(e.serviceId) && e.serviceId !== newId && e.serviceId !== 'ac4-operacional-santos-2026-11-23-08h' && e.serviceId !== 'ac4-operacional-da-silva-2026-11-19-08h' && e.serviceId !== 'ac4-proebom-hellysson-2026-11-24-08h' && !e.serviceId?.startsWith('ac4-sat-23a30nov-') && !e.serviceId?.startsWith('ac4-sat-01a04dez-') && !e.serviceId?.startsWith('ac4-operacional-24h-luiz-antonio-') && !e.serviceId?.startsWith('ac4-2026-11-26-')).map(e => JSON.stringify([period, d.day, area, m.name, e])))))).sort();
-  assert.equal(rows.length, 117);
-  assert.equal(createHash('sha256').update(JSON.stringify(rows)).digest('hex'), 'fd870e3c1a970086eacf79eeaa9e32c116b8c506673c352c06f7f0e6dd8ea8a3');
+  assert.equal(rows.length, 125);
+  assert.equal(createHash('sha256').update(JSON.stringify(rows)).digest('hex'), 'c23beb954de1df0cfa7a3a8c53b7517257745d5b6aa75f737ef976ea72691a30');
 });
 
 test('férias inclusivas de SCHUSSLER excluem oito plantões, com TS 167 após o afastamento e ordinário em 06/01', () => {

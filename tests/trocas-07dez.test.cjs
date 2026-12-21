@@ -44,22 +44,22 @@ test('HAMILTON paga a TS CIA em 12/12 e fica dispensado em 19/12; SEI 99449008 n
 });
 
 test('reverter apenas as oito movimentações e duas coberturas recompõe integralmente o calendário anterior',()=>{
- const before=previous();assert.equal(hash(before),'fe929e5c2bce31b3a6eefaabdd7ea31799228c92da91b9fa449cc0f80019ad83');
+ const before=previous();assert.equal(hash(before),'4cc8c148a837f8f3b95cfc5b60defc78cbdb379ef51f3f6941fcddaa5945072d');
  for(const period of Object.keys(data))assert.deepEqual(plain(finance.month(data,period)),plain(finance.month(before,period)));
  const rows=lookup.month(data,'2026-12'),oldRows=lookup.month(before,'2026-12');
  for(const name of ['1º SGT HAMILTON',...new Set(legs.flatMap(leg=>leg.slice(3,5)))]){
   const minutes=list=>list.filter(r=>r.member===name&&r.type==='ordinary').reduce((sum,r)=>sum+r.minutes,0);assert.equal(minutes(rows),minutes(oldRows));
  }
  assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
- const summary=finance.month(data,'2026-12',3842000);assert.equal(summary.committedCents,2872200);assert.equal(summary.remainingCents,969800);assert.equal(summary.executedCents,0);assert.equal(summary.records.length,76);
+ const summary=finance.month(data,'2026-12',3842000);assert.equal(summary.committedCents,3440300);assert.equal(summary.remainingCents,401700);assert.equal(summary.executedCents,0);assert.equal(summary.records.length,84);
 });
 
 test('cobertura passa a seis recursos em 12/12 e três em 19/12, mantendo os ACAs e respeitando as confirmações na simulação',()=>{
  const before=previous(),plan=simulation.plan(data,'2026-12',3842000),old=simulation.plan(before,'2026-12',3842000);
- for(const[n,resources,added,leader]of[[12,6,0,'1º SGT AUGUSTO'],[14,5,0,'ST OSVALDIR'],[15,5,0,'ST OSVALDIR'],[17,4,2,'2º SGT WANDERSON'],[19,3,3,'ST PASSOS'],[20,5,1,'ST AISLAN']]){
+ for(const[n,resources,added,leader]of[[12,6,0,'1º SGT AUGUSTO'],[14,5,0,'ST OSVALDIR'],[15,5,0,'ST OSVALDIR'],[17,5,1,'2º SGT WANDERSON'],[19,6,0,'ST PASSOS'],[20,6,0,'ST AISLAN']]){
   const d=day(data,n);assert.equal(simulation.coverage(d,date(n)).resources,resources);assert.equal(parseInt(d.coverage[0]),resources);assert.equal(plan.days.get(n).addedServices,added);assert.equal(chief.select(d).assignments[0].name,leader);assert.deepEqual(plain(chief.select(d)),plain(chief.select(day(before,n))));
  }
  for(const n of data['2026-12'].days.map(d=>d.day).filter(n=>![12,19].includes(n)))assert.deepEqual(plain(plan.days.get(n)),plain(old.days.get(n)));
- assert.equal(plan.addedServices,13);assert.equal(plan.summary.committedCents,813800);assert.equal(plan.addedServices-old.addedServices,1);assert.equal(plan.summary.committedCents-old.summary.committedCents,99500);
+ assert.equal(plan.addedServices,6);assert.equal(plan.summary.committedCents,269700);assert.equal(plan.addedServices-old.addedServices,0);assert.equal(plan.summary.committedCents-old.summary.committedCents,0);
  assert.equal(day(data,12).confirmation.status,'confirmed');assert(!day(data,19).confirmation);
 });

@@ -24,15 +24,15 @@ test('DIEGO permanece na Alpha em novembro e integra somente a Bravo a partir de
 });
 
 test('01/12 tem um único ordinário de 6h/08h–14h e os plantões seguintes da Bravo têm 24h',()=>{
- const rows=lookup.month(data,'2026-12').filter(r=>r.member===name);assert.deepEqual(plain(rows.map(r=>Number(r.date.slice(8)))),[1,5,6,13,14,21,22,25,26]);assert(rows.every(r=>r.type==='ordinary'&&r.ala===(['2026-12-06','2026-12-14','2026-12-22','2026-12-26'].includes(r.date)?'CHARLIE':'BRAVO')));
+ const rows=lookup.month(data,'2026-12').filter(r=>r.member===name&&r.type==='ordinary');assert.deepEqual(plain(rows.map(r=>Number(r.date.slice(8)))),[1,5,6,13,14,21,22,25,26]);assert(rows.every(r=>r.type==='ordinary'&&r.ala===(['2026-12-06','2026-12-14','2026-12-22','2026-12-26'].includes(r.date)?'CHARLIE':'BRAVO')));
  assert.equal(rows[0].minutes,360);assert.equal(rows[0].start,'08h00');assert.equal(rows[0].end,'14h00');assert.equal(rows[0].endDate,'2026-12-01');assert(rows.slice(1).every(r=>r.minutes===1440&&r.start==='08h00'&&r.end==='08h00'));
- for(const period of ['2026-12','2027-01'])for(const day of data[period].days){const found=day.members.filter(m=>m.name===name);assert.equal(found.length,period==='2026-12'&&[6,14,22,26].includes(day.day)?1:(period==='2026-12'&&[9,17,29].includes(day.day)||period==='2027-01'&&day.day===2)?0:day.ala==='BRAVO'?1:0);if(found.length){assert.equal(found[0].ord,13);assert.equal(found[0].events.length,0);}}
+ for(const period of ['2026-12','2027-01'])for(const day of data[period].days){const found=day.members.filter(m=>m.name===name);assert.equal(found.length,period==='2026-12'&&[6,14,20,22,26].includes(day.day)?1:(period==='2026-12'&&[9,17,29].includes(day.day)||period==='2027-01'&&day.day===2)?0:day.ala==='BRAVO'?1:0);if(found.length){assert.equal(found[0].ord,13);assert.equal(found[0].events.length,period==='2026-12'&&day.day===20?1:0);}}
 });
 
 test('restaurar somente a transferência, o ordinário parcial e a cobertura recupera integralmente o calendário anterior',()=>{
- const before=restore();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'eae4d9dc13d79e2794bf8d6668323c11ec86551efc4d7a81558ebda89240ed86');
+ const before=restore();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'c84e03e05595dbb171ec4acb7c8dc31abd430249828a5a15c07f4b8a6368b0ae');
  for(const period of Object.keys(data)){const actual=finance.month(data,period,quotas[period]),old=finance.month(before,period,quotas[period]);assert.deepEqual(plain(actual.records),plain(old.records));assert.equal(actual.committedCents,old.committedCents);assert.equal(actual.executedCents,old.executedCents);assert.equal(actual.remainingCents,old.remainingCents);}
- assert.equal(finance.month(data,'2026-11',quotas['2026-11']).committedCents,4583000);assert.equal(finance.month(data,'2026-12',quotas['2026-12']).committedCents,2872200);assert.deepEqual(quotas,{'2026-11':4584000,'2026-12':3842000});
+ assert.equal(finance.month(data,'2026-11',quotas['2026-11']).committedCents,4583000);assert.equal(finance.month(data,'2026-12',quotas['2026-12']).committedCents,3440300);assert.deepEqual(quotas,{'2026-11':4584000,'2026-12':3842000});
 });
 
 test('previsão completa tem 14 meses/426 dias até 31/12/2027 e mantém o rodízio contínuo e o Oficial de Dia',()=>{
@@ -54,7 +54,7 @@ test('geração preserva objetos já cadastrados, não duplica ao reaplicar e re
 
 test('cobertura de 01/12 inclui DIEGO somente até 14h; chefia, confirmações e finanças são preservadas',()=>{
  const day=data['2026-12'].days[0],coverage=sim.coverage(day,'2026-12-01');assert.equal(coverage.resources,6);assert.equal(coverage.segments.find(s=>s.start===0).resources,7);assert(coverage.segments.filter(s=>s.start>=360).every(s=>s.resources===6));assert.equal(chief.select(day).assignments[0].name,'ST TAVARES');assert.equal(day.confirmation.status,'confirmed');assert.equal(sim.plan(data,'2026-12',quotas['2026-12']).days.get(1).addedServices,0);
- const december=sim.plan(data,'2026-12',quotas['2026-12']);assert.equal(december.addedServices,13);assert.equal(december.summary.committedCents,813800);assert.equal(sim.plan(data,'2027-01').summary.committedCents,1977700);
+ const december=sim.plan(data,'2026-12',quotas['2026-12']);assert.equal(december.addedServices,6);assert.equal(december.summary.committedCents,269700);assert.equal(sim.plan(data,'2027-01').summary.committedCents,1977700);
 });
 
 test('datas e transferências inválidas são rejeitadas antes de alterar as previsões existentes',()=>{

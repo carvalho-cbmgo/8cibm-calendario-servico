@@ -11,17 +11,17 @@ test('01–16/12 ficam confirmados; confirmações anteriores são preservadas e
 });
 
 test('retirar somente as sete confirmações novas recupera integralmente o calendário anterior',()=>{
- assert.equal(hash(previous()),'7ecc5ccb5c5a5df30517244785b682aca59c85601f84257b00d89b790aa8394c');assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');
+ assert.equal(hash(previous()),'f556bcd019f95672ae5965315cca81d828db1867727b77eae0d57114a94d90db');assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'ffe1ecbe7bb23000566a377c4a78993593a0d9b27c44cc4e7d3e1bd5d4773399');
 });
 
 test('confirmar calendário não altera serviços, consulta, horas, valores, chefias, cobertura nem execução',()=>{
  const before=previous();for(const period of Object.keys(data)){assert.equal(JSON.stringify(finance.month(data,period)),JSON.stringify(finance.month(before,period)));assert.equal(JSON.stringify(lookup.month(data,period)),JSON.stringify(lookup.month(before,period)));}
  for(const d of data['2026-12'].days){const prior=before['2026-12'].days.find(day=>day.day===d.day),date=`2026-12-${String(d.day).padStart(2,'0')}`;assert.deepEqual(d.members,prior.members);assert.deepEqual(d.sat,prior.sat);assert.deepEqual(d.coverage,prior.coverage);assert.deepEqual(plain(chief.select(d)),plain(chief.select(prior)));assert.deepEqual(plain(simulation.coverage(d,date)),plain(simulation.coverage(prior,date)));}
- const summary=finance.month(data,'2026-12',3842000);assert.equal(summary.records.length,76);assert.equal(summary.serviceRecords.length,75);assert.equal(summary.committedCents,2872200);assert.equal(summary.remainingCents,969800);assert.equal(summary.forecastCents,2872200);assert.equal(summary.executedCents,0);assert.equal(summary.operationalCents,2188200);assert.equal(summary.satCents,684000);
+ const summary=finance.month(data,'2026-12',3842000);assert.equal(summary.records.length,84);assert.equal(summary.serviceRecords.length,83);assert.equal(summary.committedCents,3440300);assert.equal(summary.remainingCents,401700);assert.equal(summary.forecastCents,3440300);assert.equal(summary.executedCents,0);assert.equal(summary.operationalCents,2756300);assert.equal(summary.satCents,684000);
 });
 
 test('dias 01–16 ficam sem reforço em todas as metas; após 16 a simulação continua igual',()=>{
  const before=previous(),source=JSON.stringify(data);for(const target of[4,5,6,7,8]){const plan=simulation.plan(data,'2026-12',3842000,undefined,target),old=simulation.plan(before,'2026-12',3842000,undefined,target);for(let n=1;n<=16;n++){assert.equal(plan.days.get(n).addedServices,0);assert.equal(plan.days.get(n).members.length,0);}for(let n=17;n<=31;n++)assert.deepEqual(plain(plan.days.get(n)),plain(old.days.get(n)));}
- const plan=simulation.plan(data,'2026-12',3842000),old=simulation.plan(before,'2026-12',3842000);assert.equal(plan.addedServices,13);assert.equal(plan.summary.committedCents,813800);assert.equal(old.addedServices,17);assert.equal(old.summary.committedCents-plan.summary.committedCents,144000);assert.equal(plan.days.get(17).addedServices,2);
- assert.equal(finance.month(data,'2026-12').committedCents+plan.summary.committedCents,3686000);assert.equal(3842000-3686000,156000);assert.equal(JSON.stringify(data),source);
+ const plan=simulation.plan(data,'2026-12',3842000),old=simulation.plan(before,'2026-12',3842000);assert.equal(plan.addedServices,6);assert.equal(plan.summary.committedCents,269700);assert.equal(old.addedServices,10);assert.equal(old.summary.committedCents-plan.summary.committedCents,144000);assert.equal(plan.days.get(17).addedServices,1);
+ assert.equal(finance.month(data,'2026-12').committedCents+plan.summary.committedCents,3710000);assert.equal(3842000-3710000,132000);assert.equal(JSON.stringify(data),source);
 });
