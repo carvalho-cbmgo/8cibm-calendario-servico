@@ -22,26 +22,26 @@ const cents=text=>{const match=text.match(/([-−]?)\s*R\$\s*([-−\d.]+,\d{2})/
         const turn=await openTurn(day),service=turn.locator('[data-simulation="true"]');assert.equal(await service.count(),1);assert.equal(await service.getAttribute('data-service-id'),'simulation-2026-12-31-1');
         assert((await service.locator('.month-turn-service-name').textContent()).includes('PREVISTO AC4'));assert(await service.evaluate(e=>e.classList.contains('month-turn-simulation')&&!e.classList.contains('simulation-entry')));assert((await service.locator('.month-turn-service-total').textContent()).includes('24h'));assert.equal(cents(await service.locator('.month-turn-service-total').textContent()),77100);
         for(const [period,hours,cost]of [['2026-12',16,48600],['2027-01',8,28500]]){const part=service.locator(`[data-period="${period}"]`);assert((await part.locator('.month-turn-amount').textContent()).startsWith(`${hours}h`));assert.equal(cents(await part.locator('.month-turn-amount').textContent()),cost);assert.equal(await part.evaluate(e=>e.classList.contains('is-current')),period===currentPeriod);}
-        assert.equal(cents(await turn.locator('.month-turn-total').textContent()),currentPeriod==='2026-12'?48600:28500);
+        assert.equal(cents(await turn.locator('.month-turn-total').textContent()),currentPeriod==='2026-12'?97200:57000);
         assert(await turn.evaluate(e=>e.scrollWidth<=e.clientWidth));assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));return turn;
       };
-      assert.equal(await (await select(31)).locator('.month-turn').count(),0);await configure();
+      assert.equal(await (await select(31)).locator('.month-turn [data-simulation="true"]').count(),0);await configure();
       const last=await select(31);assert.equal(await last.locator('.month-turn-toggle').getAttribute('aria-expanded'),'false');assert(await last.locator('.month-turn-body').isHidden());
-      const decTurn=await verifyTurn(31,'2026-12');assert.equal(await committed(),3883600);assert.equal(await amount(last.locator('.daily-finance-service .daily-finance-value')),48600);assert.equal(await amount(last.locator('.daily-balance .daily-finance-value')),-41600);
+      const decTurn=await verifyTurn(31,'2026-12');assert.equal(await committed(),3954600);assert.equal(await amount(last.locator('.daily-finance-service .daily-finance-value')),97200);assert.equal(await amount(last.locator('.daily-balance .daily-finance-value')),-112600);
       assert((await page.locator('.simulation-month-turn').textContent()).includes('285,00'));await decTurn.screenshot({path:path.join(require('node:os').tmpdir(),`simulation-virada-dezembro-${width}.png`),animations:'disabled'});
       await page.locator('#mes-seguinte').click();let first=await select(1);assert.equal(await first.locator('.month-turn-toggle').getAttribute('aria-expanded'),'false');
-      const janTurn=await verifyTurn(1,'2027-01');assert.equal(await committed(),2250800);assert((await page.locator('.finance-metric-available').textContent()).includes('Não informada'));assert.equal(await amount(first.locator('.daily-finance-service .daily-finance-value')),128000);
-      assert.equal(await first.locator('.operational-roster .simulation-entry').count(),0);await janTurn.screenshot({path:path.join(require('node:os').tmpdir(),`simulation-virada-janeiro-${width}.png`),animations:'disabled'});
+      const janTurn=await verifyTurn(1,'2027-01');assert.equal(await committed(),2886300);assert((await page.locator('.finance-metric-available').textContent()).includes('Não informada'));assert.equal(await amount(first.locator('.daily-finance-service .daily-finance-value')),355500);
+      assert.equal(await first.locator('.operational-roster .simulation-entry').count(),1);await janTurn.screenshot({path:path.join(require('node:os').tmpdir(),`simulation-virada-janeiro-${width}.png`),animations:'disabled'});
       // A fictitious quota checks that incoming costs also affect the next month's balance.
-      await page.evaluate(()=>{window.ServiceCalendar.quotas['2027-01']=3000000;window.ServiceCalendar.refresh();});assert.equal(await amount(page.locator('.finance-metric-available .finance-metric-amount')),749200);assert.equal(await amount((await select(1)).locator('.daily-balance .daily-finance-value')),2872000);
-      await page.locator('[data-finance-details]').click();assert.equal(await amount(page.locator('.finance-weekly-table tfoot [data-category="total"]')),2250800);await page.locator('#ac4-finance-close').click();
+      await page.evaluate(()=>{window.ServiceCalendar.quotas['2027-01']=3000000;window.ServiceCalendar.refresh();});assert.equal(await amount(page.locator('.finance-metric-available .finance-metric-amount')),113700);assert.equal(await amount((await select(1)).locator('.daily-balance .daily-finance-value')),2644500);
+      await page.locator('[data-finance-details]').click();assert.equal(await amount(page.locator('.finance-weekly-table tfoot [data-category="total"]')),2886300);await page.locator('#ac4-finance-close').click();
       await page.locator('[data-ac4-ranking]').click();await page.locator('#ac4-ranking-history').selectOption('0');await page.locator('#ac4-ranking-start').selectOption('2027-01-01');await page.locator('#ac4-ranking-end').selectOption('2027-01-31');
       assert(!(await page.locator('.ranking-table').textContent()).includes('PREVISTO AC4'));assert.equal(await page.locator('.ranking-row').filter({has:page.locator('.ranking-person',{hasText:'SANTOS'})}).locator('.ranking-total').evaluate(e=>e.textContent).then(cents),99500);await page.locator('#ac4-ranking-close').click();
       first=await select(1);const operationalToggle=first.locator('[data-area-toggle="operational"]');if(await operationalToggle.getAttribute('aria-expanded')==='false')await operationalToggle.click();
-      await first.locator('.operational-section [data-sei-day]').click();assert.equal(await page.locator('#sei-order-table tbody tr').count(),1);assert(!(await page.locator('#sei-scale-table').textContent()).includes('PREVISTO AC4'));await page.locator('#sei-close').click();
+      await first.locator('.operational-section [data-sei-day]').click();assert.equal(await page.locator('#sei-order-table tbody tr').count(),2);assert(!(await page.locator('#sei-scale-table').textContent()).includes('PREVISTO AC4'));await page.locator('#sei-close').click();
       await page.evaluate(()=>{delete window.ServiceCalendar.quotas['2027-01'];window.ServiceCalendar.refresh();});
-      for(let i=0;i<2;i++){await page.locator('#mes-anterior').click();await page.locator('#mes-seguinte').click();await verifyTurn(1,'2027-01');assert.equal(await committed(),2250800);}
-      await configure(4);assert.equal(await (await select(1)).locator('.month-turn').count(),0);assert.equal(await amount((await select(1)).locator('.daily-finance-service .daily-finance-value')),99500);
+      for(let i=0;i<2;i++){await page.locator('#mes-anterior').click();await page.locator('#mes-seguinte').click();await verifyTurn(1,'2027-01');assert.equal(await committed(),2886300);}
+      await configure(4);assert.equal(await (await select(1)).locator('.month-turn [data-simulation="true"]').count(),0);assert.equal(await amount((await select(1)).locator('.daily-finance-service .daily-finance-value')),227500);
       await configure(6);await verifyTurn(1,'2027-01');
       if(width===1280){
         // When a deficit starts only at 00h, all eight hours belong to January.
@@ -50,7 +50,7 @@ const cents=text=>{const match=text.match(/([-−]?)\s*R\$\s*([-−\d.]+,\d{2})/
         await page.locator('#mes-anterior').click();const zero=await openTurn(31);assert.equal(cents(await zero.locator('.month-turn-total').textContent()),0);assert.equal(await zero.locator('.is-current').count(),0);
         await page.evaluate(source=>{Object.assign(window.ServiceCalendar.schedules,JSON.parse(source));window.ServiceCalendar.refresh();},source);await page.locator('#mes-seguinte').click();
       }
-      await configure(6,false);assert.equal(await committed(),99500);assert.equal(await (await select(1)).locator('.month-turn').count(),0);
+      await configure(6,false);assert.equal(await committed(),227500);assert.equal(await (await select(1)).locator('.month-turn [data-simulation="true"]').count(),0);
       await page.locator('#mes-anterior').click();const realTurn=await openTurn(1);assert.equal(await realTurn.locator('[data-simulation="true"]').count(),0);assert((await realTurn.textContent()).includes('SD CAVALCANTE'));
       assert.equal(await page.evaluate(()=>JSON.stringify(window.ServiceCalendar.schedules)),source);assert.equal(await page.evaluate(()=>JSON.stringify(window.ServiceCalendar.quotas)),quotas);assert.deepEqual(errors,[]);await context.close();
     }

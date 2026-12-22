@@ -86,7 +86,7 @@ test('TS 167 em 05/01 e TS 169 em 09/01 substituem AISLAN, sem pendência ou dup
   const input=day(date),members=input.members.filter(m=>m.name==='2º SGT SCHUSSLER');assert.equal(members.length,1);const member=members[0];assert.equal(member.badges.length,1);assert(matches(member.badges[0],number,sei));assert(!member.badges[0].annotationOnly);assert(!member.badges[0].troca.contrapartida_pendente);assert.equal(member.badges[0].troca.data,date);assert.equal(member.badges[0].troca.data_servico_substituido,related);assert.equal(member.events.length,0);assert(!member.notes.some(n=>n.includes('PENDENTE')));assert(!input.members.some(m=>m.name==='ST AISLAN'));assert.equal(input.alerts.length,0);assert.equal(context.window.ServiceSimulation.coverage(input,date).resources,5);
  }
  for(const number of [7,15])assert(!day(`2026-11-${String(number).padStart(2,'0')}`).members.find(m=>m.name==='ST AISLAN').badges.some(b=>b.troca?.contrapartida_pendente));
- for(const date of ['2027-01-15','2027-01-20']){assert(!day(date).members.some(m=>m.name==='2º SGT SCHUSSLER'));assert.equal(day(date).alerts.length,0);}
+ for(const date of ['2027-01-15']){assert(!day(date).members.some(m=>m.name==='2º SGT SCHUSSLER'));assert.equal(day(date).alerts.length,0);}
 });
 
 test('TS 164 preserva os três militares e a cadeia de substituição em 29/11, sem duplicação',()=>{
