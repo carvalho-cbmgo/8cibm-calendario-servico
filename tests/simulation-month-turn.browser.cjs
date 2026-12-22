@@ -12,6 +12,8 @@ const cents=text=>{const match=text.match(/([-−]?)\s*R\$\s*([-−\d.]+,\d{2})/
     for(const width of [1280,390,320]){
       const context=await browser.newContext({viewport:{width,height:1000},timezoneId:'America/Sao_Paulo',isMobile:width<761,hasTouch:width<761}),page=await context.newPage(),errors=[];
       page.on('pageerror',e=>errors.push(e.message));await page.clock.setFixedTime(new Date('2026-12-08T15:00:00Z'));await page.goto(`http://127.0.0.1:${server.address().port}/`);
+      // Reopen dates only in this disposable browser to exercise a hypothetical month-end deficit.
+      assert.equal(await page.locator('.day.is-scale-confirmed').count(),31);await page.evaluate(()=>{for(const day of window.ServiceCalendar.schedules['2026-12'].days)if(day.day>=17)delete day.confirmation;window.ServiceCalendar.refresh();});
       const source=await page.evaluate(()=>JSON.stringify(window.ServiceCalendar.schedules)),quotas=await page.evaluate(()=>JSON.stringify(window.ServiceCalendar.quotas));
       const select=async day=>{if(width<761)await page.locator('#selecionar-dia').selectOption(String(day));return page.locator(`.day[data-day="${day}"]`);};
       const configure=async(target=6,enabled=true)=>{await page.locator('[data-ac4-simulation]').click();await page.locator('#ac4-simulation-target').selectOption(String(target));await page.locator(enabled?'#ac4-simulation-confirm':'#ac4-simulation-disregard').click();};

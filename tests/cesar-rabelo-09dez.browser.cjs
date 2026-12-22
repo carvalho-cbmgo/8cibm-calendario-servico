@@ -58,7 +58,7 @@ const {chromium}=require('playwright'),root=path.join(__dirname,'..');
     await row.locator('.ranking-person').click();const cards=page.locator('.ranking-services-row:visible .service-card');assert.equal(await cards.count(),2);assert((await cards.allTextContents()).every(t=>t.includes('OPERACIONAL')));await row.locator('.ranking-person').click();
    }
    await page.locator('#ac4-ranking-close').click();await page.locator('[data-ac4-simulation]').click();await page.locator('#ac4-simulation-target').selectOption('6');await page.locator('#ac4-simulation-confirm').click();
-   assert.equal(await day.locator('.simulation-entry').count(),0);for(const amount of ['39.546,00','1.126,00'])assert((await page.locator('#ac4-month-summary').textContent()).includes(amount));
+   assert.equal(await day.locator('.simulation-entry').count(),0);for(const amount of ['37.620,00','800,00'])assert((await page.locator('#ac4-month-summary').textContent()).includes(amount));
    await page.locator('[data-ac4-simulation]').click();await page.locator('#ac4-simulation-disregard').click();for(const amount of ['37.620,00','800,00'])assert((await page.locator('#ac4-month-summary').textContent()).includes(amount));
    assert.equal(await page.evaluate(()=>JSON.stringify(window.ServiceCalendar.schedules)),source);assert.equal(await page.evaluate(()=>JSON.stringify(window.ServiceCalendar.quotas)),quota);assert.deepEqual(errors,[]);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await context.close();
   }

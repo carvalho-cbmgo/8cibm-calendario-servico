@@ -26,8 +26,8 @@ test('escalas de 1 a 30/11 estão confirmadas, com cinco novas confirmações em
       assert.deepEqual(day.confirmation, { status: 'confirmed', date: '2026-11-19', source: 'user', scope: 'calendar', previousAlerts: [] });
     }
   }
-  for(const day of data['2026-12'].days){if(day.day<=2)assert.deepEqual(day.confirmation,{status:'confirmed',date:'2026-11-28',source:'user',scope:'calendar',previousAlerts:[]});else if(day.day<=9)assert.deepEqual(day.confirmation,{status:'confirmed',date:'2026-12-04',source:'user',scope:'calendar',previousAlerts:[]});else if(day.day<=16)assert.deepEqual(day.confirmation,{status:'confirmed',date:'2026-12-08',source:'user',scope:'calendar',previousAlerts:[]});else assert.equal(day.confirmation,undefined);}
-  assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'), '9dfde313f5fee56e989935f099b9c8b7c0fb988d13d8f336398f6508be933962');
+  for(const day of data['2026-12'].days){if(day.day<=2)assert.deepEqual(day.confirmation,{status:'confirmed',date:'2026-11-28',source:'user',scope:'calendar',previousAlerts:[]});else if(day.day<=9)assert.deepEqual(day.confirmation,{status:'confirmed',date:'2026-12-04',source:'user',scope:'calendar',previousAlerts:[]});else if(day.day<=16)assert.deepEqual(day.confirmation,{status:'confirmed',date:'2026-12-08',source:'user',scope:'calendar',previousAlerts:[]});else assert.deepEqual(day.confirmation,{status:'confirmed',date:'2026-12-22',source:'user',scope:'calendar',previousAlerts:[]});}
+  assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'), '452a4ead5a13d42085c3e49b547eb19271aeadd554a8532cabc92e96602f75a7');
 });
 
 test('confirmar a escala preserva integralmente AC4, execuções, tarifas, cobertura e chefia', () => {

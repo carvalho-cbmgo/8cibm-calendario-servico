@@ -7,7 +7,7 @@ test('somente a retirada de DA SILVA em 24/12 e os três AC4 de SANTOS alteram o
  const before=structuredClone(data);
  for(const date of dates){const d=day(before,date);d.members=d.members.filter(m=>m.name!=='SD SANTOS');if(date!=='2026-12-24')d.coverage=['5 recursos de 24h','Faltam 1 recurso'];}
  day(before,dates[0]).members.unshift({name:'ST DA SILVA',badges:[{kind:'ord',text:'ORDINÁRIO'}],notes:['Ordinário'],events:[],ord:5});
- assert.equal(hash(before),'8e6091f8b92fa9f523466aca9351ecfa19f58e9237fe9e631639e37b4d66a361');
+ assert.equal(hash(before),'4497f11cde8c28e1691924a08960e70c576b3081553f52135d8552cce9e6b2c1');
  assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'24da2c14b4c929cb2aa06a1fd5e89130a9aa1220e1e02788ac815c240c319ea8');
  for(const date of dates)assert.deepEqual(day(data,date).confirmation,day(before,date).confirmation);
 });
@@ -28,7 +28,7 @@ test('cobertura, chefia e simulação acompanham a retirada e as inclusões sem 
   const d=day(data,date),coverage=sim.coverage(d,date),resources=i===2?5:6;assert.equal(coverage.resources,resources);assert(coverage.segments.every(s=>s.resources===resources));assert.equal(parseInt(d.coverage[0]),resources);
   assert.equal(chief.select(d).assignments[0].name,['ST AISLAN','ST TAVARES','ST PASSOS'][i]);assert.equal(sim.plan(data,date.slice(0,7),undefined,undefined,6).days.get(d.day).addedServices,i===2?1:0);
  }
- const plan=sim.plan(data,'2026-12',3842000);assert.equal(plan.addedServices,5);assert.equal(plan.summary.committedCents,192600);assert.equal(JSON.stringify(data),source);
+ const plan=sim.plan(data,'2026-12',3842000);assert.equal(plan.addedServices,0);assert.equal(plan.summary.committedCents,0);assert.equal(JSON.stringify(data),source);
 });
 
 test('dezembro soma R$28.572 e saldo R$9.848; janeiro soma R$995 sem presumir cota',()=>{

@@ -16,7 +16,7 @@ test('consulta apresenta o substituto uma vez como ordinário das 08h às 08h se
 });
 
 test('somente quatro integrantes mudam; alas, SAT, confirmações, cadastros e todos os AC4 ficam intactos',()=>{
- const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'2cc25108495d95bb5a6077443e1f2f2dd0908cfb6f251114173895ac50e9d9ea');
+ const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'dbc7ee2955a3752b85648c32178b5be44c614caebf22237307864f6d7a4f83bd');
  const others=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);assert.equal(createHash('sha256').update(JSON.stringify(others)).digest('hex'),'24da2c14b4c929cb2aa06a1fd5e89130a9aa1220e1e02788ac815c240c319ea8');
  for(const [period,s]of Object.entries(data))for(const d of s.days){const old=before[period].days.find(o=>o.day===d.day);assert.deepEqual(d.sat,old.sat);assert.deepEqual(d.confirmation,old.confirmation);assert.deepEqual(d.coverage,old.coverage);assert.deepEqual(d.alerts,old.alerts);assert.equal(d.ala,old.ala);}
  for(const period of Object.keys(data)){
@@ -30,5 +30,5 @@ test('ACA, recursos contínuos e simulação não mudam em nenhum mês ou meta d
  const before=previous();for(const [period,s]of Object.entries(data))for(const d of s.days){const date=`${period}-${String(d.day).padStart(2,'0')}`,old=day(before,date);assert.deepEqual(plain(chief.select(d)),plain(chief.select(old)));assert.deepEqual(plain(simulation.coverage(d,date)),plain(simulation.coverage(old,date)));}
  for(const [date,resources,aca]of [['2026-12-22',6,'1º SGT NIKHOLAS'],['2026-12-26',6,'1º SGT HAMILTON'],['2026-12-29',5,'ST TAVARES'],['2027-01-02',5,'ST TAVARES']]){assert.equal(simulation.coverage(day(data,date),date).resources,resources);if(aca)assert.deepEqual(plain(chief.select(day(data,date)).assignments),[{name:aca,start:0,end:1440}]);else assert.equal(chief.select(day(data,date)).status,'pending');}
  for(const period of Object.keys(data))for(const target of [4,5,6,7,8]){const now=simulation.plan(data,period,null,undefined,target),old=simulation.plan(before,period,null,undefined,target);assert.deepEqual(plain([...now.days]),plain([...old.days]));assert.deepEqual(plain(now.summary),plain(old.summary));}
- assert.equal(simulation.plan(data,'2026-12',3842000).addedServices,5);assert.equal(simulation.plan(data,'2026-12',3842000).summary.committedCents,192600);
+ assert.equal(simulation.plan(data,'2026-12',3842000).addedServices,0);assert.equal(simulation.plan(data,'2026-12',3842000).summary.committedCents,0);
 });

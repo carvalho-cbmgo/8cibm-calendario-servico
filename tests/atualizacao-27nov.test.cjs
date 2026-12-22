@@ -17,12 +17,12 @@ test('LUIZ ANTONIO tem dois AC4 noturnos previstos de 12h, sem herdar exclusões
   const rows=s.serviceRecords.filter(r=>r.event.serviceId===`ac4-operacional-luiz-antonio-${date}-20h`);assert.equal(rows.length,1);const r=rows[0];assert.equal(r.member,'2º SGT LUIZ ANTONIO');assert.equal(r.start,'20h00');assert.equal(r.end,'08h00');assert.equal(r.startDate,date);assert.equal(r.endDate,end);assert.equal(r.minutes,720);assert.equal(r.costCents,cost);assert.equal(r.status,'forecast');assert.equal(r.event.excludeFromSimulation,undefined);assert.equal(r.event.executionConfirmed,undefined);assert.deepEqual(plain(f.documentInfo(r.event)),date==='2026-12-01'?{number:'398',sei:'98894440'}:{number:'',sei:''});
  }
  assert.equal(s.records.length,88);assert.equal(s.committedCents,3762000);assert.equal(s.remainingCents,80000);assert.equal(s.executedCents,0);
- const plan=sim.plan(data,'2026-12',3842000);assert.equal(plan.addedServices,5);assert.equal(plan.summary.committedCents,192600);assert.equal(plan.days.get(1).addedServices,0);assert.equal(plan.days.get(3).coverage.resources,5);
+ const plan=sim.plan(data,'2026-12',3842000);assert.equal(plan.addedServices,0);assert.equal(plan.summary.committedCents,0);assert.equal(plan.days.get(1).addedServices,0);assert.equal(plan.days.get(3).coverage.resources,5);
 });
 
 test('somente os dois AC4, quatro trocas e cobertura derivada mudam; novembro e os demais registros são preservados',()=>{
  const before=structuredClone(data);for(const date of ['2026-12-01','2026-12-03'])day(before,date).members=day(before,date).members.filter(m=>m.name!=='2º SGT LUIZ ANTONIO');day(before,'2026-12-01').coverage=['5 recursos de 24h','Faltam 1 recurso'];
  for(const[date,replaced,name,ord]of legs){const d=day(before,date);d.members[d.members.findIndex(m=>m.name===name)]={name:replaced,badges:[{kind:'ord',text:'ORDINÁRIO'}],notes:['Ordinário'],events:[],ord};}
- assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'9abbcecc78f5c9bc852f415f44ee454e1650a6c138daaa8f9f4240f957b85299');
+ assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'53dff2f411fc8440848271c3c3aa1d58c2a850201fcf218322b3e23bfa86afd4');
  for(const period of Object.keys(data)){const a=f.month(data,period),b=f.month(before,period);assert.equal(a.committedCents-b.committedCents,period==='2026-12'?79200:0);assert.equal(a.executedCents,b.executedCents);assert.equal(a.satCents,b.satCents);assert.equal(JSON.stringify(read('ac4-financial-config').monthlyQuotaCents),JSON.stringify({'2026-11':4584000,'2026-12':3842000}));}
 });
