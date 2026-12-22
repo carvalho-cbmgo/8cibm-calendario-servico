@@ -11,14 +11,14 @@ test('SELMO tem um AC4 SAT de Análise de Projetos em 12/12, 12h/08h–20h/R$480
 });
 
 test('somente a SAT de 12/12 é acrescentada; todas as alas, trocas, jornadas operacionais e confirmações ficam intactas',()=>{
- const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'16b953b65b4d0528c0cc998953908202a131b880ac1d4a971fae657daa1ef15d');
+ const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'a802702d1e24c0ed140c5b52ffe6dad52631b8ecb19f3711433a0c620f2b4cdf');
  for(const [period,month]of Object.entries(data))for(const d of month.days){const old=before[period].days.find(o=>o.day===d.day),date=`${period}-${String(d.day).padStart(2,'0')}`;assert.deepEqual(d.members,old.members);assert.deepEqual(d.confirmation,old.confirmation);assert.deepEqual(plain(chief.select(d)),plain(chief.select(old)));assert.deepEqual(plain(sim.coverage(d,date)),plain(sim.coverage(old,date)));}
  assert.equal(chief.select(day(data)).assignments[0].name,'1º SGT AUGUSTO');assert.equal(sim.coverage(day(data),'2026-12-12').resources,6);assert.equal(day(data).confirmation.status,'confirmed');
 });
 
 test('dezembro aumenta somente R$480 na SAT: R$28722 comprometidos, saldo R$9698, 76 parcelas/75 serviços',()=>{
  const before=previous(),now=f.month(data,'2026-12',3842000),old=f.month(before,'2026-12',3842000);
- assert.equal(now.committedCents,3762000);assert.equal(now.satCents,684000);assert.equal(now.operationalCents,3078000);assert.equal(now.remainingCents,80000);assert.equal(now.executedCents,0);assert.equal(now.forecastCents,3762000);assert.equal(now.records.length,88);assert.equal(now.serviceRecords.length,87);assert.equal(now.invalidCount,0);assert.equal(now.duplicateCount,0);assert.equal(now.committedCents-old.committedCents,48000);assert.equal(now.satCents-old.satCents,48000);
+ assert.equal(now.committedCents,3798000);assert.equal(now.satCents,684000);assert.equal(now.operationalCents,3114000);assert.equal(now.remainingCents,44000);assert.equal(now.executedCents,0);assert.equal(now.forecastCents,3798000);assert.equal(now.records.length,89);assert.equal(now.serviceRecords.length,88);assert.equal(now.invalidCount,0);assert.equal(now.duplicateCount,0);assert.equal(now.committedCents-old.committedCents,48000);assert.equal(now.satCents-old.satCents,48000);
  for(const d of data['2026-12'].days){const date=`2026-12-${String(d.day).padStart(2,'0')}`;assert.equal(now.daily.get(date).committedCents-old.daily.get(date).committedCents,d.day===12?48000:0);assert.equal(f.asOf(now,date).committedCents-f.asOf(old,date).committedCents,d.day>=12?48000:0);}
  const canonical=r=>JSON.stringify(r,(k,v)=>k==='ordinal'?undefined:v);for(const r of old.records)assert.equal(canonical(now.records.find(n=>n.key===r.key)),canonical(r));
  for(const period of ['2026-11','2027-01'])assert.equal(canonical(f.month(data,period)),canonical(f.month(before,period)));
@@ -46,5 +46,5 @@ test('identificações completas fornecidas conservam graduação/quadro, nome d
 
 test('SAT não altera nenhum reforço simulado, inclusive a virada do mês e as regras personalizadas',()=>{
  const before=previous();for(const target of [4,6,8]){const a=sim.plan(data,'2026-12',3842000,undefined,target,{6:{day:7,night:5}}),b=sim.plan(before,'2026-12',3842000,undefined,target,{6:{day:7,night:5}});assert.equal(a.addedServices,b.addedServices);assert.equal(a.summary.committedCents,b.summary.committedCents);assert.deepEqual(plain([...a.days]),plain([...b.days]));assert.equal(a.incomingCents,b.incomingCents);assert.equal(a.outgoingCents,b.outgoingCents);}
- const scenario=sim.plan(data,'2026-12',3842000);assert.equal(scenario.addedServices,0);assert.equal(scenario.summary.committedCents,0);assert.equal(f.month(data,'2026-12',3842000).remainingCents-scenario.summary.committedCents,80000);
+ const scenario=sim.plan(data,'2026-12',3842000);assert.equal(scenario.addedServices,0);assert.equal(scenario.summary.committedCents,0);assert.equal(f.month(data,'2026-12',3842000).remainingCents-scenario.summary.committedCents,44000);
 });
