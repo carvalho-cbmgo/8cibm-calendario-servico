@@ -32,9 +32,9 @@ test('CÉSAR VIEIRA e RABELO têm AC4 operacionais de 12h/08h–20h em 09/12, pr
 test('cota de dezembro é R$38420; dois AC4 somam R$720 e saldo final é R$13613',()=>{
  const s=summary(),old=f.month(previous(),'2026-12',3800000);
  assert.deepEqual(config.monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
- assert.equal(s.quotaCents,3842000);assert.equal(s.records.length,89);assert.equal(s.serviceRecords.length,88);
- assert.equal(s.committedCents,3798000);assert.equal(s.operationalCents,3114000);assert.equal(s.satCents,684000);assert.equal(s.remainingCents,44000);
- assert.equal(s.forecastCents,3798000);assert.equal(s.executedCents,0);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);
+ assert.equal(s.quotaCents,3842000);assert.equal(s.records.length,90);assert.equal(s.serviceRecords.length,89);
+ assert.equal(s.committedCents,3842000);assert.equal(s.operationalCents,3114000);assert.equal(s.satCents,728000);assert.equal(s.remainingCents,0);
+ assert.equal(s.forecastCents,3842000);assert.equal(s.executedCents,0);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);
  assert.equal(s.quotaCents-old.quotaCents,42000);assert.equal(s.committedCents-old.committedCents,72000);assert.equal(s.remainingCents-old.remainingCents,-30000);
  for(const r of old.records){const now=s.records.find(n=>n.key===r.key);assert(now);assert.equal(JSON.stringify(now,(k,v)=>k==='ordinal'?undefined:v),JSON.stringify(r,(k,v)=>k==='ordinal'?undefined:v));}
  assert.equal(s.daily.get('2026-12-08').committedCents,old.daily.get('2026-12-08').committedCents);
@@ -65,7 +65,7 @@ test('plantão de 09/12 mantém TAVARES como ACA, com oito recursos diurnos e se
 });
 
 test('somente os dois novos AC4, cobertura derivada e cota solicitada alteram a base anterior',()=>{
- const before=previous();assert.equal(hash(before),'ca46c921c99d051b40a3229cee5f4a4ab872efe617bb92102f6005c3c8cb64d0');
+ const before=previous();assert.equal(hash(before),'f43ab9742ddf821c1af881d7245ac9070677a0bb595ff0a44362675d59f3abd3');
  const oldConfig=structuredClone(config);oldConfig.monthlyQuotaCents['2026-12']=3800000;
  assert.equal(hash(oldConfig),'00b3de82100401b2c96161f921897517c0bc3b552ac0fc4552ad3218df22ce7a');
  const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[1].includes('id="ac4-financial-config"')?oldConfig:JSON.parse(s[2])]);

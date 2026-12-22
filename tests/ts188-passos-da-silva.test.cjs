@@ -16,7 +16,7 @@ test('fevereiro conserva seus 28 dias previstos e o calendário anual mantém 14
  assert.equal(data['2027-02'].forecast,true);assert.equal(data['2027-02'].days.length,28);assert.deepEqual(data['2027-02'].days.map(d=>d.day),Array.from({length:28},(_,i)=>i+1));
  const before=projection(previous()),after=projection(data);assert.equal(Object.keys(after).length,14);assert.equal(Object.values(after).reduce((sum,m)=>sum+m.days.length,0),426);assert.equal(after['2027-12'].days.at(-1).day,31);assert(!after['2028-01']);
  for(const [date,replaced,name]of legs){const d=day(after,date),old=day(before,date);d.members[d.members.findIndex(m=>m.name===name)]=structuredClone(old.members.find(m=>m.name===replaced));}
- assert.deepEqual(plain(after),plain(before));assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'),'1b26dcf6a8699a1866f6e253598a6234809a23ea8b59acd414c7406fa2af8cbd');
+ assert.deepEqual(plain(after),plain(before));assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'),'08577d8736be6c25154f5f77ccb01b53d1843b436194440f85e1c7acecc74917');
  const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);assert.equal(createHash('sha256').update(JSON.stringify(other)).digest('hex'),'24da2c14b4c929cb2aa06a1fd5e89130a9aa1220e1e02788ac815c240c319ea8');
 });
 
@@ -32,7 +32,7 @@ test('consulta registra somente o substituto como ordinário 08h–08h seguintes
 
 test('AC4, tarifas, cotas, ranking, execução e confirmações ficam intactos, inclusive SANTOS em 01/01',()=>{
  const before=projection(previous()),after=projection(data);for(const period of Object.keys(after)){assert.deepEqual(plain(f.month(after,period)),plain(f.month(before,period)));for(const d of after[period].days)assert.deepEqual(d.confirmation,before[period].days.find(p=>p.day===d.day).confirmation);}
- const santos=day(data,'2027-01-01').members.find(m=>m.name==='SD SANTOS');assert.equal(santos.events.length,1);assert.equal(santos.events[0].serviceId,'ac4-operacional-santos-2027-01-01-08h');assert.equal(f.month(data,'2027-01').committedCents,227500);assert.equal(f.month(data,'2027-02').committedCents,0);assert.equal(f.month(data,'2027-02').quotaCents,null);const december=f.month(data,'2026-12',3842000);assert.equal(december.committedCents,3798000);assert.equal(december.remainingCents,44000);assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
+ const santos=day(data,'2027-01-01').members.find(m=>m.name==='SD SANTOS');assert.equal(santos.events.length,1);assert.equal(santos.events[0].serviceId,'ac4-operacional-santos-2027-01-01-08h');assert.equal(f.month(data,'2027-01').committedCents,227500);assert.equal(f.month(data,'2027-02').committedCents,0);assert.equal(f.month(data,'2027-02').quotaCents,null);const december=f.month(data,'2026-12',3842000);assert.equal(december.committedCents,3842000);assert.equal(december.remainingCents,0);assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
 });
 
 test('PASSOS assume ACA em 01/01 e DA SILVA em 25/02; recursos e simulação permanecem iguais',()=>{

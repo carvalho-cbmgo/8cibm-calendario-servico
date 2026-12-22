@@ -7,7 +7,7 @@ test('somente a retirada de DA SILVA em 24/12 e os três AC4 de SANTOS alteram o
  const before=structuredClone(data);
  for(const date of dates){const d=day(before,date);d.members=d.members.filter(m=>m.name!=='SD SANTOS');if(date!=='2026-12-24')d.coverage=['5 recursos de 24h','Faltam 1 recurso'];}
  day(before,dates[0]).members.unshift({name:'ST DA SILVA',badges:[{kind:'ord',text:'ORDINÁRIO'}],notes:['Ordinário'],events:[],ord:5});
- assert.equal(hash(before),'e3d0b6aa9900861b874e31c8fadd900c1ef24de44063beb6ba306910a9f03c3b');
+ assert.equal(hash(before),'fc64a86c3cd16361403256ee27efdb1f5f6a1cbf9f7de58c6c49ce4c8a1fae5f');
  assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'24da2c14b4c929cb2aa06a1fd5e89130a9aa1220e1e02788ac815c240c319ea8');
  for(const date of dates)assert.deepEqual(day(data,date).confirmation,day(before,date).confirmation);
 });
@@ -32,7 +32,7 @@ test('cobertura, chefia e simulação acompanham a retirada e as inclusões sem 
 });
 
 test('dezembro soma R$28.572 e saldo R$9.848; janeiro soma R$995 sem presumir cota',()=>{
- const d=f.month(data,'2026-12',3842000),j=f.month(data,'2027-01');assert.equal(d.records.length,89);assert.equal(d.committedCents,3798000);assert.equal(d.operationalCents,3114000);assert.equal(d.satCents,684000);assert.equal(d.executedCents,0);assert.equal(d.remainingCents,44000);assert.equal(j.records.length,3);assert.equal(j.committedCents,227500);assert.equal(j.executedCents,0);assert.equal(j.quotaCents,null);assert.equal(j.remainingCents,null);
+ const d=f.month(data,'2026-12',3842000),j=f.month(data,'2027-01');assert.equal(d.records.length,90);assert.equal(d.committedCents,3842000);assert.equal(d.operationalCents,3114000);assert.equal(d.satCents,728000);assert.equal(d.executedCents,0);assert.equal(d.remainingCents,0);assert.equal(j.records.length,3);assert.equal(j.committedCents,227500);assert.equal(j.executedCents,0);assert.equal(j.quotaCents,null);assert.equal(j.remainingCents,null);
  for(const s of[d,j]){assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);}
  assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
 });

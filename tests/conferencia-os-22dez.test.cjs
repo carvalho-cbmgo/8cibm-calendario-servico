@@ -49,7 +49,7 @@ test('corte22/12 às12h30 coincide com a planilha:70 parcelas,813h/R$29472 e qua
 
 test('mês completo tem R$37980/R$440 disponíveis; ranking/consulta conservam horas individuais e o limite192h',()=>{
  const summary=finance.month(data,'2026-12',3842000),rank=finance.ranking(summary,'2026-12-22',true,{startDate:'2026-12-01',endDate:'2026-12-31'}),rows=lookup.month(data,'2026-12');
- assert.equal(summary.committedCents,3798000);assert.equal(summary.operationalCents,3114000);assert.equal(summary.satCents,684000);assert.equal(summary.remainingCents,44000);assert.equal(summary.records.length,89);assert.equal(summary.serviceRecords.length,88);assert.equal(summary.invalidCount,0);assert.equal(summary.duplicateCount,0);assert.equal(summary.executedCents,0);
+ assert.equal(summary.committedCents,3842000);assert.equal(summary.operationalCents,3114000);assert.equal(summary.satCents,728000);assert.equal(summary.remainingCents,0);assert.equal(summary.records.length,90);assert.equal(summary.serviceRecords.length,89);assert.equal(summary.invalidCount,0);assert.equal(summary.duplicateCount,0);assert.equal(summary.executedCents,0);
  for(const[name,count,hours,cents]of [['ST DA SILVA',1,24,77100],['2º SGT LUIZ ANTONIO',9,108,351900],['2º SGT MAURO',7,84,266700],['CB RABELO',2,24,72000]]){
   const p=rank.rows.find(r=>r.member===name),services=rows.filter(r=>r.member===name&&r.type==='ac4');assert(p);assert.equal(p.records.length,count);assert.equal(p.monthlyMinutes,hours*60);assert.equal(p.totalCents,cents);assert.equal(p.remainingMinutes,(192-hours)*60);assert.equal(services.length,count);assert.equal(services.reduce((n,r)=>n+r.commitmentCents,0),cents);
  }
@@ -66,7 +66,7 @@ test('reverter apenas as correções comprovadas recupera integralmente a basec3
  const luiz=member(before,17,'2º SGT LUIZ ANTONIO');luiz.name='2º SGT MAURO';luiz.ord=12;luiz.events[0].document='OS a definir (não informada)';
  Object.assign(member(before,17,'CB RABELO').events[0],{hours:24,end:'08h00',endDate:'2026-12-18',nextDay:true});d.coverage=['5 recursos de 24h','Faltam 1 recurso'];
  for(const[n,name,sat]of links)member(before,n,name,sat).events[0].document=n===9?'OS nº 418 (SEI 99300792)':name==='SD MARTINS'?'OS nº 445 (SEI 99916863)':'OS a definir (não informada)';
- assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'ebfd2b96f66cacc08f46d75d64a006a12bb457286cfa19be5a5aa8e096a6b1c6');
+ assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'7b64eef7beee7c8ab3e32d58982dd76427f7276a6a7b0213a1fb49f8c767cf87');
  for(const period of Object.keys(data).filter(p=>p!=='2026-12'))assert.deepEqual(data[period],before[period]);
  assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
 });

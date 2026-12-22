@@ -44,14 +44,14 @@ test('HAMILTON paga a TS CIA em 12/12 e fica dispensado em 19/12; SEI 99449008 n
 });
 
 test('reverter apenas as oito movimentações e duas coberturas recompõe integralmente o calendário anterior',()=>{
- const before=previous();assert.equal(hash(before),'d8d78715ffb706f7aa941948724b3f290e5ae01012b5399e30e812ebb89e7b1d');
+ const before=previous();assert.equal(hash(before),'8df518e38122cf05d5164a472bb14724ed007d28b878910ce624877232ddd5db');
  for(const period of Object.keys(data))assert.deepEqual(plain(finance.month(data,period)),plain(finance.month(before,period)));
  const rows=lookup.month(data,'2026-12'),oldRows=lookup.month(before,'2026-12');
  for(const name of ['1º SGT HAMILTON',...new Set(legs.flatMap(leg=>leg.slice(3,5)))]){
   const minutes=list=>list.filter(r=>r.member===name&&r.type==='ordinary').reduce((sum,r)=>sum+r.minutes,0);assert.equal(minutes(rows),minutes(oldRows));
  }
  assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
- const summary=finance.month(data,'2026-12',3842000);assert.equal(summary.committedCents,3798000);assert.equal(summary.remainingCents,44000);assert.equal(summary.executedCents,0);assert.equal(summary.records.length,89);
+ const summary=finance.month(data,'2026-12',3842000);assert.equal(summary.committedCents,3842000);assert.equal(summary.remainingCents,0);assert.equal(summary.executedCents,0);assert.equal(summary.records.length,90);
 });
 
 test('cobertura passa a seis recursos em 12/12 e três em 19/12, mantendo os ACAs e respeitando as confirmações na simulação',()=>{

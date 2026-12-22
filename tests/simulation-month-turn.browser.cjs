@@ -29,7 +29,7 @@ const cents=text=>{const match=text.match(/([-−]?)\s*R\$\s*([-−\d.]+,\d{2})/
       };
       assert.equal(await (await select(31)).locator('.month-turn [data-simulation="true"]').count(),0);await configure();
       const last=await select(31);assert.equal(await last.locator('.month-turn-toggle').getAttribute('aria-expanded'),'false');assert(await last.locator('.month-turn-body').isHidden());
-      const decTurn=await verifyTurn(31,'2026-12');assert.equal(await committed(),3954600);assert.equal(await amount(last.locator('.daily-finance-service .daily-finance-value')),97200);assert.equal(await amount(last.locator('.daily-balance .daily-finance-value')),-112600);
+      const decTurn=await verifyTurn(31,'2026-12');assert.equal(await committed(),3998600);assert.equal(await amount(last.locator('.daily-finance-service .daily-finance-value')),97200);assert.equal(await amount(last.locator('.daily-balance .daily-finance-value')),-156600);
       assert((await page.locator('.simulation-month-turn').textContent()).includes('285,00'));await decTurn.screenshot({path:path.join(require('node:os').tmpdir(),`simulation-virada-dezembro-${width}.png`),animations:'disabled'});
       await page.locator('#mes-seguinte').click();let first=await select(1);assert.equal(await first.locator('.month-turn-toggle').getAttribute('aria-expanded'),'false');
       const janTurn=await verifyTurn(1,'2027-01');assert.equal(await committed(),2886300);assert((await page.locator('.finance-metric-available').textContent()).includes('Não informada'));assert.equal(await amount(first.locator('.daily-finance-service .daily-finance-value')),355500);

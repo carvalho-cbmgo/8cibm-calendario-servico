@@ -123,5 +123,5 @@ test('inclusões de 18/11 preservam integralmente os demais dados do calendário
   const input = days.find(d => d.day === 26);
   input.members = input.members.filter(m => !m.events.some(e => (e.serviceId?.startsWith('ac4-2026-11-26-') || e.serviceId === 'ac4-operacional-cavalcante-2026-11-26-08h')));
   input.coverage = ['5 recursos de 24h', 'Faltam 1 recurso'];
-  assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'), 'f1b4f4b04875debd919e3d5cccc4db1ec3be506b6f204677063559f88e34ec48');
+  assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'), '9aa9a7bf170a7e330141858e76ba74d33f221bed10e84eff3976b96591e0959d');
 });
