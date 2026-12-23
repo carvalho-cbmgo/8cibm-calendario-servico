@@ -9,7 +9,7 @@ test('TS 184 tem duas substituições recíprocas de 24h: OSVALDIR por PASSOS em
 });
 
 test('somente os dois integrantes substituídos mudam; dados operacionais, confirmações e finanças ficam preservados',()=>{
- const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'3460cbf4813a1697081849b24648463d6a0ca31949f5e1c520e4f6d37a22ba30');for(const period of Object.keys(data))assert.equal(JSON.stringify(f.month(data,period)),JSON.stringify(f.month(before,period)));assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});for(const n of[15,18])assert.deepEqual(day(data,n).confirmation,day(before,n).confirmation);const s=f.month(data,'2026-12',3842000);assert.equal(s.committedCents,3842000);assert.equal(s.remainingCents,0);assert.equal(s.executedCents,0);
+ const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'cde72d80b95eb6c5149e54b094ae22ffea16e155cda1a4c55068c99a02259ecf');for(const period of Object.keys(data))assert.equal(JSON.stringify(f.month(data,period)),JSON.stringify(f.month(before,period)));assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});for(const n of[15,18])assert.deepEqual(day(data,n).confirmation,day(before,n).confirmation);const s=f.month(data,'2026-12',3842000);assert.equal(s.committedCents,3842000);assert.equal(s.remainingCents,0);assert.equal(s.executedCents,0);
 });
 
 test('cobertura e simulação permanecem iguais, com chefia de OSVALDIR em 15/12 e PASSOS em 18/12',()=>{

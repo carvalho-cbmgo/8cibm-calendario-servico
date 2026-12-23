@@ -17,7 +17,7 @@ test('TAVARES tem um ordinário de12h/08h–20h em22/12, sem criar AC4 ou duplic
 });
 
 test('reverter somente dispensa e ordinário de TAVARES recompõe o calendário e a composição anteriores',()=>{
- assert.equal(hash(previous()),'73d70ba7224ddcc4b792b7c379baeddee0922dd3d48019e9427906ace643b62c');const old=structuredClone(rosters);old.absences=old.absences.filter(a=>a.name!=='ST OSVALDIR');assert.equal(hash(old),'706d155d87d3e242b0a17ad121b9309f0d7203811fd189088d07ea18580eee4d');const configs=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')&&!s[1].includes('id="ala-rosters"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);assert.equal(hash(configs),'291461d45e97c0c8fd05b882a999544200da1c1b08e93861ac760849f9ed22e7');
+ assert.equal(hash(previous()),'215f016e9e36370f2d3f4ccc75192f3a1156dc8472e2a90429413d08f1a7b815');const old=structuredClone(rosters);old.absences=old.absences.filter(a=>a.name!=='ST OSVALDIR');assert.equal(hash(old),'706d155d87d3e242b0a17ad121b9309f0d7203811fd189088d07ea18580eee4d');const configs=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')&&!s[1].includes('id="ala-rosters"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);assert.equal(hash(configs),'291461d45e97c0c8fd05b882a999544200da1c1b08e93861ac760849f9ed22e7');
 });
 
 test('AC4, horas, valores, documentos, cotas, SAT e confirmações ficam integralmente iguais em todos os meses',()=>{

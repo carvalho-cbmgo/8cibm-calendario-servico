@@ -16,7 +16,7 @@ test('fevereiro conserva seus 28 dias previstos e o calendário anual mantém 14
  assert.equal(data['2027-02'].forecast,true);assert.equal(data['2027-02'].days.length,28);assert.deepEqual(data['2027-02'].days.map(d=>d.day),Array.from({length:28},(_,i)=>i+1));
  const before=projection(previous()),after=projection(data);assert.equal(Object.keys(after).length,14);assert.equal(Object.values(after).reduce((sum,m)=>sum+m.days.length,0),426);assert.equal(after['2027-12'].days.at(-1).day,31);assert(!after['2028-01']);
  for(const [date,replaced,name]of legs){const d=day(after,date),old=day(before,date);d.members[d.members.findIndex(m=>m.name===name)]=structuredClone(old.members.find(m=>m.name===replaced));}
- assert.deepEqual(plain(after),plain(before));assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'),'5406c8fe5f57c1aafea0a32b08b4e8b01bcc523f7f49aaf4651aa81342a2632d');
+ assert.deepEqual(plain(after),plain(before));assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'),'37a9f7a5083a9161a661a4eaf0706f2a19e0e1c697f67c60930a2c06269ee84d');
  const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);assert.equal(createHash('sha256').update(JSON.stringify(other)).digest('hex'),'24da2c14b4c929cb2aa06a1fd5e89130a9aa1220e1e02788ac815c240c319ea8');
 });
 

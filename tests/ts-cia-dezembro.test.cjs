@@ -9,7 +9,7 @@ test('três autorizações da companhia têm seis movimentações de 24h com SEI
 });
 
 test('somente as seis movimentações e cinco coberturas mudam; todos os AC4, cotas e confirmações permanecem intactos',()=>{
- const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'543d71f7440f6ede6dd427b3aa8571e4fa2ecd55e4793ad4988de7e9f5c7b61e');for(const period of Object.keys(data))assert.equal(JSON.stringify(f.month(data,period)),JSON.stringify(f.month(before,period)));assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});const s=f.month(data,'2026-12',3842000);assert.equal(s.committedCents,3842000);assert.equal(s.remainingCents,0);assert.equal(s.executedCents,0);
+ const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'223ef277967de268ee46388ef8537d814d6a495b9e3d6950c7b17100593aa114');for(const period of Object.keys(data))assert.equal(JSON.stringify(f.month(data,period)),JSON.stringify(f.month(before,period)));assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});const s=f.month(data,'2026-12',3842000);assert.equal(s.committedCents,3842000);assert.equal(s.remainingCents,0);assert.equal(s.executedCents,0);
 });
 
 test('dispensas retiram o militar da consulta e da cobertura; pagamentos entram como ordinários de 08h às 08h',()=>{

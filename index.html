@@ -955,7 +955,7 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
      <label for="sei-order-start">Data de início<input type="date" id="sei-order-start" required aria-describedby="sei-order-period-help sei-order-period-error"/></label>
      <label for="sei-order-end">Data de fim<input type="date" id="sei-order-end" required aria-describedby="sei-order-period-help sei-order-period-error"/></label>
     </div>
-    <p id="sei-order-period-help" class="sei-scope-status">Inclui as datas inicial e final. A tabela e a cópia reúnem os AC4 da SAT iniciados nesse período.</p>
+    <p id="sei-order-period-help" class="sei-scope-status">Inclui as datas inicial e final. A tabela e a cópia reúnem os AC4 da SAT e as parcelas de virada de mês correspondentes ao período.</p>
     <p id="sei-order-period-error" class="sei-period-error" role="status" aria-live="polite"></p>
    </fieldset>
    <label class="sei-scope-label" for="sei-order-scope">AC4 incluídos na Ordem de Serviço</label>
@@ -13292,7 +13292,7 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
                 "nextDay": true,
                 "hours": 24,
                 "observation": "REFORÇO OPERACIONAL",
-                "document": "OS a definir (não informada)",
+                "document": "OS nº 463 (SEI 100217080)",
                 "status": "planned",
                 "startDate": "2027-01-01",
                 "endDate": "2027-01-02"
@@ -13313,7 +13313,7 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
                 "nextDay": true,
                 "hours": 24,
                 "observation": "REFORÇO OPERACIONAL",
-                "document": "OS nº 460 (SEI não informado)",
+                "document": "OS nº 463 (SEI 100217080)",
                 "status": "planned",
                 "startDate": "2027-01-01",
                 "endDate": "2027-01-02"
@@ -13336,7 +13336,7 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
                 "nextDay": true,
                 "hours": 24,
                 "observation": "REFORÇO OPERACIONAL",
-                "document": "OS a definir (não informada)",
+                "document": "OS nº 463 (SEI 100217080)",
                 "status": "planned",
                 "startDate": "2027-01-01",
                 "endDate": "2027-01-02"
@@ -19032,6 +19032,29 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
 <script>
 (() => {
   'use strict';
+  const finance=window.AC4Finance,firstCompetence='2026-12';
+  const validDate=value=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(value)))return false;const date=new Date(`${value}T00:00:00Z`);return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value;};
+  function rows(schedules,area,startDate,endDate=startDate){
+    if(!['operational','sat'].includes(area)||!validDate(startDate)||!validDate(endDate)||startDate>endDate)throw new RangeError('Área ou período da Ordem de Serviço inválido.');
+    const summary=finance.month(schedules,startDate.slice(0,7)),seen=new Set(),result=[];
+    for(const [period,schedule]of Object.entries(schedules))for(const day of schedule.days||[])for(const member of (area==='sat'?day.sat?.members:day.members)||[])for(const event of member.events||[]){
+      const record=summary.byEvent.get(event);
+      if(!record||record.event!==event||!finance.active(event)||event.simulation||seen.has(record.key))continue;
+      seen.add(record.key);
+      const sourceDate=`${period}-${String(day.day).padStart(2,'0')}`,date=validDate(record.startDate)?record.startDate:sourceDate;
+      const parts=record.valid&&record.minutes===1440?finance.allocations(record):[];
+      const split=parts.length>1&&parts.some(part=>part.period>=firstCompetence);
+      const pieces=split?parts.map(part=>({date:part.startDate,event:{...event,startDate:part.startDate,start:part.start,endDate:part.endDate,end:part.end,nextDay:part.startDate!==part.endDate,hours:part.minutes/60},monthPart:part})): [{date,event}];
+      for(const piece of pieces)if(piece.date>=startDate&&piece.date<=endDate)result.push({member,event:piece.event,date:piece.date,startDate:piece.date,start:piece.monthPart?.start??record.start??String(piece.event.start??''),originalEvent:event,monthPart:piece.monthPart});
+    }
+    return result.sort((a,b)=>a.startDate.localeCompare(b.startDate)||(a.member.ord??Infinity)-(b.member.ord??Infinity)||String(a.start??'').localeCompare(String(b.start??''))||a.member.name.localeCompare(b.member.name,'pt-BR'));
+  }
+  window.ServiceOrder={rows};
+})();
+</script>
+<script>
+(() => {
+  'use strict';
   const key=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
   const rgKey=value=>String(value??'').replace(/\D/g,'').replace(/^0+(?=\d)/,'');
   function periods(period,count){
@@ -20766,19 +20789,10 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
     if(ui.start.value<ui.start.min||ui.end.value>ui.end.max)return `Selecione datas entre ${exchangeDate(ui.start.min)} e ${exchangeDate(ui.end.max)}.`;
     return '';
   }
-  function satOrderRows() {
-    // The finance index resolves revisions and cancellations across all months.
-    const summary=window.AC4Finance.month(schedules,current.period),seen=new Set(),rows=[];
-    for(const [period,schedule] of Object.entries(schedules))for(const day of schedule.days||[])for(const member of day.sat?.members||[])for(const event of member.events||[]){
-      const record=summary.byEvent.get(event);
-      if(!record||record.event!==event||!window.AC4Finance.active(event)||seen.has(record.key))continue;
-      const date=`${period}-${pad(day.day)}`,startDate=exchangeDate(record.startDate)?record.startDate:date;
-      if(startDate<ui.start.value||startDate>ui.end.value)continue;
-      seen.add(record.key);rows.push({member,event,date,startDate,start:record.start||String(event.start)});
-    }
-    return rows.sort((a,b)=>a.startDate.localeCompare(b.startDate)||
+  function orderRows(area,start,end=start) {
+    return window.ServiceOrder.rows(schedules,area,start,end).sort((a,b)=>a.startDate.localeCompare(b.startDate)||
       (person(a.member.name)?.ord??a.member.ord??Infinity)-(person(b.member.name)?.ord??b.member.ord??Infinity)||
-      a.start.localeCompare(b.start)||a.member.name.localeCompare(b.member.name,'pt-BR'));
+      String(a.start??'').localeCompare(String(b.start??''))||a.member.name.localeCompare(b.member.name,'pt-BR'));
   }
   const isAbsent = m => m.badges.some(b=>b.kind==='disp');
   function companyExchange(member) {
@@ -20881,6 +20895,7 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
     for(const {member,event,date} of rows){const time=interval(event,date),tr=node('tr');tr.append(cell(time.startDate,'center'),cell(time.start,'center'),cell(time.endDate,'center'),cell(time.end,'center'));const name=cell();appendIdentification(name,member);tr.append(name,cell(person(member.name)?.cpf || '','center'),cell(`${event.hours}h`,'center'));body.append(tr);}
     ui.order.replaceChildren(orderTable);ui.empty.hidden=!!rows.length;
     ui.scopeStatus.textContent=`${rows.length} de ${allOrderRows.length} serviços de AC4 exibidos.${ui.scope.value!=='all'&&allOrderRows.length?` Filtro ativo; selecione ${scopeLabel} para incluir todos.`:''}`;
+    if(rows.some(row=>row.monthPart))ui.scopeStatus.textContent+=' Na virada do mês, cada parcela contém somente as horas da respectiva competência.';
     orderValid=!!rows.length&&!validation.hard.length;ui.orderCopy.disabled=current.area==='sat'&&!!satPeriodError();ui.orderSelect.disabled=!orderValid;
     return validation;
   }
@@ -20918,7 +20933,7 @@ html.service-lookup-open,html.service-lookup-open body{overflow:hidden;overscrol
       }
       ui.scale.replaceChildren(scaleTable);scaleValid=!!members.length&&!validation.hard.length;ui.scaleCopy.disabled=false;ui.scaleSelect.disabled=!scaleValid;
     }
-    allOrderRows=sat?(rangeError?[]:satOrderRows()):members.flatMap(member=>member.events.map(event=>({member,event})));
+    allOrderRows=sat?(rangeError?[]:orderRows('sat',ui.start.value,ui.end.value)):orderRows('operational',isoDate());
     const grouped=new Map();
     for(const row of allOrderRows){const {event}=row,key=`${event.mode}\u0000${event.document}`;if(!grouped.has(key))grouped.set(key,{key,mode:event.mode,document:event.document,rows:[]});grouped.get(key).rows.push(row);}
     groups=[...grouped.values()];ui.scope.replaceChildren();

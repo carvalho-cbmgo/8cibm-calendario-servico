@@ -38,7 +38,7 @@ test('13/12 tem seis recursos e DA SILVA como ACA; confirmação impede vagas e 
 });
 
 test('reverter somente os dois AC4 e a cobertura recupera todo o calendário anterior e preserva configurações e outros meses',()=>{
- const before=previous();assert.equal(hash(before),'fa36d12d7c44cc0ac00103563b63da30c1d7298c13a6e3e86c7449e55f421fbc');assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'24da2c14b4c929cb2aa06a1fd5e89130a9aa1220e1e02788ac815c240c319ea8');
+ const before=previous();assert.equal(hash(before),'6da174b9b886fd85c6c874134a90404bea7bd5a7df6e72a53e6cbeaf4d3c07f9');assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'24da2c14b4c929cb2aa06a1fd5e89130a9aa1220e1e02788ac815c240c319ea8');
  for(const period of['2026-11','2027-01'])assert.equal(canonical(f.month(data,period)),canonical(f.month(before,period)));
  for(const d of data['2026-12'].days){const old=before['2026-12'].days.find(r=>r.day===d.day);assert.deepEqual(d.confirmation,old.confirmation);if(d.day!==13)assert.deepEqual(d,old);}
 });

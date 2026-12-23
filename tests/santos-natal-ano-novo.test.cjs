@@ -7,7 +7,7 @@ test('somente a retirada de DA SILVA em 24/12 e os três AC4 de SANTOS alteram o
  const before=structuredClone(data);
  for(const date of dates){const d=day(before,date);d.members=d.members.filter(m=>m.name!=='SD SANTOS');if(date!=='2026-12-24')d.coverage=['5 recursos de 24h','Faltam 1 recurso'];}
  day(before,dates[0]).members.unshift({name:'ST DA SILVA',badges:[{kind:'ord',text:'ORDINÁRIO'}],notes:['Ordinário'],events:[],ord:5});
- assert.equal(hash(before),'e69ef798fd85e4426c1e4b7bd6736ce4240ba2d8e23bfc3386c29af7b4e0b347');
+ assert.equal(hash(before),'58d3fe3807802b7d2fe5ff406787e9cac9d508c036f859c2510946c91353e192');
  assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'24da2c14b4c929cb2aa06a1fd5e89130a9aa1220e1e02788ac815c240c319ea8');
  for(const date of dates)assert.deepEqual(day(data,date).confirmation,day(before,date).confirmation);
 });
@@ -16,7 +16,7 @@ test('SANTOS tem três AC4 operacionais distintos de 24h/08h–08h, previstos e 
  for(const [i,date] of dates.entries()){
   const d=day(data,date),members=d.members.filter(m=>m.name==='SD SANTOS');assert.equal(members.length,1);const m=members[0];assert.equal(m.ord,28);assert.equal(m.badges.length,0);assert.equal(m.events.length,1);
   const e=m.events[0],records=f.month(data,date.slice(0,7)).records.filter(r=>r.event.serviceId===`ac4-operacional-santos-${date}-08h`);assert.equal(records.length,1);const r=records[0];
-  assert.equal(e.mode,'OPERACIONAL/SOP');assert.equal(e.hours,24);assert.equal(e.nextDay,true);assert.equal(e.status,'planned');assert.equal(e.executionConfirmed,undefined);assert.deepEqual(plain(f.documentInfo(e)),date==='2026-12-24'?{number:'452',sei:'100168762'}:date==='2026-12-25'?{number:'453',sei:'100168802'}:{number:'',sei:''});
+  assert.equal(e.mode,'OPERACIONAL/SOP');assert.equal(e.hours,24);assert.equal(e.nextDay,true);assert.equal(e.status,'planned');assert.equal(e.executionConfirmed,undefined);assert.deepEqual(plain(f.documentInfo(e)),date==='2026-12-24'?{number:'452',sei:'100168762'}:date==='2026-12-25'?{number:'453',sei:'100168802'}:{number:'463',sei:'100217080'});
   assert.equal(r.startDate,date);assert.equal(r.start,'08h00');assert.equal(r.end,'08h00');assert.equal(r.endDate,new Date(Date.parse(date+'T00:00:00Z')+86400000).toISOString().slice(0,10));assert.equal(r.minutes,1440);assert.equal(r.costCents,costs[i]);assert.equal(r.status,'forecast');
  }
  assert(!day(data,dates[0]).members.some(m=>m.name==='ST DA SILVA'));assert(day(data,'2027-01-01').members.some(m=>m.name==='ST PASSOS'));
