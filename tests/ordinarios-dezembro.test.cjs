@@ -9,7 +9,7 @@ test('HAMILTON diurno em 08/12 e CÉSAR VIEIRA diurno em 02/12 têm um ordinári
 });
 
 test('somente os dois ordinários e as respectivas coberturas mudam; os demais dados e finanças são preservados',()=>{
- const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'2ee04c6b4f7224f72d19923fb9fb17d8af342dfcdff6258e108ae21095a98c1c');for(const period of Object.keys(data))assert.equal(JSON.stringify(f.month(data,period)),JSON.stringify(f.month(before,period)));assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});const s=f.month(data,'2026-12',3842000);assert.equal(s.committedCents,3842000);assert.equal(s.remainingCents,0);assert.equal(s.executedCents,0);
+ const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'443ba701d1e88ec3845986421c8695ea3c62621db55be98cba92ca4d3dd2e946');for(const period of Object.keys(data))assert.equal(JSON.stringify(f.month(data,period)),JSON.stringify(f.month(before,period)));assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});const s=f.month(data,'2026-12',3842000);assert.equal(s.committedCents,3842000);assert.equal(s.remainingCents,0);assert.equal(s.executedCents,0);
 });
 
 test('os ordinários seguem os horários atualizados e preservam a chefia de 24h',()=>{

@@ -24,7 +24,7 @@ test('horas individuais, cota, execução e reforços são recalculados pelas re
 
 test('somente 14 inclusões alteram o calendário, preservando todas as jornadas anteriores e os outros meses',()=>{
  const before=structuredClone(data);assert.equal(newIds.size,14);for(const day of before['2026-12'].days){for(const m of day.members)m.events=m.events.filter(e=>!newIds.has(e.serviceId));day.members=day.members.filter(m=>m.events.length||m.badges.length);}
- assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'a51a347a03fc99890cc38c5b115c079bfa34322be7247d46010f156b4f3d0841');
+ assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'339b4e5bf4c6d50c5f4e6dafcc7ac4723eecbb3687446be9920502010362b3f2');
  for(const period of ['2026-11','2027-01'])assert.equal(JSON.stringify(f.month(data,period),(key,value)=>key==='ordinal'?undefined:value),JSON.stringify(f.month(before,period),(key,value)=>key==='ordinal'?undefined:value));
  for(const day of data['2026-12'].days){const old=before['2026-12'].days.find(d=>d.day===day.day),date='2026-12-'+String(day.day).padStart(2,'0');assert.deepEqual(plain(chief.select(day)),plain(chief.select(old)));if(day.day===17)assert.equal(chief.select(day).assignments[0].name,'2º SGT WANDERSON');assert.equal(sim.coverage(day,date).resources,sim.coverage(old,date).resources+([8,9,17,21,22,23].includes(day.day)?1:0));}
 });

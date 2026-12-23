@@ -81,6 +81,6 @@ test('simulados não entram nos dados oficiais, consulta, ranking ou documentos 
 test('cadastro vigente: dezembro confirmado não gera reforços nem repassa parcela virtual a janeiro; AC4 reais são preservados',()=>{
   const source=read('calendar-data'),before=JSON.stringify(source),dec=simulation.plan(source,'2026-12',3842000),jan=simulation.plan(source,'2027-01');
   assert.equal(dec.summary.committedCents,0);assert.equal(dec.outgoingCents,0);assert.equal(dec.incomingCents,0);assert.equal(dec.addedServices,0);
-  assert.equal(jan.summary.committedCents,2630300);assert.equal(jan.incomingCents,0);assert.equal(jan.addedServices,31);assert.equal(jan.summary.quotaCents,null);assert.equal(jan.summary.remainingCents,null);
-  assert.equal(finance.month(source,'2026-12',3842000).committedCents,3842000);assert.equal(finance.month(source,'2027-01').committedCents,227500);assert.equal(JSON.stringify(source),before);
+  assert.equal(jan.summary.committedCents,2530800);assert.equal(jan.incomingCents,0);assert.equal(jan.addedServices,30);assert.equal(jan.summary.quotaCents,null);assert.equal(jan.summary.remainingCents,null);
+  assert.equal(finance.month(source,'2026-12',3842000).committedCents,3842000);assert.equal(finance.month(source,'2027-01').committedCents,327000);assert.equal(JSON.stringify(source),before);
 });

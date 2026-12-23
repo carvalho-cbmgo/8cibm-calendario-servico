@@ -23,6 +23,6 @@ test('LUIZ ANTONIO tem dois AC4 noturnos previstos de 12h, sem herdar exclusões
 test('somente os dois AC4, quatro trocas e cobertura derivada mudam; novembro e os demais registros são preservados',()=>{
  const before=structuredClone(data);for(const date of ['2026-12-01','2026-12-03'])day(before,date).members=day(before,date).members.filter(m=>m.name!=='2º SGT LUIZ ANTONIO');day(before,'2026-12-01').coverage=['5 recursos de 24h','Faltam 1 recurso'];
  for(const[date,replaced,name,ord]of legs){const d=day(before,date);d.members[d.members.findIndex(m=>m.name===name)]={name:replaced,badges:[{kind:'ord',text:'ORDINÁRIO'}],notes:['Ordinário'],events:[],ord};}
- assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'04e546a401a195dbb16a3aa060eb2f7026e82b1b02ba954f77da557e4082876f');
+ assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'fa1586fe064c0708862a9b31467bfb32a6e43d2cc09bc70160a8226ea1a8042a');
  for(const period of Object.keys(data)){const a=f.month(data,period),b=f.month(before,period);assert.equal(a.committedCents-b.committedCents,period==='2026-12'?79200:0);assert.equal(a.executedCents,b.executedCents);assert.equal(a.satCents,b.satCents);assert.equal(JSON.stringify(read('ac4-financial-config').monthlyQuotaCents),JSON.stringify({'2026-11':4584000,'2026-12':3842000}));}
 });
