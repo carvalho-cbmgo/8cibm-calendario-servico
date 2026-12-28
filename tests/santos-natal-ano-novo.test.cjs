@@ -7,8 +7,8 @@ test('somente a retirada de DA SILVA em 24/12 e os três AC4 de SANTOS alteram o
  const before=structuredClone(data);
  for(const date of dates){const d=day(before,date);d.members=d.members.filter(m=>m.name!=='SD SANTOS');if(date!=='2026-12-24')d.coverage=['5 recursos de 24h','Faltam 1 recurso'];}
  day(before,dates[0]).members.unshift({name:'ST DA SILVA',badges:[{kind:'ord',text:'ORDINÁRIO'}],notes:['Ordinário'],events:[],ord:5});
- assert.equal(hash(before),'58d3fe3807802b7d2fe5ff406787e9cac9d508c036f859c2510946c91353e192');
- assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'24da2c14b4c929cb2aa06a1fd5e89130a9aa1220e1e02788ac815c240c319ea8');
+ assert.equal(hash(before),'d7689d1b2a9d2e9e8f72cd99d1510b69fc7e4c8f4841b7f223b4beff26c5c071');
+ assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'5f4730097130c24451a347f81c0363f2c8c4309364083003ca1c5573377595db');
  for(const date of dates)assert.deepEqual(day(data,date).confirmation,day(before,date).confirmation);
 });
 

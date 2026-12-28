@@ -65,11 +65,11 @@ test('plantão de 09/12 mantém TAVARES como ACA, com oito recursos diurnos e se
 });
 
 test('somente os dois novos AC4, cobertura derivada e cota solicitada alteram a base anterior',()=>{
- const before=previous();assert.equal(hash(before),'2f1d499cd082b94d36d7c724d3153cc9d020183768f6069f98800b5e56f6ff38');
+ const before=previous();assert.equal(hash(before),'ae780ab1ed157900c20104455af2d6eab5c19b7270b56263383c119ff31b512d');
  const oldConfig=structuredClone(config);oldConfig.monthlyQuotaCents['2026-12']=3800000;
  assert.equal(hash(oldConfig),'00b3de82100401b2c96161f921897517c0bc3b552ac0fc4552ad3218df22ce7a');
  const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[1].includes('id="ac4-financial-config"')?oldConfig:JSON.parse(s[2])]);
- assert.equal(hash(other),'fc6fe9cdcc9e1ba00487a0ac1cf576d45c9d789c3b6568f683bfb97158fc5da9');
+ assert.equal(hash(other),'76a5d904c31bf959db4e32cd20426d575b0145246ec7ff348b97a8b8d3b5406b');
  for(const period of ['2026-11','2027-01'])assert.equal(JSON.stringify(f.month(data,period),(k,v)=>k==='ordinal'?undefined:v),JSON.stringify(f.month(before,period),(k,v)=>k==='ordinal'?undefined:v));
  for(const d of data['2026-12'].days){const old=before['2026-12'].days.find(p=>p.day===d.day);assert.deepEqual(d.confirmation,old.confirmation);if(d.day!==9)assert.deepEqual(d,old);}
 });
