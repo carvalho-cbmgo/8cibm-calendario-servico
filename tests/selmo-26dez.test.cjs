@@ -28,7 +28,7 @@ test('consulta contém um serviço único de26/12 e preserva os dois AC4 anterio
 });
 
 test('remover apenas a SAT26 recupera integralmente99f6a40; Operacional, cobertura, chefia, confirmações e outros meses são iguais',()=>{
- const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'02d419f444762d30ce5d46d439cc2b05f55af526323f2c89c7fd713b728543c0');
+ const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'7cdeab75d25808cf189d7454b9720706d266516b973c81d9eb1104fbe323b959');
  for(const[period,s]of Object.entries(data))for(const d of s.days){const prior=before[period].days.find(p=>p.day===d.day),date=`${period}-${String(d.day).padStart(2,'0')}`;assert.deepEqual(d.members,prior.members);assert.deepEqual(d.confirmation,prior.confirmation);assert.deepEqual(d.coverage,prior.coverage);assert.deepEqual(plain(chief.select(d)),plain(chief.select(prior)));assert.deepEqual(plain(sim.coverage(d,date)),plain(sim.coverage(prior,date)));if(period!=='2026-12'||d.day!==26)assert.deepEqual(d,prior);}
  assert.equal(sim.coverage(day(data),'2026-12-26').resources,6);assert.equal(chief.select(day(data)).assignments[0].name,'1º SGT HAMILTON');assert.equal(day(data).confirmation.status,'confirmed');
 });

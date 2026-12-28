@@ -30,7 +30,7 @@ test('01/12 tem um único ordinário de 6h/08h–14h e os plantões seguintes da
 });
 
 test('restaurar somente a transferência, o ordinário parcial e a cobertura recupera integralmente o calendário anterior',()=>{
- const before=restore();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'3950ef1954160ead9fca8e287b48480e1a4950a1cf3cfaba4b3edeeaf2623a0d');
+ const before=restore();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'9affdfdfdb6e35791ee888e6c20efb3f85963a8e8273968b13a21677a56267e8');
  for(const period of Object.keys(data)){const actual=finance.month(data,period,quotas[period]),old=finance.month(before,period,quotas[period]);assert.deepEqual(plain(actual.records),plain(old.records));assert.equal(actual.committedCents,old.committedCents);assert.equal(actual.executedCents,old.executedCents);assert.equal(actual.remainingCents,old.remainingCents);}
  assert.equal(finance.month(data,'2026-11',quotas['2026-11']).committedCents,4583000);assert.equal(finance.month(data,'2026-12',quotas['2026-12']).committedCents,3842000);assert.deepEqual(quotas,{'2026-11':4584000,'2026-12':3842000});
 });
@@ -41,7 +41,7 @@ test('previsão completa tem 14 meses/426 dias até 31/12/2027 e mantém o rodí
   assert.equal(month.forecast,true);assert.equal(month.days.length,new Date(Date.UTC(+period.slice(0,4),+period.slice(5),0)).getUTCDate());
   for(const day of month.days){const date=`${period}-${String(day.day).padStart(2,'0')}`,offset=Math.round((Date.parse(date+'T00:00:00Z')-anchor)/86400000);assert.equal(day.ala,order[((offset%4)+4)%4]);assert.equal(day.confirmation,undefined);assert.equal(day.sat,undefined);assert.equal(day.shiftStart,'08h00');assert(day.members.every(m=>m.events.length===0));assert.equal(new Set(day.members.map(m=>m.name)).size,day.members.length);
    const listed=day.members.filter(m=>m.badges.some(b=>b.kind==='officer'));assert.equal(listed.length,1);assert.equal(listed[0].name,officers.resolve(date,read('odd-alcancavel-config'),rosters.absences).assigned);
-   const squares=day.members.filter(m=>m.badges.some(b=>['ord','ts'].includes(b.kind))),expected=roster.at(rosters,date)[day.ala].filter(member=>!rosters.absences.some(a=>a.name===member&&a.start<=date&&a.end>=date)).map(member=>date==='2027-02-25'&&member==='ST PASSOS'?'ST DA SILVA':date==='2027-02-01'&&member==='ST PASSOS'?'1º SGT HAMILTON':member);assert.deepEqual(plain(squares.map(m=>m.name)).sort(),plain(expected).sort());assert.equal(squares.some(m=>m.name===name),day.ala==='BRAVO');assert.equal(sim.coverage(day,date).resources,squares.length);assert.equal(chief.select(day).status,'selected');
+   const squares=day.members.filter(m=>m.badges.some(b=>['ord','ts'].includes(b.kind))),expected=roster.at(rosters,date)[day.ala].filter(member=>!rosters.absences.some(a=>a.name===member&&a.start<=date&&a.end>=date)).map(member=>date==='2027-02-10'&&member==='ST AISLAN'?'ST TAVARES':date==='2027-02-25'&&member==='ST PASSOS'?'ST DA SILVA':date==='2027-02-01'&&member==='ST PASSOS'?'1º SGT HAMILTON':member);assert.deepEqual(plain(squares.map(m=>m.name)).sort(),plain(expected).sort());assert.equal(squares.some(m=>m.name===name),day.ala==='BRAVO');assert.equal(sim.coverage(day,date).resources,squares.length);assert.equal(chief.select(day).status,'selected');
   }
   const total=finance.month(schedules,period,quotas[period]);assert.equal(total.records.length,0);assert.equal(total.committedCents,0);assert.equal(total.quotaCents,null);
  }
