@@ -16,7 +16,7 @@ test('HAMILTON e WANDERSON têm dois AC4 operacionais previstos de 24h em 13–1
 test('dezembro soma R$28722, saldo R$9698, 76 parcelas e 75 serviços; tarifas, SAT e cota são preservadas',()=>{
  const summary=f.month(data,'2026-12',3842000),before=f.month(previous(),'2026-12',3842000);assert.equal(summary.committedCents,3842000);assert.equal(summary.operationalCents,3114000);assert.equal(summary.satCents,728000);assert.equal(summary.remainingCents,0);assert.equal(summary.quotaCents,3842000);assert.equal(summary.records.length,90);assert.equal(summary.serviceRecords.length,89);assert.equal(summary.forecastCents,3842000);assert.equal(summary.executedCents,0);assert.equal(summary.invalidCount,0);assert.equal(summary.duplicateCount,0);assert.equal(summary.committedCents-before.committedCents,193000);assert.equal(summary.daily.get('2026-12-13').committedCents-before.daily.get('2026-12-13').committedCents,193000);
  for(const record of before.records){const now=summary.records.find(r=>r.key===record.key);assert(now);assert.equal(canonical(now),canonical(record));}
- assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
+ assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000,'2027-01':3800000});
 });
 
 test('consulta e ranking incluem os dois serviços uma vez, mantêm os ordinários e acumulam 48h de HAMILTON e 79h de WANDERSON',()=>{
@@ -38,7 +38,7 @@ test('13/12 tem seis recursos e DA SILVA como ACA; confirmação impede vagas e 
 });
 
 test('reverter somente os dois AC4 e a cobertura recupera todo o calendário anterior e preserva configurações e outros meses',()=>{
- const before=previous();assert.equal(hash(before),'1d2d9339190a1e053fb7d5564f364fa68ce76fcf73dedafb82b1bb37fb069458');assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'5f4730097130c24451a347f81c0363f2c8c4309364083003ca1c5573377595db');
+ const before=previous();assert.equal(hash(before),'1d2d9339190a1e053fb7d5564f364fa68ce76fcf73dedafb82b1bb37fb069458');assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'25da3c2d3bc69159134827fe7d965f086a5a445519c0ecea152e41d6c11ed613');
  for(const period of['2026-11','2027-01'])assert.equal(canonical(f.month(data,period)),canonical(f.month(before,period)));
  for(const d of data['2026-12'].days){const old=before['2026-12'].days.find(r=>r.day===d.day);assert.deepEqual(d.confirmation,old.confirmation);if(d.day!==13)assert.deepEqual(d,old);}
 });

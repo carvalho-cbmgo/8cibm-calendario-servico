@@ -50,7 +50,7 @@ test('reverter apenas as oito movimentações e duas coberturas recompõe integr
  for(const name of ['1º SGT HAMILTON',...new Set(legs.flatMap(leg=>leg.slice(3,5)))]){
   const minutes=list=>list.filter(r=>r.member===name&&r.type==='ordinary').reduce((sum,r)=>sum+r.minutes,0);assert.equal(minutes(rows),minutes(oldRows));
  }
- assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
+ assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000,'2027-01':3800000});
  const summary=finance.month(data,'2026-12',3842000);assert.equal(summary.committedCents,3842000);assert.equal(summary.remainingCents,0);assert.equal(summary.executedCents,0);assert.equal(summary.records.length,90);
 });
 

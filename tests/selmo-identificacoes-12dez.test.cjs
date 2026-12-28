@@ -22,7 +22,7 @@ test('dezembro aumenta somente R$480 na SAT: R$28722 comprometidos, saldo R$9698
  for(const d of data['2026-12'].days){const date=`2026-12-${String(d.day).padStart(2,'0')}`;assert.equal(now.daily.get(date).committedCents-old.daily.get(date).committedCents,d.day===12?48000:0);assert.equal(f.asOf(now,date).committedCents-f.asOf(old,date).committedCents,d.day>=12?48000:0);}
  const canonical=r=>JSON.stringify(r,(k,v)=>k==='ordinal'?undefined:v);for(const r of old.records)assert.equal(canonical(now.records.find(n=>n.key===r.key)),canonical(r));
  for(const period of ['2026-11','2027-01'])assert.equal(canonical(f.month(data,period)),canonical(f.month(before,period)));
- assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
+ assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000,'2027-01':3800000});
 });
 
 test('ranking inclui SELMO como oficial, registra35h em trêsAC4 e o filtro de oficiais o retira sem afetar os demais',()=>{

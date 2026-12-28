@@ -10,7 +10,7 @@ test('JORGE tem transporte de 6h/02dez/OS410 e AISLAN reforço de 12h/06dez/OS41
 });
 
 test('as quatro alterações recuperam integralmente o calendário anterior e preservam cotas, demais serviços e confirmações',()=>{
- const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'b7554ef03fb5fa99da09f838472d99ff4ba1fbf1b18d8cd8bbc3942a7e1d7927');for(const period of['2026-11','2027-01'])assert.equal(JSON.stringify(f.month(data,period)),JSON.stringify(f.month(before,period)));assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});assert.deepEqual(day(data,2).confirmation,day(before,2).confirmation);assert.deepEqual(day(data,6).confirmation,{status:'confirmed',date:'2026-12-04',source:'user',scope:'calendar',previousAlerts:[]});
+ const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'b7554ef03fb5fa99da09f838472d99ff4ba1fbf1b18d8cd8bbc3942a7e1d7927');for(const period of['2026-11','2027-01'])assert.equal(JSON.stringify(f.month(data,period)),JSON.stringify(f.month(before,period)));assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000,'2027-01':3800000});assert.deepEqual(day(data,2).confirmation,day(before,2).confirmation);assert.deepEqual(day(data,6).confirmation,{status:'confirmed',date:'2026-12-04',source:'user',scope:'calendar',previousAlerts:[]});
 });
 
 test('LUIZ perde somente o AC4 de 06/12 e CÉSAR passa para 08h–20h de 02/12, sem horas ou valores de AC4',()=>{

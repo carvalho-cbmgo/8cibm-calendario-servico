@@ -31,7 +31,7 @@ test('CÉSAR VIEIRA e RABELO têm AC4 operacionais de 12h/08h–20h em 09/12, pr
 
 test('cota de dezembro é R$38420; dois AC4 somam R$720 e saldo final é R$13613',()=>{
  const s=summary(),old=f.month(previous(),'2026-12',3800000);
- assert.deepEqual(config.monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
+ assert.deepEqual(config.monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000,'2027-01':3800000});
  assert.equal(s.quotaCents,3842000);assert.equal(s.records.length,90);assert.equal(s.serviceRecords.length,89);
  assert.equal(s.committedCents,3842000);assert.equal(s.operationalCents,3114000);assert.equal(s.satCents,728000);assert.equal(s.remainingCents,0);
  assert.equal(s.forecastCents,3842000);assert.equal(s.executedCents,0);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);
@@ -67,9 +67,9 @@ test('plantão de 09/12 mantém TAVARES como ACA, com oito recursos diurnos e se
 test('somente os dois novos AC4, cobertura derivada e cota solicitada alteram a base anterior',()=>{
  const before=previous();assert.equal(hash(before),'994b54674d6c4929d4ae83bda06db48e6c01e169842e9541d969882bae0d8aea');
  const oldConfig=structuredClone(config);oldConfig.monthlyQuotaCents['2026-12']=3800000;
- assert.equal(hash(oldConfig),'00b3de82100401b2c96161f921897517c0bc3b552ac0fc4552ad3218df22ce7a');
+ assert.equal(hash(oldConfig),'06fa127aef441c2d01d71d2fddc029388b47dea4c84fed6ede23b5b8939ce86f');
  const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[1].includes('id="ac4-financial-config"')?oldConfig:JSON.parse(s[2])]);
- assert.equal(hash(other),'76a5d904c31bf959db4e32cd20426d575b0145246ec7ff348b97a8b8d3b5406b');
+ assert.equal(hash(other),'d30372658d3e57d13a33741aa2618741f06b41ae185fb3321152631577bb8df6');
  for(const period of ['2026-11','2027-01'])assert.equal(JSON.stringify(f.month(data,period),(k,v)=>k==='ordinal'?undefined:v),JSON.stringify(f.month(before,period),(k,v)=>k==='ordinal'?undefined:v));
  for(const d of data['2026-12'].days){const old=before['2026-12'].days.find(p=>p.day===d.day);assert.deepEqual(d.confirmation,old.confirmation);if(d.day!==9)assert.deepEqual(d,old);}
 });

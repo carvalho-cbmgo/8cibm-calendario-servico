@@ -17,13 +17,13 @@ test('consulta apresenta o substituto uma vez como ordinário das 08h às 08h se
 
 test('somente quatro integrantes mudam; alas, SAT, confirmações, cadastros e todos os AC4 ficam intactos',()=>{
  const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'1291229002172b0cd41528245890b954fcf6860103c7172b73d5a1859b013dc8');
- const others=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);assert.equal(createHash('sha256').update(JSON.stringify(others)).digest('hex'),'5f4730097130c24451a347f81c0363f2c8c4309364083003ca1c5573377595db');
+ const others=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);assert.equal(createHash('sha256').update(JSON.stringify(others)).digest('hex'),'25da3c2d3bc69159134827fe7d965f086a5a445519c0ecea152e41d6c11ed613');
  for(const [period,s]of Object.entries(data))for(const d of s.days){const old=before[period].days.find(o=>o.day===d.day);assert.deepEqual(d.sat,old.sat);assert.deepEqual(d.confirmation,old.confirmation);assert.deepEqual(d.coverage,old.coverage);assert.deepEqual(d.alerts,old.alerts);assert.equal(d.ala,old.ala);}
  for(const period of Object.keys(data)){
   const now=finance.month(data,period),old=finance.month(before,period),[year,month]=period.split('-').map(Number),options={startDate:`${period}-01`,endDate:new Date(Date.UTC(year,month,0)).toISOString().slice(0,10)};
   assert.deepEqual(plain(now),plain(old));assert.deepEqual(plain(finance.ranking(now,`${period}-11`,true,options)),plain(finance.ranking(old,`${period}-11`,true,options)));
  }
- assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});const december=finance.month(data,'2026-12',3842000);assert.equal(december.committedCents,3842000);assert.equal(december.satCents,728000);assert.equal(december.remainingCents,0);assert.equal(december.executedCents,0);
+ assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000,'2027-01':3800000});const december=finance.month(data,'2026-12',3842000);assert.equal(december.committedCents,3842000);assert.equal(december.satCents,728000);assert.equal(december.remainingCents,0);assert.equal(december.executedCents,0);
 });
 
 test('ACA, recursos contínuos e simulação não mudam em nenhum mês ou meta de quatro a oito',()=>{

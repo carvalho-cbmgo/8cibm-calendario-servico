@@ -9,7 +9,7 @@ test('ROBERTO tem dois AC4 SAT/Protocolo de 4h/08h–12h/R$120, OS421/SEI9935484
 });
 
 test('retirar somente os dois AC4 recupera o calendário integral anterior e mantém os sete blocos de configuração',()=>{
- assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'),'6569b12a0ed14b95652708743421796676b02d5299a46d2e04114c972da6bcde');const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);assert.equal(createHash('sha256').update(JSON.stringify(other)).digest('hex'),'5f4730097130c24451a347f81c0363f2c8c4309364083003ca1c5573377595db');assert.equal(day(data,14).confirmation.status,'confirmed');assert.equal(day(data,17).confirmation.status,'confirmed');
+ assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'),'6569b12a0ed14b95652708743421796676b02d5299a46d2e04114c972da6bcde');const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);assert.equal(createHash('sha256').update(JSON.stringify(other)).digest('hex'),'25da3c2d3bc69159134827fe7d965f086a5a445519c0ecea152e41d6c11ed613');assert.equal(day(data,14).confirmation.status,'confirmed');assert.equal(day(data,17).confirmation.status,'confirmed');
 });
 
 test('ordinário vespertino de Vistoria fica intacto e a consulta distingue dois serviços e suas atividades',()=>{
@@ -20,7 +20,7 @@ test('ordinário vespertino de Vistoria fica intacto e a consulta distingue dois
 test('dezembro acrescenta R$240 somente à SAT: R$28722 previstos, R$6840 SAT e R$9698 disponíveis',()=>{
  const s=f.month(data,'2026-12',3842000),old=f.month(previous(),'2026-12',3842000);assert.equal(s.committedCents,3842000);assert.equal(s.forecastCents,3842000);assert.equal(s.executedCents,0);assert.equal(s.operationalCents,3114000);assert.equal(s.satCents,728000);assert.equal(s.remainingCents,0);assert.equal(s.records.length,90);assert.equal(s.serviceRecords.length,89);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);assert.equal(s.committedCents-old.committedCents,24000);assert.equal(s.records.reduce((sum,r)=>sum+r.minutes,0),1074*60);
  for(const d of data['2026-12'].days){const date=`2026-12-${String(d.day).padStart(2,'0')}`;assert.equal(s.daily.get(date).committedCents-old.daily.get(date).committedCents,[14,17].includes(d.day)?12000:0);assert.equal(f.asOf(s,date).committedCents-f.asOf(old,date).committedCents,d.day>=17?24000:d.day>=14?12000:0);}
- for(const r of old.records)assert.equal(canonical(s.records.find(n=>n.key===r.key)),canonical(r));for(const p of ['2026-11','2027-01'])assert.equal(canonical(f.month(data,p)),canonical(f.month(previous(),p)));assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
+ for(const r of old.records)assert.equal(canonical(s.records.find(n=>n.key===r.key)),canonical(r));for(const p of ['2026-11','2027-01'])assert.equal(canonical(f.month(data,p)),canonical(f.month(previous(),p)));assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000,'2027-01':3800000});
  const week=s.records.filter(r=>r.category==='sat'&&r.sourceDay>=14&&r.sourceDay<=18);assert.equal(week.length,10);assert.equal(week.reduce((sum,r)=>sum+r.minutes,0),50*60);assert.equal(week.reduce((sum,r)=>sum+r.costCents,0),159000);assert(week.every(r=>r.event.document==='OS nº 421 (SEI 99354841)'));
 });
 

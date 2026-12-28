@@ -18,7 +18,7 @@ test('dezembro soma R$28722, Operacional R$21882 e saldo R$9698, preservando a c
  assert.equal(s.records.length,90);assert.equal(s.serviceRecords.length,89);assert.equal(s.committedCents,3842000);assert.equal(s.operationalCents,3114000);assert.equal(s.satCents,728000);assert.equal(s.remainingCents,0);assert.equal(s.quotaCents,3842000);assert.equal(s.executedCents,0);assert.equal(s.forecastCents,3842000);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);
  assert.equal(s.committedCents-old.committedCents,36000);assert.equal(s.daily.get('2026-12-09').committedCents-old.daily.get('2026-12-09').committedCents,36000);
  for(const r of old.records){const now=s.records.find(n=>n.key===r.key);assert(now);assert.equal(JSON.stringify(now,(k,v)=>k==='ordinal'?undefined:v),JSON.stringify(r,(k,v)=>k==='ordinal'?undefined:v));}
- assert.deepEqual(quota,{'2026-11':4584000,'2026-12':3842000});
+ assert.deepEqual(quota,{'2026-11':4584000,'2026-12':3842000,'2027-01':3800000});
 });
 
 test('consulta e ranking registram 12h/R$360 uma vez e preservam os dez ordinários de HENRIQUE',()=>{
@@ -34,7 +34,7 @@ test('cobertura de 09/12 tem oito militares diurnos e seis noturnos; chefia, con
 });
 
 test('remover só o AC4 solicitado recupera o calendário anterior; todos os demais dados/configurações permanecem iguais',()=>{
- const before=previous();assert.equal(hash(before),'156d4a90ba395327fcfc240df7cdd27d8773963102148915b4e6fa1d4512c6ce');assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'5f4730097130c24451a347f81c0363f2c8c4309364083003ca1c5573377595db');
+ const before=previous();assert.equal(hash(before),'156d4a90ba395327fcfc240df7cdd27d8773963102148915b4e6fa1d4512c6ce');assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'25da3c2d3bc69159134827fe7d965f086a5a445519c0ecea152e41d6c11ed613');
  for(const period of ['2026-11','2027-01'])assert.equal(JSON.stringify(f.month(data,period),(k,v)=>k==='ordinal'?undefined:v),JSON.stringify(f.month(before,period),(k,v)=>k==='ordinal'?undefined:v));
  for(const d of data['2026-12'].days){const old=before['2026-12'].days.find(p=>p.day===d.day);assert.deepEqual(d.confirmation,old.confirmation);if(d.day!==9)assert.deepEqual(d,old);}
 });

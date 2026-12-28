@@ -35,5 +35,5 @@ test('remover apenas a SAT26 recupera integralmente99f6a40; Operacional, cobertu
 
 test('corte22/12às12h30 permanece70parcelas/813h/R$29472; SAT26 não cria reforço nem altera cotas ou tarifas',()=>{
  const records=f.rankingRecords(f.month(data,'2026-12'),'2026-12-22T12:30:00-03:00');assert.equal(records.length,70);assert.equal(records.reduce((n,r)=>n+r.minutes,0),813*60);assert.equal(records.reduce((n,r)=>n+r.costCents,0),2947200);assert(!records.some(r=>r.event.serviceId===id));
- assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});for(const target of[4,6,8]){const a=sim.plan(data,'2026-12',3842000,undefined,target),b=sim.plan(previous(),'2026-12',3842000,undefined,target);assert.equal(a.addedServices,b.addedServices);assert.equal(a.summary.committedCents,b.summary.committedCents);assert.deepEqual(plain([...a.days]),plain([...b.days]));}
+ assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000,'2027-01':3800000});for(const target of[4,6,8]){const a=sim.plan(data,'2026-12',3842000,undefined,target),b=sim.plan(previous(),'2026-12',3842000,undefined,target);assert.equal(a.addedServices,b.addedServices);assert.equal(a.summary.committedCents,b.summary.committedCents);assert.deepEqual(plain([...a.days]),plain([...b.days]));}
 });

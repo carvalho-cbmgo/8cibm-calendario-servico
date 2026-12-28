@@ -26,14 +26,14 @@ test('Protocolo tem ROBERTO em 21–23 e VALÉRIA em 28–30, com dois ordinári
 
 test('14–18/12 ficam preservados na OS421; SELMO permanece em 12/13 na OS438; demais dados e confirmações são idênticos',()=>{
  const untouched=previous();assert.equal(createHash('sha256').update(JSON.stringify(untouched)).digest('hex'),'571d70009859d211ec71ac3cb8a152c07d428f4704419a45036986bbfe5f77fb');
- const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);assert.equal(createHash('sha256').update(JSON.stringify(other)).digest('hex'),'5f4730097130c24451a347f81c0363f2c8c4309364083003ca1c5573377595db');
+ const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);assert.equal(createHash('sha256').update(JSON.stringify(other)).digest('hex'),'25da3c2d3bc69159134827fe7d965f086a5a445519c0ecea152e41d6c11ed613');
  const s=summary(),week=s.records.filter(r=>r.category==='sat'&&r.sourceDay>=14&&r.sourceDay<=18);assert.equal(week.length,10);assert.equal(week.reduce((n,r)=>n+r.minutes,0),50*60);assert.equal(week.reduce((n,r)=>n+r.costCents,0),159000);assert(week.every(r=>r.event.document==='OS nº 421 (SEI 99354841)'));
  for(const n of [12,13]){const r=s.records.filter(r=>r.member==='1º TEN SELMO'&&r.startDate===date(n));assert.equal(r.length,1);assert.equal(r[0].minutes,720);assert.equal(r[0].costCents,48000);assert.equal(r[0].event.document,'OS nº 438 (SEI 99631077)');}
 });
 
 test('dezembro reduz R$270: R$28722 previstos/R$6840 SAT, R$9698 disponíveis, 76 parcelas/75 serviços',()=>{
  const s=summary(),without=f.month(previous(),'2026-12',3842000);assert.equal(s.committedCents,3842000);assert.equal(s.satCents,728000);assert.equal(s.operationalCents,3114000);assert.equal(s.remainingCents,0);assert.equal(s.forecastCents,3842000);assert.equal(s.executedCents,0);assert.equal(s.records.length,90);assert.equal(s.serviceRecords.length,89);assert.equal(s.invalidCount,0);assert.equal(s.duplicateCount,0);assert.equal(s.records.reduce((n,r)=>n+r.minutes,0),1074*60);assert.equal(s.committedCents-without.committedCents,150000);
- for(const r of without.records)assert.equal(canonical(s.records.find(n=>n.key===r.key)),canonical(r));for(const period of ['2026-11','2027-01'])assert.equal(canonical(f.month(data,period)),canonical(f.month(previous(),period)));assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
+ for(const r of without.records)assert.equal(canonical(s.records.find(n=>n.key===r.key)),canonical(r));for(const period of ['2026-11','2027-01'])assert.equal(canonical(f.month(data,period)),canonical(f.month(previous(),period)));assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000,'2027-01':3800000});
 });
 
 test('ranking e consulta acumulam as novas horas por militar sem duplicar WANDERSON nem inventar AC4 ordinário',()=>{

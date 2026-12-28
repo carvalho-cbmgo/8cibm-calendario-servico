@@ -30,7 +30,7 @@ test('PDFs de 11/12 geram quatro movimentos TS CIA recíprocos de 24h, seguindo 
 test('somente as duas TS CIA, a retirada SAT de 17/12 e a inclusão SAT de 13/12 alteram o calendário',()=>{
  assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'),'504970168239a0f29bb0ff3dae83532dcf3eb1b01a548e80325521bf7776893f');
  const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);
- assert.equal(createHash('sha256').update(JSON.stringify(other)).digest('hex'),'5f4730097130c24451a347f81c0363f2c8c4309364083003ca1c5573377595db');
+ assert.equal(createHash('sha256').update(JSON.stringify(other)).digest('hex'),'25da3c2d3bc69159134827fe7d965f086a5a445519c0ecea152e41d6c11ed613');
  const before=previous();for(const [period,s]of Object.entries(data))for(const d of s.days)assert.deepEqual(d.confirmation,before[period].days.find(o=>o.day===d.day).confirmation);
  assert.equal(day(data,17).sat.ordinaryStatus,'informed');assert.deepEqual(day(data,17).sat.members,before['2026-12'].days.find(d=>d.day===17).sat.members.filter(m=>m.name!==wanderson));assert.deepEqual(day(data,12),day(before,12));
 });
@@ -47,7 +47,7 @@ test('dezembro tem variação líquida de R$180: R$28722 previstos/R$6870 SAT e 
  const before=previous(),now=f.month(data,'2026-12',3842000),old=f.month(before,'2026-12',3842000);assert.equal(now.committedCents,3842000);assert.equal(now.forecastCents,3842000);assert.equal(now.executedCents,0);assert.equal(now.satCents,728000);assert.equal(now.operationalCents,3114000);assert.equal(now.remainingCents,0);assert.equal(now.committedCents-old.committedCents,18000);assert.equal(now.records.length,90);assert.equal(now.serviceRecords.length,89);assert.equal(now.invalidCount,0);assert.equal(now.duplicateCount,0);
  for(const d of data['2026-12'].days)assert.equal(now.daily.get(date(d.day).replace(/-(\d)$/,'-0$1')).committedCents-old.daily.get(date(d.day).replace(/-(\d)$/,'-0$1')).committedCents,d.day===13?48000:d.day===17?-30000:0);
  const canonical=v=>JSON.stringify(v,(k,x)=>k==='ordinal'?undefined:x);for(const r of old.records.filter(r=>r.event.serviceId!==removedSat.events[0].serviceId))assert.equal(canonical(now.records.find(n=>n.key===r.key)),canonical(r));
- for(const period of ['2026-11','2027-01'])assert.equal(canonical(f.month(data,period)),canonical(f.month(before,period)));assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
+ for(const period of ['2026-11','2027-01'])assert.equal(canonical(f.month(data,period)),canonical(f.month(before,period)));assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000,'2027-01':3800000});
 });
 
 test('consulta e ranking incluem os três AC4 de SELMO e excluem somente o AC4 SAT retirado de WANDERSON',()=>{

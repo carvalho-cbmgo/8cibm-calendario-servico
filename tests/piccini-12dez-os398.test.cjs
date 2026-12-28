@@ -15,7 +15,7 @@ test('somente LUIZ em 01/12 recebe OS 398/SEI 98894440, preservando identificado
 
 test('a inclusão e o vínculo documental preservam integralmente os demais dados, serviços e confirmações',()=>{
  const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'2239ca72c7a3aaab47436404ee3f149f3647dcd20514fb52291ad0a405bf8cfd');for(const period of ['2026-11','2027-01'])assert.equal(JSON.stringify(f.month(data,period),(key,value)=>key==='ordinal'?undefined:value),JSON.stringify(f.month(before,period),(key,value)=>key==='ordinal'?undefined:value));
- const a=f.month(data,'2026-12',3842000),b=f.month(before,'2026-12',3842000);assert.equal(a.committedCents-b.committedCents,99500);assert.equal(a.executedCents,b.executedCents);assert.equal(a.satCents,b.satCents);assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000});
+ const a=f.month(data,'2026-12',3842000),b=f.month(before,'2026-12',3842000);assert.equal(a.committedCents-b.committedCents,99500);assert.equal(a.executedCents,b.executedCents);assert.equal(a.satCents,b.satCents);assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000,'2027-01':3800000});
 });
 
 test('custos, horas, consulta, ranking e cobertura incorporam PICCINI uma vez e respeitam a escala confirmada',()=>{
