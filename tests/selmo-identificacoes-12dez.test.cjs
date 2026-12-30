@@ -11,7 +11,7 @@ test('SELMO tem um AC4 SAT de Análise de Projetos em 12/12, 12h/08h–20h/R$480
 });
 
 test('somente a SAT de 12/12 é acrescentada; todas as alas, trocas, jornadas operacionais e confirmações ficam intactas',()=>{
- const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'2135863d61cc639694a33445374de45bf3fa2da3fd6b7e6df458300f29e3565c');
+ const before=previous();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'70be5c5a62c15b21ef1f32748b242d7c6db566bac7c945e2e0df74ac6d3befaf');
  for(const [period,month]of Object.entries(data))for(const d of month.days){const old=before[period].days.find(o=>o.day===d.day),date=`${period}-${String(d.day).padStart(2,'0')}`;assert.deepEqual(d.members,old.members);assert.deepEqual(d.confirmation,old.confirmation);assert.deepEqual(plain(chief.select(d)),plain(chief.select(old)));assert.deepEqual(plain(sim.coverage(d,date)),plain(sim.coverage(old,date)));}
  assert.equal(chief.select(day(data)).assignments[0].name,'1º SGT AUGUSTO');assert.equal(sim.coverage(day(data),'2026-12-12').resources,6);assert.equal(day(data).confirmation.status,'confirmed');
 });

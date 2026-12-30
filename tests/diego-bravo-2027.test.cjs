@@ -30,7 +30,7 @@ test('01/12 tem um único ordinário de 6h/08h–14h e os plantões seguintes da
 });
 
 test('restaurar somente a transferência, o ordinário parcial e a cobertura recupera integralmente o calendário anterior',()=>{
- const before=restore();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'9affdfdfdb6e35791ee888e6c20efb3f85963a8e8273968b13a21677a56267e8');
+ const before=restore();assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'2820c2b1208c821f9ebe0456eaa8fa64126d8171c1edb4bf9bf012974c41f475');
  for(const period of Object.keys(data)){const actual=finance.month(data,period,quotas[period]),old=finance.month(before,period,quotas[period]);assert.deepEqual(plain(actual.records),plain(old.records));assert.equal(actual.committedCents,old.committedCents);assert.equal(actual.executedCents,old.executedCents);assert.equal(actual.remainingCents,old.remainingCents);}
  assert.equal(finance.month(data,'2026-11',quotas['2026-11']).committedCents,4583000);assert.equal(finance.month(data,'2026-12',quotas['2026-12']).committedCents,3842000);assert.deepEqual(quotas,{'2026-11':4584000,'2026-12':3842000,'2027-01':3800000});
 });
@@ -54,7 +54,7 @@ test('geração preserva objetos já cadastrados, não duplica ao reaplicar e re
 
 test('cobertura de 01/12 inclui DIEGO somente até 14h; chefia, confirmações e finanças são preservadas',()=>{
  const day=data['2026-12'].days[0],coverage=sim.coverage(day,'2026-12-01');assert.equal(coverage.resources,6);assert.equal(coverage.segments.find(s=>s.start===0).resources,7);assert(coverage.segments.filter(s=>s.start>=360).every(s=>s.resources===6));assert.equal(chief.select(day).assignments[0].name,'ST TAVARES');assert.equal(day.confirmation.status,'confirmed');assert.equal(sim.plan(data,'2026-12',quotas['2026-12']).days.get(1).addedServices,0);
- const december=sim.plan(data,'2026-12',quotas['2026-12']);assert.equal(december.addedServices,0);assert.equal(december.summary.committedCents,0);assert.equal(sim.plan(data,'2027-01').summary.committedCents,2533800);
+ const december=sim.plan(data,'2026-12',quotas['2026-12']);assert.equal(december.addedServices,0);assert.equal(december.summary.committedCents,0);assert.equal(sim.plan(data,'2027-01').summary.committedCents,1266900);
 });
 
 test('datas e transferências inválidas são rejeitadas antes de alterar as previsões existentes',()=>{

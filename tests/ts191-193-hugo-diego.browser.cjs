@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{chromium}=require('playwright');
-const root=path.join(__dirname,'..'),legs=[['191','99530048','2026-12-22','HUGO','DIEGO','2026-12-29',6,'NIKHOLAS'],['191','99530048','2026-12-29','DIEGO','HUGO','2026-12-22',5,'TAVARES'],['193','99530552','2026-12-26','HUGO','DIEGO','2027-01-02',6,'HAMILTON'],['193','99530552','2027-01-02','DIEGO','HUGO','2026-12-26',4,'TAVARES']],display=date=>date.split('-').reverse().join('/');
+const root=path.join(__dirname,'..'),legs=[['191','99530048','2026-12-22','HUGO','DIEGO','2026-12-29',6,'NIKHOLAS'],['191','99530048','2026-12-29','DIEGO','HUGO','2026-12-22',5,'TAVARES'],['193','99530552','2026-12-26','HUGO','DIEGO','2027-01-02',6,'HAMILTON'],['193','99530552','2027-01-02','DIEGO','HUGO','2026-12-26',6,'PASSOS']],display=date=>date.split('-').reverse().join('/');
 (async()=>{
  const files={'/':'index.html','/assets/cbmgo-emblema.png':'assets/cbmgo-emblema.png','/assets/whatsapp.svg':'assets/whatsapp.svg'},server=http.createServer((req,res)=>{const file=files[req.url];if(!file){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',file.endsWith('.png')?'image/png':file.endsWith('.svg')?'image/svg+xml':'text/html; charset=utf-8');res.end(fs.readFileSync(path.join(root,file)));});let browser;
  try{
