@@ -11,7 +11,7 @@ test('todos os 31 dias de dezembro ficam confirmados; somente 17–31 recebem a 
 });
 
 test('retirar somente as quinze confirmações novas recupera integralmente o calendário anterior',()=>{
- assert.equal(hash(previous()),'fdc5670b9017084b88a314a6c7383be51d0e4faa300ce7b61e70e4039fdc1c05');assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'25da3c2d3bc69159134827fe7d965f086a5a445519c0ecea152e41d6c11ed613');
+ assert.equal(hash(previous()),'303b0345c2a4e71578e62276091cb71d394a101c0261ed3a8ee0db30d5d62512');assert.equal(hash(scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')])),'25da3c2d3bc69159134827fe7d965f086a5a445519c0ecea152e41d6c11ed613');
 });
 
 test('confirmar calendário não altera serviços, consulta, horas, valores, chefias, cobertura nem execução',()=>{

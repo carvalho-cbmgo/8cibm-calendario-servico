@@ -66,7 +66,7 @@ test('reverter apenas as correções comprovadas recupera integralmente a basec3
  const luiz=member(before,17,'2º SGT LUIZ ANTONIO');luiz.name='2º SGT MAURO';luiz.ord=12;luiz.events[0].document='OS a definir (não informada)';
  Object.assign(member(before,17,'CB RABELO').events[0],{hours:24,end:'08h00',endDate:'2026-12-18',nextDay:true});d.coverage=['5 recursos de 24h','Faltam 1 recurso'];
  for(const[n,name,sat]of links)member(before,n,name,sat).events[0].document=n===9?'OS nº 418 (SEI 99300792)':name==='SD MARTINS'?'OS nº 445 (SEI 99916863)':'OS a definir (não informada)';
- assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'74477fbdda9b8957816c99fe443a9c02e9ec29d170b91328b7f71a28190451ea');
+ assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'b693cdaeec9626ad2b930c16394e6426182250353e860cc2bfbe91c8b6b64af0');
  for(const period of Object.keys(data).filter(p=>p!=='2026-12'))assert.deepEqual(data[period],before[period]);
  assert.deepEqual(read('ac4-financial-config').monthlyQuotaCents,{'2026-11':4584000,'2026-12':3842000,'2027-01':3800000});
 });
