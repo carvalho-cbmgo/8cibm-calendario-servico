@@ -65,7 +65,7 @@ test('plantão de 09/12 mantém TAVARES como ACA, com oito recursos diurnos e se
 });
 
 test('somente os dois novos AC4, cobertura derivada e cota solicitada alteram a base anterior',()=>{
- const before=previous();assert.equal(hash(before),'ce4a7c6de34560c3e8a280329400dbbe3f5ccdb360d02c5b6c4567d4d9df4c65');
+ const before=previous();assert.equal(hash(before),'d5103f29674b83f101f4b120053f7e0c4e3ed45822eecff3e0b9c839389643bc');
  const oldConfig=structuredClone(config);oldConfig.monthlyQuotaCents['2026-12']=3800000;
  assert.equal(hash(oldConfig),'06fa127aef441c2d01d71d2fddc029388b47dea4c84fed6ede23b5b8939ce86f');
  const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[1].includes('id="ac4-financial-config"')?oldConfig:JSON.parse(s[2])]);

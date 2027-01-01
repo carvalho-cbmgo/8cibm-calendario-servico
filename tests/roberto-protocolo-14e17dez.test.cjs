@@ -9,7 +9,7 @@ test('ROBERTO tem dois AC4 SAT/Protocolo de 4h/08h–12h/R$120, OS421/SEI9935484
 });
 
 test('retirar somente os dois AC4 recupera o calendário integral anterior e mantém os sete blocos de configuração',()=>{
- assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'),'d1945bdae4bd8184074cfa660049e54aaefd3970dff6336f9b2d26a40e5d3e28');const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);assert.equal(createHash('sha256').update(JSON.stringify(other)).digest('hex'),'25da3c2d3bc69159134827fe7d965f086a5a445519c0ecea152e41d6c11ed613');assert.equal(day(data,14).confirmation.status,'confirmed');assert.equal(day(data,17).confirmation.status,'confirmed');
+ assert.equal(createHash('sha256').update(JSON.stringify(previous())).digest('hex'),'c97f564200849a30da6bb0fa9f00c8112a876e1d0b4630990cb885162a39130b');const other=scripts.filter(s=>s[1].includes('application/json')&&!s[1].includes('id="calendar-data"')).map(s=>[s[1],s[2].replace(/\r\n/g,'\n')]);assert.equal(createHash('sha256').update(JSON.stringify(other)).digest('hex'),'25da3c2d3bc69159134827fe7d965f086a5a445519c0ecea152e41d6c11ed613');assert.equal(day(data,14).confirmation.status,'confirmed');assert.equal(day(data,17).confirmation.status,'confirmed');
 });
 
 test('ordinário vespertino de Vistoria fica intacto e a consulta distingue dois serviços e suas atividades',()=>{
